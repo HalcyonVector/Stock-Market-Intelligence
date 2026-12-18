@@ -9,6 +9,7 @@ import asyncio
 from collections import defaultdict
 
 from app.adapters.registry import providers
+from app.adapters.samples import require_real
 from app.core.logging import get_logger
 from app.core import snapshot
 from app.scoring.indicators import build_inputs
@@ -41,6 +42,7 @@ async def _fetch_symbol(s: str, sem: asyncio.Semaphore) -> dict | None:
                 ),
                 timeout=10,
             )
+            require_real(quote)
             mom = momentum_score(build_inputs(quote, candles)).value
             return {
                 "sector": SECTOR_MAP.get(s, "Other"),
