@@ -7,6 +7,7 @@ import { api } from "@/lib/api";
 import { BentoCard } from "@/components/ui/BentoCard";
 import { cn } from "@/lib/utils";
 import { Term } from "@/components/ui/Term";
+import { WalkForward } from "@/components/backtest/WalkForward";
 
 export default function BacktestPage() {
   const [symbol, setSymbol] = useState("AAPL");
@@ -134,6 +135,8 @@ export default function BacktestPage() {
               </ComposedChart>
             </ResponsiveContainer>
           </BentoCard>
+
+          {result.walk_forward && <WalkForward wf={result.walk_forward} strategy={result.strategy} />}
 
           {/* Trade stats + log */}
           <div className="grid gap-3 lg:grid-cols-2">

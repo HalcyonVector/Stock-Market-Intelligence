@@ -115,7 +115,8 @@ async def backtest_strategy(
     initial_capital: float = 10000,
     lookback: int = 365,
 ) -> dict:
-    cache_key = f"backtest:v2:{symbol}:{strategy}:{lookback}:{initial_capital}"
+    settings = json.dumps(params or {}, sort_keys=True)
+    cache_key = f"backtest:v3:{symbol}:{strategy}:{lookback}:{initial_capital}:{settings}"
     r = get_redis()
     try:
         hit = await r.get(cache_key)
@@ -151,6 +152,8 @@ async def backtest_strategy(
     result["costs"] = {"market": costs.market, "currency": costs.currency, "notes": list(costs.notes),
                        "buy_pct": round(costs.buy * 100, 4), "sell_pct": round(costs.sell * 100, 4)}
 
+    result["walk_forward"] = _walk_forward(strategy, closes, highs, lows, timestamps, strat_info["params"], costs)
+
     result["symbol"] = symbol
     result["strategy"] = strategy
     result["strategy_name"] = strat_info["name"]
@@ -165,6 +168,28 @@ async def backtest_strategy(
         pass
 
     return result
+
+
+# About six months to tune, six weeks to trade: what a year of bars allows.
+WF_TRAIN, WF_TEST = 120, 30
+
+
+def _walk_forward(strategy, closes, highs, lows, timestamps, defaults, costs: Costs) -> dict | None:
+    from app.services.walkforward import walk_forward
+
+    if strategy not in STRATEGIES:
+        return None
+    wf = walk_forward(closes, highs, lows, strategy, defaults, costs.buy, costs.sell, WF_TRAIN, WF_TEST)
+    if wf is None:
+        return None
+    return {
+        "from": timestamps[wf["from"]], "to": timestamps[-1], "sessions": wf["sessions"],
+        "settings_tried": wf["settings_tried"],
+        "results_pct": {k: round(v, 2) for k, v in wf["results_pct"].items()},
+        "folds": [{"train": [timestamps[i] for i in f["train"]], "test": [timestamps[i] for i in f["test"]],
+                   "params": f["params"], "is_default": f["params"] == defaults,
+                   **{k: round(f[k], 2) for k in ("train_pct", "test_pct", "hold_pct")}} for f in wf["folds"]],
+    }
 
 
 def _generate_signals(strategy: str, closes: np.ndarray, highs: np.ndarray, lows: np.ndarray, params: dict) -> list[int]:
