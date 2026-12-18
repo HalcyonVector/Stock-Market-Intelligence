@@ -15,11 +15,12 @@ log = get_logger("services.briefing")
 
 SYSTEM = (
     "You are a sell-side market analyst writing a morning note. "
-    "Output a single paragraph of exactly 130-140 words — no more, no less. "
-    "Use ONLY the data provided. No investment advice, no price targets. "
+    "Output a single paragraph of exactly 90-120 words. "
+    "Use ONLY the data provided. Never give a reason, cause, forecast or company fact that is not in the data: "
+    "if no reason is given, report the number and stop. No investment advice, no price targets. "
     "Tone: precise, numbers-first, zero filler. "
     "Structure: open with top gainers (symbols, %, sectors), move to top losers (symbols, %, any sector pattern), "
-    "then sector rotation signals, close with the top opportunity names and one tight reason each stands out. "
+    "then sector rotation signals, close with the top opportunity names and the scores they were given. "
     "No bullet points, no headers, no line breaks. One paragraph only."
 )
 
@@ -33,7 +34,7 @@ _inflight: set[str] = set()
 
 def _placeholder(market_code: str) -> dict:
     return {
-        "briefing": "Daily briefing is being generated — check back in a moment.",
+        "briefing": "Daily briefing is being generated. Check back in a moment.",
         "market": market_code,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "movers": {"gainers": [], "losers": []},
@@ -64,7 +65,7 @@ async def daily(market_code: str = "GLOBAL") -> dict:
     for inline), but the frontend's refetchInterval will pick up the result on
     the next poll.
     """
-    cache_key = f"briefing:{market_code}"
+    cache_key = f"briefing:v2:{market_code}"
     r = get_redis()
     try:
         hit = await r.get(cache_key)
@@ -85,7 +86,7 @@ async def daily(market_code: str = "GLOBAL") -> dict:
 
 async def compute_daily(market_code: str = "GLOBAL") -> dict:
     """Heavy briefing pipeline — runs in the background."""
-    cache_key = f"briefing:{market_code}"
+    cache_key = f"briefing:v2:{market_code}"
     r = get_redis()
     movers = await market.get_movers(market_code, limit=5)
     sectors = await sector.rotation(market_code)
@@ -95,12 +96,15 @@ async def compute_daily(market_code: str = "GLOBAL") -> dict:
     top_l = ", ".join(f"{m['symbol']} {m['change_pct']:+.1f}%" for m in movers["losers"][:5])
     lead_sec = sectors[0]["sector"] if sectors else "n/a"
     sec_summary = ", ".join(
-        f"{s['sector']} ({s.get('change_pct', 0):+.1f}%)" for s in sectors[:4]
+        f"{s['sector']} (average {s['avg_change']:+.1f}%, {s['advancers']} of {s['constituents']} rose)" for s in sectors[:4]
     ) if sectors else "n/a"
-    opp_names = ", ".join(t["symbol"] for t in top[:4])
+    opp_names = ", ".join(
+        f"{t['symbol']} {t['opportunity']:.0f}/100 ({t['change_pct']:+.1f}% today, volume {t['volume_ratio']:.1f}x average)"
+        for t in top[:4]
+    )
     prompt = (
         f"Gainers: {top_g}. Losers: {top_l}. "
-        f"Top sectors: {sec_summary}. Leading: {lead_sec}. "
+        f"Sectors by momentum: {sec_summary}. Leading: {lead_sec}. "
         f"Top opportunity scores: {opp_names}. "
         f"Write the briefing."
     )
