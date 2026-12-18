@@ -14,61 +14,29 @@ const DATA: [string, string, string][] = [
   ["Groq", "https://console.groq.com/docs", "LLM summaries"],
 ];
 
-const REFS: [string, string][] = [
-  ["SARIMAX (statsmodels)", "https://www.statsmodels.org/stable/generated/statsmodels.tsa.statespace.sarimax.SARIMAX.html"],
-  ["ARIMA (FPP3)", "https://otexts.com/fpp3/arima.html"],
-  ["Sharpe ratio (Sharpe 1994)", "https://web.stanford.edu/~wfsharpe/art/sr/sr.htm"],
-  ["Maximum drawdown", "https://www.investopedia.com/terms/m/maximum-drawdown-mdd.asp"],
-  ["Correlation", "https://www.investopedia.com/terms/c/correlationcoefficient.asp"],
-  ["Zerodha charges", "https://zerodha.com/charges"],
-  ["CNN Fear and Greed", "https://www.cnn.com/markets/fear-and-greed"],
-];
-
-function Ext({ href, children }: { href: string; children: React.ReactNode }) {
+function Ext({ href, title, children }: { href: string; title?: string; children: React.ReactNode }) {
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="text-ink-300 underline-offset-2 hover:text-crimson-300 hover:underline">
+    <a href={href} title={title} target="_blank" rel="noopener noreferrer" className="text-ink-300 underline-offset-2 hover:text-crimson-300 hover:underline">
       {children}
     </a>
   );
 }
 
-const H = "mb-1 text-[10px] font-semibold uppercase tracking-wider text-ink-200";
-
-/** About / Data / References footer shared by the app shell and the welcome page. */
+/** Compact app footer: what this is, where the data comes from, who built it.
+ *  The methods and papers behind the numbers are on the Market Study page. */
 export function SiteFooter() {
   return (
-    <footer className="border-t border-white/5 px-4 pb-3 pt-4 text-[11px] leading-snug text-ink-500 sm:px-6">
-      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-3 md:grid-cols-[1fr_1.4fr_1fr] md:gap-6">
-        <section>
-          <h2 className={H}>About</h2>
-          <p>
-            US and Indian stocks studied side by side, with tools to explore them. Educational only: not investment advice,
-            and data may be delayed. <Ext href={REPO}>Source code</Ext>
-          </p>
-        </section>
-        <section>
-          <h2 className={H}>Data</h2>
-          <p>
-            {DATA.map(([name, href, what], i) => (
-              <span key={name}>{i > 0 && " · "}<Ext href={href}>{name}</Ext> ({what})</span>
-            ))}
-          </p>
-        </section>
-        <section>
-          <h2 className={H}>References</h2>
-          <p>
-            {REFS.map(([name, href], i) => (
-              <span key={name}>{i > 0 && " · "}<Ext href={href}>{name}</Ext></span>
-            ))}
-          </p>
-        </section>
-      </div>
-      <div className="mx-auto mt-3 flex max-w-6xl flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t border-white/5 pt-2 text-center">
-        <span>Built by <strong className="text-ink-200">Sagnik</strong></span>
-        <Ext href="https://github.com/HalcyonVector">GitHub @HalcyonVector</Ext>
-        <Ext href={REPO}>Repository</Ext>
-        <Ext href={`${REPO}/blob/main/LICENSE`}>MIT License</Ext>
-      </div>
+    <footer className="border-t border-white/5 px-4 py-3 text-center text-[11px] leading-relaxed text-ink-500 sm:px-6">
+      <p>
+        US and Indian stocks studied side by side. Educational only, not advice; prices are delayed. Data:{" "}
+        {DATA.map(([name, href, what], i) => (
+          <span key={name}>{i > 0 && ", "}<Ext href={href} title={what}>{name}</Ext></span>
+        ))}.
+      </p>
+      <p>
+        Built by <strong className="text-ink-200">Sagnik</strong> · <Ext href="https://github.com/HalcyonVector">GitHub @HalcyonVector</Ext>{" "}
+        · <Ext href={REPO}>Repository</Ext> · <Ext href={`${REPO}/blob/main/LICENSE`}>MIT License</Ext>
+      </p>
     </footer>
   );
 }

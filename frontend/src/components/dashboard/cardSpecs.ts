@@ -10,7 +10,7 @@ const spec = (id: string, w: number, kind: CardSpec["kind"], points: Record<numb
 export const CARD_SPECS: Record<string, CardSpec> = {
   briefing: spec("briefing", 7, "text", { 4: 678, 5: 544, 6: 467, 7: 416, 8: 391, 12: 340 }, 6),
   feargreed: spec("feargreed", 5, "fixed", { 4: 302, 5: 288, 12: 288 }, 4),
-  cues: spec("cues", 5, "fixed", { 4: 330, 5: 310, 12: 260 }, 4),
+  cues: spec("cues", 5, "fixed", { 4: 490, 5: 470, 12: 420 }, 4),
   movers: spec("movers", 4, "list", { 4: 547 }),
   radar: spec("radar", 4, "list", { 4: 576 }),
   news: spec("news", 4, "list", { 4: 645, 5: 595, 7: 579, 8: 546 }),
