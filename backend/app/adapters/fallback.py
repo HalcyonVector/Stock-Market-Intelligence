@@ -428,8 +428,10 @@ class FallbackMarketProvider(MarketDataProvider):
             except Exception as e:
                 log.warning("candles.fallthrough", symbol=symbol, provider=provider.name, error=str(e))
 
-        _note_mock("candles", None)
-        return await self._mock.candles(symbol, interval, lookback)
+        # Never invent a price history: charts, backtests and portfolio maths
+        # can't carry a "sample" label, so callers get nothing and say so.
+        log.warning("candles.all_failed", symbol=symbol)
+        return []
 
     async def profile(self, symbol: str) -> CompanyProfile:
         cache_key = f"profile:{symbol}"

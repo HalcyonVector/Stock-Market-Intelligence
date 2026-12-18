@@ -42,6 +42,8 @@ async def compute_scan(market: str | None = None) -> list[dict]:
             try:
                 quote = require_real(await providers.market.quote(sym))
                 candles = await providers.market.candles(sym, "1d", 60)
+                if not candles:
+                    raise ValueError("no price history yet")  # scores would be defaults
                 sentiment = await providers.sentiment.snapshot(sym)
                 inputs = build_inputs(quote, candles, sentiment)
                 scores = all_scores(inputs)

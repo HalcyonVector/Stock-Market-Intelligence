@@ -43,6 +43,8 @@ async def _fetch_symbol(s: str, sem: asyncio.Semaphore) -> dict | None:
                 timeout=10,
             )
             require_real(quote)
+            if not candles:
+                raise ValueError("no price history yet")
             mom = momentum_score(build_inputs(quote, candles)).value
             return {
                 "sector": SECTOR_MAP.get(s, "Other"),
