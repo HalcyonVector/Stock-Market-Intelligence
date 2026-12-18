@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import time
 
 import numpy as np
 import pandas as pd
@@ -51,8 +52,8 @@ def _close_of(raw: pd.DataFrame, ticker: str) -> pd.Series | None:
     return col if col.notna().any() else None
 
 
-def download_closes(tickers: dict[str, str], period: str, retries: int = 2,
-                    download=None) -> pd.DataFrame:
+def download_closes(tickers: dict[str, str], period: str, retries: int = 3,
+                    download=None, pause: float = 5) -> pd.DataFrame:
     """Daily closes keyed like ``tickers`` (key -> Yahoo ticker).
 
     One threaded batch first. yfinance's threads share a SQLite cache, and
@@ -68,10 +69,13 @@ def download_closes(tickers: dict[str, str], period: str, retries: int = 2,
     for _ in range(retries):
         if not missing:
             break
+        if download is yf.download:
+            time.sleep(pause)  # let the batch's threads release the cache
         for k in missing:
             try:
                 series[k] = _close_of(download(tickers[k], threads=False, **opts), tickers[k])
-            except Exception:  # noqa: BLE001 - a failed retry just stays missing
+            except Exception as e:  # noqa: BLE001 - a failed retry just stays missing
+                print(f"retry failed for {tickers[k]}: {e}")
                 series[k] = None
         missing = [k for k in missing if series[k] is None]
     if missing:

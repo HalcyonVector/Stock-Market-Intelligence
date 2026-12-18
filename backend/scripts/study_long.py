@@ -176,9 +176,9 @@ def outliers(close: pd.DataFrame, symbols: list[str]) -> list[dict]:
     """Stocks extreme enough to doubt the data: a 1-year return above +200%,
     volatility above 100%, or a one-day move of 35% or more.
 
-    A bad price usually shows as a jump that reverses within days, or as a
-    whole year's move made in one step (a missed split). ``check`` says which
-    pattern the prices follow."""
+    A bad price usually shows as a jump that reverses within days. A jump that
+    holds is either news or a missed split, so it deserves a look by hand.
+    ``check`` says which pattern the prices follow."""
     out = []
     for s in symbols:
         if s not in close.columns:
@@ -196,11 +196,10 @@ def outliers(close: pd.DataFrame, symbols: list[str]) -> list[dict]:
         after = px.iloc[min(i + 5, len(px) - 1)]
         # Share of the jump given back within five sessions.
         undone = 1 - (after / px.iloc[i - 1] - 1) / big
-        rest = (1 + total) / (1 + big) - 1
         if abs(big) >= 0.35 and undone > 0.8 and i + 5 < len(px):
             check = "jump reversed within days"
-        elif abs(big) >= 0.35 and abs(rest) < 0.25 * abs(total):
-            check = "one step made most of the move"
+        elif abs(big) >= 0.35:
+            check = "one-day jump that held"
         else:
             check = "built over many days"
         out.append({"symbol": s, "return_pct": round(float(total * 100), 1), "volatility_pct": round(float(vol * 100), 1),

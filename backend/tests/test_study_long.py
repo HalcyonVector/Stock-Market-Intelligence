@@ -74,7 +74,7 @@ def test_outliers_tell_a_bad_price_from_a_long_climb():
     calm = pd.Series(100 + np.arange(250) * 0.01, index=idx)
     rows = {o["symbol"]: o["check"] for o in
             sl.outliers(pd.DataFrame({"CLIMB": climb, "SPIKE": spike, "STEP": step, "CALM": calm}), ["CLIMB", "SPIKE", "STEP", "CALM"])}
-    assert rows == {"CLIMB": "built over many days", "SPIKE": "jump reversed within days", "STEP": "one step made most of the move"}
+    assert rows == {"CLIMB": "built over many days", "SPIKE": "jump reversed within days", "STEP": "one-day jump that held"}
 
 
 def test_weekly_paths_start_at_zero_and_end_at_the_return():
