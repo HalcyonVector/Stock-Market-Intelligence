@@ -3,7 +3,7 @@ Recompute the README's Findings from public data.
 
     cd backend && python -m scripts.market_findings [--period 1y] [--json]
 
-Downloads adjusted daily closes for the tracked universe (97 US, 63 NSE) and
+Downloads adjusted daily closes for the tracked universe (US and NSE) and
 the two benchmarks with yfinance, then reports per market: median 1-year
 return, share of stocks that rose, median annualised volatility, median
 maximum drawdown, average pairwise correlation of daily returns, and the
@@ -11,6 +11,9 @@ same-day US vs India correlation, how a US session reaches the Nifty's
 next open, and the same statistics on today's S&P 100 and Nifty 50
 members as a check on the hand-picked list. Also prints FD vs PPF real returns and
 Direct vs Regular plan returns for a few mutual funds (AMFI NAVs, mfapi.in).
+
+A second, longer download feeds scripts/study_long.py: every 1-year window over
+the decade, confidence ranges on the US to India link, and outlier checks.
 
 Needs network access; uses no API keys and writes nothing.
 """
@@ -26,6 +29,8 @@ import yfinance as yf
 
 from app.adapters.mock import _UNIVERSE
 from app.services import mutual_funds as mf
+from app.services.heatmap import SECTOR_MAP
+from scripts import study_long
 
 FUNDS = ["parag parikh flexi cap fund", "hdfc flexi cap fund", "uti nifty next 50 index fund"]
 
@@ -74,11 +79,14 @@ def download_closes(tickers: dict[str, str], period: str, retries: int = 2,
     return pd.DataFrame({k: v for k, v in series.items() if v is not None})
 
 
-def load_closes(period: str) -> pd.DataFrame:
+def _tickers() -> dict[str, str]:
     us = sorted(set(_UNIVERSE["US"]))
     india = sorted(s for s in set(_UNIVERSE["IN"]) if s not in _UNIVERSE["US"])
-    tickers = {s: s for s in us} | {s: f"{s}.NS" for s in india} | {"SPY": "SPY", "^NSEI": "^NSEI"}
-    close = download_closes(tickers, period)
+    return {s: s for s in us} | {s: f"{s}.NS" for s in india} | {"SPY": "SPY", "^NSEI": "^NSEI"}
+
+
+def load_closes(period: str) -> pd.DataFrame:
+    close = download_closes(_tickers(), period)
     # Keep symbols with at least ~80% of the window (drops recent listings).
     return close.dropna(axis=1, thresh=int(len(close) * 0.8))
 
@@ -124,8 +132,6 @@ async def fund_gaps() -> list[dict]:
 
 
 def per_stock(close: pd.DataFrame, rets: pd.DataFrame, symbols: list[str], market: str) -> list[dict]:
-    from app.services.heatmap import SECTOR_MAP
-
     rows = []
     for sym in symbols:
         px = close[sym].dropna()
@@ -317,7 +323,20 @@ def _lag(close: pd.DataFrame, period: str) -> dict | None:
     return lag_study(close["SPY"], nifty)
 
 
-def build_report(period: str = "1y", with_stocks: bool = False) -> dict:
+def add_long_history(report: dict, close: pd.DataFrame, us: list[str], india: list[str], period: str) -> None:
+    """The decade-long checks. Each part is optional: a failed download must
+    not cost the week's main report."""
+    report["outliers"] = study_long.outliers(close, us + india)
+    report["weekly"] = study_long.weekly_paths(close, us + india)
+    long = download_closes(_tickers() | {"INR": "INR=X"}, period)
+    if long.empty:
+        return
+    fx = long.pop("INR") if "INR" in long.columns else None
+    report["rolling"] = study_long.rolling_windows(long, us, india, fx)
+    report["link_tests"] = study_long.link_tests(long, india, SECTOR_MAP)
+
+
+def build_report(period: str = "1y", with_stocks: bool = False, long_period: str | None = None) -> dict:
     close = load_closes(period)
     rets = close.pct_change(fill_method=None)
     us = [s for s in _UNIVERSE["US"] if s in close.columns]
@@ -340,18 +359,42 @@ def build_report(period: str = "1y", with_stocks: bool = False) -> dict:
     report["selection_check"] = selection_check(period, {"US": report["US"], "IN": report["IN"]})
     if with_stocks:
         report["stocks"] = per_stock(close, rets, us, "US") + per_stock(close, rets, india, "IN")
+    if long_period:
+        add_long_history(report, close, us, india, long_period)
     return report
+
+
+def print_long(report: dict) -> None:
+    ro = report.get("rolling")
+    if ro:
+        pts = {p["end"]: p for p in ro["points"]}
+        print(f"\n{ro['windows']} one-year windows since {ro['points'][0]['end']}: US median ahead in {ro['us_ahead_pct']}% "
+              f"({ro['us_ahead_usd_pct']}% with India in dollars; SPY ahead of Nifty in {ro['us_index_ahead_pct']}%), "
+              f"US more volatile in {ro['us_more_volatile_pct']}%")
+        print("separate years (US, India, SPY, Nifty): "
+              + "; ".join(f"{e} {pts[e]['us']} {pts[e]['in']} {pts[e].get('spy')} {pts[e].get('nifty')}" for e in ro["yearly"]))
+        print(f"widest leads: US {pts[ro['widest_us_lead']]}, India {pts[ro['widest_india_lead']]}")
+    lt = report.get("link_tests")
+    if lt:
+        rng = lambda t: f"{t['corr']} [{t['lo']}, {t['hi']}] n={t['sessions']}"  # noqa: E731
+        print(f"link: year {rng(lt['year'])}; since {lt['from']} {rng(lt['all'])}; "
+              f"without {lt['without_strongest_quarter']}; above zero in {lt['rolling_above_zero_pct']}% of {len(lt['rolling'])} windows")
+        for s in lt["sectors"]:
+            print(f"  {s['sector']} ({s['stocks']}): year {rng(s['year'])}; all {rng(s['all'])}")
+    for o in report.get("outliers") or []:
+        print(f"outlier {o}")
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--period", default="1y", help="yfinance period, e.g. 6mo, 1y, 2y")
+    ap.add_argument("--long", default="10y", help="history for the rolling checks; empty to skip them")
     ap.add_argument("--json", action="store_true", help="print JSON instead of a summary")
     ap.add_argument("--store", action="store_true",
                     help="write the full report (with per-stock rows) to Redis for the Market Study page")
     args = ap.parse_args()
 
-    report = build_report(args.period, with_stocks=args.store or args.json)
+    report = build_report(args.period, with_stocks=args.store or args.json, long_period=args.long)
     if args.store:
         import os
         from datetime import datetime, timezone
@@ -360,6 +403,8 @@ def main() -> None:
 
         report["generated_at"] = datetime.now(timezone.utc).isoformat()
         r = redis.Redis.from_url(os.environ["REDIS_URL"], socket_timeout=20)
+        old = r.get("study:v1")
+        report["history"] = study_long.append_history(json.loads(old) if old else None, report)
         r.set("study:v1", json.dumps(report, separators=(",", ":")))
         print(f"stored study:v1 ({len(report['stocks'])} stocks)")
     if args.json:
@@ -387,6 +432,7 @@ def main() -> None:
               f"{sc['tracked']['median_return_pct']}% vs {sc['members']['median_return_pct']}%, median vol "
               f"{sc['tracked']['median_volatility_pct']}% vs {sc['members']['median_volatility_pct']}%, "
               f"share rose {sc['tracked']['share_rose_pct']}% vs {sc['members']['share_rose_pct']}%")
+    print_long(report)
     print(f"Benchmarks: {report['benchmarks_pct']}")
     print(f"Real returns (5% inflation): {report['real_returns_pct']}")
     for f in report["direct_vs_regular"]:
