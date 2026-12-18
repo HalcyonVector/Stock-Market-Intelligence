@@ -54,6 +54,10 @@ _UNIVERSE = {
         "T", "VZ", "CMCSA", "TMUS",
         # Other
         "BRK-B", "PG", "MANU", "NIO", "BABA", "RIVN",
+        # Rest of the S&P 100 (GOOG left out: same company as GOOGL)
+        "ANET", "DELL", "INTU", "SNDK", "ABT", "BMY", "CVS", "DHR", "MDT", "BNY",
+        "COF", "USB", "BKNG", "GM", "MDLZ", "MO", "PM", "EMR", "FDX", "GD",
+        "GEV", "MMM", "UNP", "DUK", "NEE", "SO", "LIN", "AMT",
     ],
     "IN": [
         # Banking / Finance
@@ -76,6 +80,8 @@ _UNIVERSE = {
         "ADANIENT", "TATASTEEL", "HINDALCO", "JSWSTEEL", "ADANIPORTS", "DLF",
         # Telecom
         "BHARTIARTL", "IDEA",
+        # Rest of the Nifty 50
+        "ASIANPAINT", "GRASIM", "ULTRACEMCO", "BSE", "JIOFIN", "SHRIRAMFIN", "ETERNAL", "TITAN", "TRENT", "INDIGO",
     ],
     "GLOBAL": [
         # US — broad coverage (65)

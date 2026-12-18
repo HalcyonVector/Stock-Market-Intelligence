@@ -1,7 +1,7 @@
 """
 Ticker search and "extra" symbols.
 
-Search covers any listed stock, not just the ~160 the dashboards scan: the
+Search covers any listed stock, not just the ~200 the dashboards scan: the
 scan universe is matched locally, everything else comes from Finnhub's free
 symbol search (60 calls/min; results are memory-cached for a day and the
 route is edge-cached too).

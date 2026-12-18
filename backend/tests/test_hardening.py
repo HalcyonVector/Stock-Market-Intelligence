@@ -225,3 +225,12 @@ def test_rotation_cache_miss_is_non_blocking(monkeypatch):
 
     result = asyncio.run(_run())
     assert result == []  # returned immediately, not the computed payload
+
+
+def test_every_tracked_stock_has_a_sector_and_no_duplicates():
+    from app.adapters.mock import _UNIVERSE
+    from app.services.heatmap import SECTOR_MAP
+
+    for lst in (_UNIVERSE["US"], _UNIVERSE["IN"]):
+        assert len(lst) == len(set(lst))
+        assert [s for s in lst if s not in SECTOR_MAP] == []

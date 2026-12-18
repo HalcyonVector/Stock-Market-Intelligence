@@ -5,7 +5,7 @@ Sell / Strong Sell ratings).
 
 These are real published analyst ratings, unlike the app's own discovery
 scores. They change monthly, so the whole set refreshes at most once a day:
-~100 Finnhub calls a day, spread over the free 60/minute limit.
+one Finnhub call per US stock a day, paced under the free 60/minute limit.
 """
 from __future__ import annotations
 
@@ -93,7 +93,7 @@ async def compute() -> list[dict]:
         async def one(s):
             async with sem:
                 row = await _fetch(client, s)
-                await asyncio.sleep(1.1)  # ~2 calls/second total, far under 60/min
+                await asyncio.sleep(2.2)  # two workers: ~50 calls/minute, under the free 60
                 return row
         rows = await asyncio.gather(*(one(s) for s in _UNIVERSE["US"]))
     return [r for r in rows if r]
