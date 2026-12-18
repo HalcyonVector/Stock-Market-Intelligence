@@ -8,34 +8,12 @@ import asyncio
 
 from app.core.logging import get_logger
 from app.core import snapshot
+from app.adapters.mock import _UNIVERSE
 from app.adapters.registry import providers
 
 log = get_logger("services.heatmap")
 
-UNIVERSE = [
-    # Mega-cap tech
-    "AAPL", "MSFT", "NVDA", "GOOGL", "AMZN", "META", "TSLA", "AVGO", "AMD", "CRM",
-    "NFLX", "ORCL", "ADBE", "CSCO", "ACN", "IBM", "SHOP", "SNOW", "PANW", "NOW",
-    "UBER", "ABNB",
-    # Fintech / Growth
-    "PLTR", "SOFI", "COIN", "XYZ", "PYPL", "HOOD", "MARA",
-    # Semiconductors
-    "SMCI", "INTC", "QCOM", "MU", "TXN", "MRVL", "ON", "LRCX", "KLAC", "AMAT",
-    # Healthcare / Pharma
-    "UNH", "JNJ", "LLY", "PFE", "ABBV", "MRK", "TMO", "AMGN", "GILD", "ISRG",
-    "DXCM", "MRNA", "VRTX",
-    # Finance
-    "JPM", "V", "MA", "GS", "BAC", "MS", "WFC", "BLK", "SCHW", "AXP", "C",
-    # Consumer / Retail
-    "WMT", "COST", "KO", "PEP", "DIS", "NKE", "SBUX", "MCD", "HD", "LOW", "TGT",
-    "LULU",
-    # Energy / Industrial
-    "XOM", "CAT", "BA", "CVX", "COP", "GE", "HON", "UPS", "DE", "RTX", "LMT",
-    # Telecom / Media
-    "T", "VZ", "CMCSA", "TMUS",
-    # Other
-    "BRK-B", "PG", "NIO", "BABA", "RIVN", "MANU",
-]
+UNIVERSE = _UNIVERSE["US"]
 
 # Hardcoded sectors — avoids slow fundamentals lookups per symbol
 SECTOR_MAP: dict[str, str] = {
@@ -77,6 +55,7 @@ SECTOR_MAP: dict[str, str] = {
     "COIN": "Financial Services", "XYZ": "Financial Services",
     "PYPL": "Financial Services", "SOFI": "Financial Services",
     "HOOD": "Financial Services", "MARA": "Financial Services",
+    "AFRM": "Financial Services",
     # Healthcare
     "UNH": "Healthcare", "JNJ": "Healthcare", "LLY": "Healthcare",
     "PFE": "Healthcare", "ABBV": "Healthcare", "MRK": "Healthcare",
@@ -89,6 +68,19 @@ SECTOR_MAP: dict[str, str] = {
     "CAT": "Industrials", "BA": "Industrials", "GE": "Industrials",
     "HON": "Industrials", "UPS": "Industrials", "DE": "Industrials",
     "RTX": "Industrials", "LMT": "Industrials",
+    # Rest of the S&P 100
+    "ANET": "Technology", "DELL": "Technology", "INTU": "Technology",
+    "SNDK": "Technology",
+    "ABT": "Healthcare", "BMY": "Healthcare", "CVS": "Healthcare",
+    "DHR": "Healthcare", "MDT": "Healthcare",
+    "BNY": "Financial Services", "COF": "Financial Services", "USB": "Financial Services",
+    "BKNG": "Consumer Cyclical", "GM": "Consumer Cyclical",
+    "MDLZ": "Consumer Defensive", "MO": "Consumer Defensive", "PM": "Consumer Defensive",
+    "EMR": "Industrials", "FDX": "Industrials", "GD": "Industrials",
+    "GEV": "Industrials", "MMM": "Industrials", "UNP": "Industrials",
+    "DUK": "Utilities", "NEE": "Utilities", "SO": "Utilities",
+    "LIN": "Materials",
+    "AMT": "Real Estate",
 
     # --- India (GLOBAL universe) ---
     # Banking / Finance
@@ -128,6 +120,11 @@ SECTOR_MAP: dict[str, str] = {
     "ADANIPORTS": "Industrials", "DLF": "Real Estate",
     # Telecom
     "BHARTIARTL": "Communication Services", "IDEA": "Communication Services",
+    # Rest of the Nifty 50
+    "ASIANPAINT": "Materials", "GRASIM": "Materials", "ULTRACEMCO": "Materials",
+    "BSE": "Financial Services", "JIOFIN": "Financial Services", "SHRIRAMFIN": "Financial Services",
+    "ETERNAL": "Consumer Cyclical", "TITAN": "Consumer Cyclical", "TRENT": "Consumer Cyclical",
+    "INDIGO": "Industrials",
 }
 
 # Approximate market caps (USD) for sizing — exact values not critical
@@ -152,6 +149,11 @@ MCAP_APPROX: dict[str, float] = {
     "SMCI": 30e9, "SOFI": 15e9, "COIN": 60e9, "PYPL": 80e9, "HOOD": 30e9,
     "MARA": 8e9, "DXCM": 30e9, "MRNA": 20e9, "NIO": 10e9, "RIVN": 15e9,
     "MANU": 4e9,
+    "ANET": 170e9, "DELL": 90e9, "INTU": 180e9, "SNDK": 60e9, "ABT": 220e9, "BMY": 100e9,
+    "CVS": 95e9, "DHR": 150e9, "MDT": 120e9, "BNY": 75e9, "COF": 140e9, "USB": 75e9,
+    "BKNG": 170e9, "GM": 60e9, "MDLZ": 80e9, "MO": 110e9, "PM": 250e9, "EMR": 75e9,
+    "FDX": 65e9, "GD": 90e9, "GEV": 160e9, "MMM": 85e9, "UNP": 135e9, "DUK": 95e9,
+    "NEE": 160e9, "SO": 100e9, "LIN": 210e9, "AMT": 90e9, "AFRM": 25e9,
 }
 
 CACHE_KEY = "heatmap:data"
