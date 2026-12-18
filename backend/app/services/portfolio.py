@@ -451,7 +451,7 @@ def _backtest(
 async def analyze(symbols: list[str] | None = None) -> dict:
     """Full portfolio analysis suite."""
     syms = symbols or DEFAULT_SYMBOLS
-    cache_key = f"portfolio:v2:{','.join(sorted(syms))}"
+    cache_key = f"portfolio:v3:{','.join(sorted(syms))}"
 
     r = get_redis()
     try:
@@ -559,8 +559,16 @@ async def analyze(symbols: list[str] | None = None) -> dict:
         asset_metrics = _compute_risk_metrics(returns_matrix[:, i])
         assets.append({"symbol": sym, **asset_metrics})
 
+    from app.services.attribution import attribute
+
+    try:
+        attribution = await attribute(valid_syms)
+    except Exception:  # noqa: BLE001 -- optional section
+        attribution = None
+
     result: dict[str, Any] = {
         "symbols": valid_syms,
+        "attribution": attribution,
         "n_assets": len(valid_syms),
         "data_days": returns_matrix.shape[0],
         "risk_free_rate": RISK_FREE_RATE,

@@ -12,7 +12,7 @@ const fmt = (v: number | null | undefined, cur: string) =>
 
 /** Upload a broker holdings CSV, see what it's worth now, then send the
  *  stocks into the optimizer below. The file is read in the browser only. */
-export function BrokerImport({ onAnalyze }: { onAnalyze: (symbols: string[]) => void }) {
+export function BrokerImport({ onAnalyze }: { onAnalyze: (symbols: string[], weights: Record<string, number>) => void }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [market, setMarket] = useState<"IN" | "US">("IN");
   const [result, setResult] = useState<any>(null);
@@ -108,7 +108,7 @@ export function BrokerImport({ onAnalyze }: { onAnalyze: (symbols: string[]) => 
             </table>
           </div>
           {priced.length >= 2 && (
-            <button onClick={() => onAnalyze(priced.slice(0, 30))}
+            <button onClick={() => onAnalyze(priced.slice(0, 30), Object.fromEntries(rows.filter((r) => r.value != null).slice(0, 30).map((r) => [r.symbol, r.value])))}
               className="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-ink-200 hover:bg-white/5">
               Run the optimizer, risk and stress tests on these {Math.min(priced.length, 30)} stocks
             </button>

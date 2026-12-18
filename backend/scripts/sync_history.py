@@ -8,7 +8,8 @@ Yahoo blocks Render's IPs, but this job runs elsewhere and only needs Redis.
     cd backend && REDIS_URL=rediss://... python -m scripts.sync_history
 
 Besides the scan universe it fetches:
-  * benchmarks (S&P 500 ETF, Nifty 50) for the paper-trading comparison chart;
+  * benchmarks: S&P 500 ETF and Nifty 50 for the paper-trading comparison, and
+    one index per sector for portfolio attribution;
   * "extra" symbols users added to a watchlist/alert/paper trade (Redis set
     hist:extra, capped at 300 by the API). An extra that fails 3 runs in a row
     is dropped, so typos and delisted tickers don't linger.
@@ -25,17 +26,18 @@ from datetime import datetime, timezone
 import redis
 import yfinance as yf
 
-from app.adapters import history_store
+from app.adapters import history_store, sectors
 from app.adapters.base import Candle
 from app.adapters.mock import _UNIVERSE
 
 BATCH = 40
 MIN_BARS = 30
+MAX_RETRIES = 10  # per batch: more than this is an outage, not bad luck
 EXTRA_KEY = "hist:extra"
 EXTRA_FAILS_KEY = "hist:extra:fails"
 EXTRA_MAX_FAILS = 3
-# Stored under these exact keys (hist:1d:SPY, hist:1d:^NSEI).
-BENCHMARKS = ["SPY", "^NSEI"]
+# Stored under these exact keys (hist:1d:SPY, hist:1d:^NSEI, hist:1d:XLK).
+BENCHMARKS = ["SPY", "^NSEI", *sectors.SECTOR_SYMBOLS]
 
 
 def universe() -> list[str]:
@@ -70,7 +72,7 @@ def fetch_batch(symbols: list[str]) -> dict[str, list[Candle]]:
     out: dict[str, list[Candle]] = {}
     for ysym, sym in tickers.items():
         try:
-            sub = df[ysym] if len(tickers) > 1 else df
+            sub = df[ysym]  # group_by="ticker" labels even a single ticker
             sub = sub.dropna(subset=["Close"])
         except Exception:  # noqa: BLE001 -- missing ticker in the frame
             continue
@@ -111,6 +113,13 @@ def main() -> int:
         except Exception as e:  # noqa: BLE001
             print(f"batch {i // BATCH} failed: {e}", file=sys.stderr)
             got = {}
+        # yfinance's threads share a SQLite cache and can lose a ticker to
+        # "database is locked"; ask again for those on their own.
+        for sym in [s for s in batch if s not in got][:MAX_RETRIES]:
+            try:
+                got.update(fetch_batch([sym]))
+            except Exception as e:  # noqa: BLE001
+                print(f"retry failed for {sym}: {e}", file=sys.stderr)
         pipe = r.pipeline(transaction=False)
         for sym in batch:
             if sym in got:
