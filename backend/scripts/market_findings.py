@@ -62,8 +62,10 @@ def download_closes(tickers: dict[str, str], period: str, retries: int = 3,
     ticker that comes back empty is fetched again on its own, without
     threads, before it is given up on."""
     download = download or yf.download
-    opts = dict(period=period, interval="1d", auto_adjust=True, progress=False)
-    raw = download(list(tickers.values()), threads=True, group_by="ticker", **opts)
+    # group_by="ticker" on retries too: without it a single ticker comes back
+    # as (Close, HAL.NS) rather than (HAL.NS, Close) and looks empty.
+    opts = dict(period=period, interval="1d", auto_adjust=True, progress=False, group_by="ticker")
+    raw = download(list(tickers.values()), threads=True, **opts)
     series = {k: _close_of(raw, t) for k, t in tickers.items()}
     missing = [k for k, v in series.items() if v is None]
     for _ in range(retries):

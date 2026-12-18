@@ -15,6 +15,7 @@ import { AssetTable } from "@/components/portfolio/AssetTable";
 import { Rebalancer } from "@/components/portfolio/Rebalancer";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { BrokerImport } from "@/components/portfolio/BrokerImport";
+import { Attribution } from "@/components/portfolio/Attribution";
 
 const DEFAULT_SYMBOLS = [
   "AAPL", "MSFT", "GOOGL", "AMZN", "NVDA", "META", "TSLA", "JPM",
@@ -25,6 +26,8 @@ export default function PortfolioPage() {
   const [selectedSymbols, setSelectedSymbols] = useState<string[]>(DEFAULT_SYMBOLS);
   const [analyzeSymbols, setAnalyzeSymbols] = useState<string[] | null>(null);
   const [builderKey, setBuilderKey] = useState(0);
+  // Current values of imported holdings, so attribution can use real weights.
+  const [held, setHeld] = useState<Record<string, number> | null>(null);
 
   // Shared links (?s=AAPL,MSFT,...) open straight into that analysis.
   useEffect(() => {
@@ -47,7 +50,8 @@ export default function PortfolioPage() {
     enabled: analyzeSymbols !== null,
   });
 
-  const handleAnalyze = (syms: string[]) => {
+  const handleAnalyze = (syms: string[], values: Record<string, number> | null = null) => {
+    setHeld(values);
     setSelectedSymbols(syms);
     setAnalyzeSymbols(syms);
     const url = new URL(window.location.href);
@@ -77,13 +81,13 @@ export default function PortfolioPage() {
       </div>
 
       <div className="bento">
-        <BrokerImport onAnalyze={(syms) => { handleAnalyze(syms); setBuilderKey((k) => k + 1); }} />
+        <BrokerImport onAnalyze={(syms, values) => { handleAnalyze(syms, values); setBuilderKey((k) => k + 1); }} />
       </div>
 
       {/* Interactive builder */}
       <PortfolioBuilder
         key={builderKey}
-        onAnalyze={handleAnalyze}
+        onAnalyze={(syms) => handleAnalyze(syms)}
         isAnalyzing={isLoading || isFetching}
         currentSymbols={selectedSymbols}
       />
@@ -123,6 +127,9 @@ export default function PortfolioPage() {
             Generated {new Date(data.generated_at).toLocaleTimeString()}
           </div>
           <div className="bento">
+            {data.attribution?.rows?.length > 0 && (
+              <Attribution data={data.attribution} strategies={data.strategies} symbols={data.symbols} held={held} />
+            )}
             <EfficientFrontier frontier={data.frontier} strategies={data.strategies} />
             <RiskProfiles profiles={data.profiles} />
             <StrategyComparison strategies={data.strategies} />

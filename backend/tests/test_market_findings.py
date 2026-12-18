@@ -65,11 +65,13 @@ def test_download_closes_retries_tickers_the_batch_lost():
     dates = pd.bdate_range("2026-01-05", periods=5)
     calls = []
 
-    def fake(tickers, threads, **_):
+    def fake(tickers, threads, group_by="column", **_):
         calls.append((tickers, threads))
         if isinstance(tickers, list):
             return _yf_frame(tickers, dates, skip={"C"})  # batch loses Citigroup
-        return pd.DataFrame({"Close": np.arange(5) + 1.0}, index=dates)  # single fetch works
+        # yfinance labels even a single ticker's columns, in group_by order.
+        col = (tickers, "Close") if group_by == "ticker" else ("Close", tickers)
+        return pd.DataFrame({col: np.arange(5) + 1.0}, index=dates)
 
     out = download_closes({"AAPL": "AAPL", "C": "C", "TCS": "TCS.NS"}, "1y", download=fake)
     assert list(out.columns) == ["AAPL", "C", "TCS"]
