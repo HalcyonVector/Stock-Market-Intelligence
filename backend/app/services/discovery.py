@@ -8,6 +8,7 @@ import asyncio
 import json
 
 from app.adapters.registry import providers
+from app.adapters.samples import require_real
 from app.core.config import settings
 from app.core.logging import get_logger
 from app.core.redis import get_redis
@@ -39,7 +40,7 @@ async def compute_scan(market: str | None = None) -> list[dict]:
         """Score one symbol. A single symbol's failure must not sink the scan."""
         async with sem:
             try:
-                quote = await providers.market.quote(sym)
+                quote = require_real(await providers.market.quote(sym))
                 candles = await providers.market.candles(sym, "1d", 60)
                 sentiment = await providers.sentiment.snapshot(sym)
                 inputs = build_inputs(quote, candles, sentiment)

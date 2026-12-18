@@ -5,6 +5,7 @@ import asyncio
 import json
 
 from app.adapters.registry import providers
+from app.adapters.samples import is_sample
 from app.core.config import settings
 from app.core.logging import get_logger
 from app.core.redis import get_redis
@@ -61,6 +62,7 @@ async def get_quote(symbol: str) -> dict:
 
 
 def _rank_movers(quotes: list) -> dict:
+    quotes = [q for q in quotes if not is_sample(q)]
     ranked = sorted(quotes, key=lambda q: q.change_pct, reverse=True)
     return {
         "gainers": [q.__dict__ for q in ranked],

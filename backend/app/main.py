@@ -129,11 +129,12 @@ async def _publish_market_events() -> list:
     """
     from datetime import datetime, timezone
     from app.adapters.registry import providers
+    from app.adapters.samples import is_sample
     from app.core.redis import CH_MARKET_EVENTS, CH_PRICE_TICKS
     from app.realtime.manager import publish_event
 
     syms = await providers.market.universe(settings.DEFAULT_MARKET)
-    quotes = await providers.market.quotes(syms)
+    quotes = [q for q in await providers.market.quotes(syms) if not is_sample(q)]
     events = 0
     # Price ticks are one PUBLISH each and are only useful to a connected
     # client; with nobody listening they just burn the Upstash command quota.
