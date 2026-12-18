@@ -10,6 +10,7 @@ from app.core.logging import get_logger
 from app.core import snapshot
 from app.adapters.mock import _UNIVERSE
 from app.adapters.registry import providers
+from app.adapters.samples import require_real
 
 log = get_logger("services.heatmap")
 
@@ -162,7 +163,7 @@ CACHE_KEY = "heatmap:data"
 async def _fetch_one(sym: str, sem: asyncio.Semaphore) -> dict | None:
     async with sem:
         try:
-            quote = await asyncio.wait_for(providers.market.quote(sym), timeout=8)
+            quote = require_real(await asyncio.wait_for(providers.market.quote(sym), timeout=8))
             mcap = getattr(quote, "market_cap", None) or MCAP_APPROX.get(sym, 50e9)
             return {
                 "symbol": sym,

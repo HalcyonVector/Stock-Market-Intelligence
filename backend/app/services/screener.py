@@ -10,6 +10,7 @@ import json
 from typing import Any
 
 from app.adapters.registry import providers
+from app.adapters.samples import require_real
 from app.core.redis import get_redis
 from app.services import technicals, fundamentals
 
@@ -31,7 +32,7 @@ async def screen(filters: dict[str, Any], universe: list[str] | None = None) -> 
 
     for sym in symbols:
         try:
-            quote = await providers.market.quote(sym)
+            quote = require_real(await providers.market.quote(sym))
             row: dict[str, Any] = {
                 "symbol": sym,
                 "price": quote.price,

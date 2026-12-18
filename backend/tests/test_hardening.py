@@ -234,3 +234,17 @@ def test_every_tracked_stock_has_a_sector_and_no_duplicates():
     for lst in (_UNIVERSE["US"], _UNIVERSE["IN"]):
         assert len(lst) == len(set(lst))
         assert [s for s in lst if s not in SECTOR_MAP] == []
+
+
+def test_scans_leave_out_stocks_with_only_sample_prices(monkeypatch):
+    from app.adapters import samples
+    from app.adapters.mock import MockMarketProvider
+    from app.services import market
+
+    q = asyncio.run(MockMarketProvider().quote("NEE"))
+    monkeypatch.setattr(samples.settings, "DATA_MODE", "live")
+    assert market._rank_movers([q])["gainers"] == []
+    with pytest.raises(ValueError):
+        samples.require_real(q)
+    monkeypatch.setattr(samples.settings, "DATA_MODE", "mock")
+    assert len(market._rank_movers([q])["gainers"]) == 1
