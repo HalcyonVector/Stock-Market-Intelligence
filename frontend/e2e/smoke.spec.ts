@@ -148,3 +148,15 @@ test("dashboard cards can be reordered and the order is kept", async ({ page }) 
   await page.locator("[data-card]").first().waitFor();
   await expect.poll(first).toBe("cues");
 });
+
+test("screener lists the stocks that match", async ({ page }) => {
+  await open(page, "/screener");
+  await page.getByRole("button", { name: "Screen", exact: true }).click();
+  // No filters set: every stock comes back (the first run builds the table).
+  await expect(page.getByRole("heading", { name: /Results \([1-9]\d* of \d+ stocks\)/ })).toBeVisible({ timeout: 45_000 });
+  const all = await page.locator("tbody tr").count();
+  await page.getByLabel("Sector").selectOption("Energy");
+  await page.getByRole("button", { name: "Screen", exact: true }).click();
+  await expect.poll(() => page.locator("tbody tr").count()).toBeLessThan(all);
+  await expect(page.locator("tbody tr", { hasText: "XOM" })).toBeVisible();
+});

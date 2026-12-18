@@ -271,6 +271,7 @@ class CacheControlMiddleware(BaseHTTPMiddleware):
             request.method == "GET"
             and response.status_code == 200
             and request.url.path.startswith(_CACHEABLE_PREFIXES)
+            and "cache-control" not in response.headers  # the route knows better
         ):
             # Matches the frontend's 2 min refetch interval; stale-while-
             # revalidate lets the edge keep serving instantly while it

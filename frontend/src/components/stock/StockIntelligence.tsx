@@ -114,6 +114,7 @@ export function StockIntelligence({ symbol }: { symbol: string }) {
         {/* News */}
         <BentoCard span="col-span-12 lg:col-span-4" title="Recent News">
           <div className="space-y-2 max-h-64 overflow-y-auto">
+            {data && !data.news?.length && <p className="p-2 text-xs text-ink-500">No recent headlines found for this stock.</p>}
             {(data?.news ?? []).slice(0, 8).map((n: any, i: number) => (
               <a key={i} href={n.url} target="_blank" rel="noreferrer"
                 className="group block rounded-lg p-2 transition hover:bg-white/5">
