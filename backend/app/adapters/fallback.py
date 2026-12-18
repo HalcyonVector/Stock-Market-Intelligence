@@ -508,7 +508,11 @@ class FallbackNewsProvider(NewsProvider):
         self._mock = MockNewsProvider()
 
     async def latest(self, symbol: str | None = None, limit: int = 20) -> list[NewsItem]:
+        from app.adapters.history_store import is_indian
+
         for provider in self._chain:
+            if provider.name == "finnhub" and symbol and is_indian(symbol):
+                continue  # US companies only: an NSE symbol could match another firm
             try:
                 result = await provider.latest(symbol, limit)
                 if result:
