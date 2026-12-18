@@ -327,6 +327,19 @@ def _lag(close: pd.DataFrame, period: str) -> dict | None:
     return lag_study(close["SPY"], nifty)
 
 
+def _walk_forward(close: pd.DataFrame, us: list[str], india: list[str]) -> dict | None:
+    """The Strategy Tester's rules on every stock: tuned on two years, traded
+    for the next six months, over the last five and a half years."""
+    from app.services.backtester import IN_COSTS, US_COSTS
+    from app.services.walkforward import across_stocks
+
+    bars = 504 + 126 * 7
+    prices = {s: close[s].dropna().values[-bars:] for s in us + india if s in close.columns}
+    prices = {s: p for s, p in prices.items() if len(p) == bars}
+    costs = {s: ((IN_COSTS if s in india else US_COSTS).buy, (IN_COSTS if s in india else US_COSTS).sell) for s in prices}
+    return across_stocks(prices, costs)
+
+
 def add_long_history(report: dict, close: pd.DataFrame, us: list[str], india: list[str], period: str) -> None:
     """The decade-long checks. Each part is optional: a failed download must
     not cost the week's main report."""
@@ -338,6 +351,7 @@ def add_long_history(report: dict, close: pd.DataFrame, us: list[str], india: li
     fx = long.pop("INR") if "INR" in long.columns else None
     report["rolling"] = study_long.rolling_windows(long, us, india, fx)
     report["link_tests"] = study_long.link_tests(long, india, SECTOR_MAP)
+    report["walk_forward"] = _walk_forward(long, us, india)
 
 
 def build_report(period: str = "1y", with_stocks: bool = False, long_period: str | None = None) -> dict:
@@ -385,6 +399,8 @@ def print_long(report: dict) -> None:
               f"without {lt['without_strongest_quarter']}; above zero in {lt['rolling_above_zero_pct']}% of {len(lt['rolling'])} windows")
         for s in lt["sectors"]:
             print(f"  {s['sector']} ({s['stocks']}): year {rng(s['year'])}; all {rng(s['all'])}")
+    for w in (report.get("walk_forward") or {}).get("strategies", []):
+        print(f"walk-forward {w}")
     for o in report.get("outliers") or []:
         print(f"outlier {o}")
 
