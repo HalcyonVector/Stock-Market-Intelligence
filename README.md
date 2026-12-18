@@ -1,6 +1,6 @@
 # StockIntel: A Data Study of US and Indian Stocks, and What Savers Actually Keep
 
-An analysis project that asks two practical questions with public market data. First, how did a broad set of US and Indian stocks actually behave over the past year: returns, volatility, drawdowns and how much they move together? Second, for an Indian saver choosing between FDs, PPF, index funds and stocks, what return is left after tax and inflation? Daily prices for 160 tracked stocks (97 US, 63 NSE) plus benchmarks are collected twice a day, cleaned, and joined with mutual fund NAVs, government savings rates, official economic release dates, analyst ratings, insider filings, news and earnings calendars. A weekly job recomputes the market statistics behind the Findings, which the Market Study page charts; the rest of the dashboard (screeners, a portfolio optimizer, stress tests, a strategy backtester, and calculators) turns the findings into decisions.
+An analysis project that asks two practical questions with public market data. First, how did a broad set of US and Indian stocks actually behave over the past year: returns, volatility, drawdowns and how much they move together? Second, for an Indian saver choosing between FDs, PPF, index funds and stocks, what return is left after tax and inflation? Daily prices for 198 tracked stocks (125 US, 73 NSE) plus benchmarks are collected twice a day, cleaned, and joined with mutual fund NAVs, government savings rates, official economic release dates, analyst ratings, insider filings, news and earnings calendars. A weekly job recomputes the statistics behind the Findings and tests how far they hold up over ten years, which the Market Study page presents as an article; the rest of the dashboard (screeners, a portfolio optimizer, stress tests, a strategy backtester, and calculators) turns the findings into decisions.
 
 Built with Python (pandas, NumPy, SciPy, statsmodels), FastAPI, PostgreSQL, Redis, Next.js and Recharts, on public data (Yahoo Finance via yfinance, Finnhub, Twelve Data, AMFI NAVs via mfapi.in, FRED) with scheduled GitHub Actions pipelines.
 
@@ -10,7 +10,7 @@ Built with Python (pandas, NumPy, SciPy, statsmodels), FastAPI, PostgreSQL, Redi
 
 ![Dashboard: AI market briefing generated from the day's movers, a fear and greed gauge built from breadth, momentum and sentiment, ranked movers and an opportunity radar](docs/screenshots/overview.png)
 
-![Market Study: US vs India medians, the distribution of 1-year returns, a risk vs return scatter of all 160 stocks and the same-day vs next-session correlation between the two markets](docs/screenshots/market-study.png)
+![Market Study: the past year as one line per stock, US stocks running left and Indian stocks running right from a shared starting point, with each market's median on top](docs/screenshots/market-study.png)
 
 ---
 
@@ -22,37 +22,55 @@ Built with Python (pandas, NumPy, SciPy, statsmodels), FastAPI, PostgreSQL, Redi
 
 ## Findings
 
-Numbers below are from 13 Nov 2025 to 13 Nov 2026 (260 trading days) unless stated, using adjusted daily closes for the tracked universe. They match the weekly run stored on 13 Nov 2026; the [Market Study page](https://stock-market-intelligence-sable.vercel.app/study) always shows the latest week. Medians are across stocks in each market.
+Numbers below are from 18 Dec 2025 to 18 Dec 2026 (260 trading days) unless stated, using adjusted daily closes for the tracked universe. The [Market Study page](https://stock-market-intelligence-sable.vercel.app/study) always shows the latest week. Medians are across stocks in each market.
 
-**Markets**
+**The past year**
 
-| Measure | US (97 stocks) | India (63 NSE stocks) |
+| Measure | US (125 stocks) | India (73 NSE stocks) |
 |---|---|---|
-| Median 1-year return | **+13.6%** | **+1.5%** |
-| Share of stocks that rose | 68% | 52% |
-| Median annualised volatility | 34.6% | 25.3% |
-| Median maximum drawdown | -28.9% | -25.5% |
-| Benchmark | S&P 500 ETF (SPY) +13.3% | Nifty 50 -2.2% |
+| Median 1-year return | **+9.2%** | **+7.4%** |
+| Share of stocks that rose | 61% | 60% |
+| Median annualised volatility | 34.4% | 26.4% |
+| Median maximum drawdown | -27.6% | -25.6% |
+| Average correlation between stocks | 0.13 | 0.25 |
+| Benchmark | S&P 500 ETF (SPY) +7.5% | Nifty 50 -0.3% |
 
-- **The year split sharply by market.** Two thirds of the US names rose and the median US stock slightly beat the S&P 500. In India the typical stock was flat and the Nifty 50 fell 2%, so a diversified Indian equity holder ended the year about where they started, before inflation.
-- **US stocks were riskier, not just better.** The median US stock swung 37% more than the median Indian one (34.6% vs 25.3% annualised) and had a deeper worst fall. Part of that is the tracked US list itself, which leans towards high-beta technology, crypto-linked and recent IPO names; see Honest Limitations.
-- **Even "good" years contain deep falls.** The median stock in both markets fell more than 25% from a peak at some point in the year. Anyone who sizes a position assuming a smooth ride will sell at the bottom.
-- **US and Indian stocks look unrelated on the same day, but not the next day.** Equal-weighted daily returns of the two markets correlate at just **0.03** on the same date, which looks like perfect diversification. Pair each US session with India's *next* session instead and the correlation rises to **0.29**, and on the 49 biggest US days (top fifth by size of move) Indian stocks moved the same way at their next session **75.5%** of the time. The NSE closes before New York opens, so US news reaches Indian prices a day later. The Market Study page charts this.
-- **The US move lands at the Nifty's open, and only there.** Splitting the Nifty 50's next session at its open (250 sessions to 19 Nov 2026), the S&P 500 day correlates at **0.38** with the opening gap and **-0.09** with the rest of the day, so the whole link is priced in by the open and the rest of the session gives a little of it back. A 1% S&P 500 day moved the Nifty about **0.25%** the next session, which explains only **5.5%** of the Nifty's next-day moves.
-- **The link was strongest early in the year and has faded.** Quarter by quarter the next-session correlation went **0.59** (Q1 2026), 0.15, 0.15 and **-0.16** (Q4 so far). One full-year number hides that most of it came from one stretch, so the Market Study page shows it by quarter.
+- **The medians are close; the spreads are not.** US stocks swung 30% more than Indian ones and produced nearly all of the extreme winners and losers.
+- **Even a positive year contains deep falls.** The median stock in both markets fell more than 25% from a peak at some point.
+- **The biggest outlier is real.** Moderna's +682% includes a 177% day on 19 Aug 2026, after a [positive late-stage melanoma vaccine result](https://pbs.org/newshour/health/moderna-shares-surge-after-it-says-experimental-mrna-cancer-treatment-passed-key-test). Every stock with a move that size is flagged and checked for a jump that reverses, the usual sign of a bad price.
+
+**Does one year generalise?** (1-year windows ending 29 Dec 2017 to 18 Dec 2026)
+
+- **Neither market usually wins.** The typical US stock beat the typical Indian one in **47%** of 109 monthly windows, and in 3 of the 10 separate years. Measured in dollars, which charges India for the weaker rupee, the US share is 57%.
+- **The US is not reliably the riskier market either.** Its median stock was more volatile in only 52% of the windows, so this year's gap is not a rule.
+
+**Does Wall Street set India's next day?**
+
+- **A little.** The S&P 500's day and the Nifty's next session correlate at **0.26** over ten years (95% range 0.18 to 0.34), which explains about 7% of the Nifty's daily moves. On the same calendar date the two markets look unrelated (0.01), because the NSE closes before New York opens.
+- **One quarter carried this year's result.** The past year gives 0.24 (0.07 to 0.39), but without its strongest quarter it falls to 0.11 (-0.08 to 0.28), which can't be told apart from no link.
+- **The move lands at the open.** The S&P 500's day correlates at **0.35** with the Nifty's opening gap and -0.04 with the rest of the session, so it is priced in before anyone can trade on it.
+- **Every Indian sector tested shows it over ten years,** from Technology (0.27) down to Healthcare (0.13).
+
+**Can a tuned trading rule beat holding?**
+
+- **Not these four.** Settings picked on two years of prices were traded on the next six months, then re-picked and repeated. Across 191 stocks the tuned rules returned a median 2.5 to 7.5% a year against **16.3%** for holding, beat holding on 16 to 27% of stocks, and beat their own default settings on 42 to 52%.
+- **Most of the edge was hindsight.** The RSI and Bollinger rules earned about 17% a year on the data they were tuned on and about 7% on data they had not seen.
 
 **Saving and investing in India**
 
 - **A 7% bank FD in the 30% slab loses money in real terms (-0.1% a year)** once 5% inflation is counted, while PPF at 7.1% tax-free keeps +2.0% a year. The headline rate ranks them almost equally; the after-tax, after-inflation rate does not. This is what the After Tax and Inflation tab computes for every instrument.
-- **Direct mutual fund plans beat Regular plans of the same fund by 0.5 to 0.85 percentage points a year**, measured from AMFI NAVs over five years: Parag Parikh Flexi Cap 11.69% vs 10.84%, HDFC Flexi Cap 16.80% vs 16.04%, UTI Nifty Next 50 Index 11.26% vs 10.76%. The fund and its holdings are identical; the gap is the distributor commission inside the Regular plan's expense ratio.
+- **Direct mutual fund plans beat Regular plans of the same fund by 0.51 to 0.85 percentage points a year**, measured from AMFI NAVs over five years: Parag Parikh Flexi Cap 12.51% vs 11.66%, HDFC Flexi Cap 19.15% vs 18.37%, UTI Nifty Next 50 Index 12.53% vs 12.02%. The fund and its holdings are identical; the gap is the distributor commission inside the Regular plan's expense ratio.
 
 **Data quality: what the pipeline had to fix**
 
-- **The free US quote feed reports zero volume for every stock.** Finnhub's free quote endpoint has no volume field, so "volume vs average" and unusual-activity detection silently read 0 for all 97 US names. Volume and the 20-day average are now taken from the daily history instead.
+- **The free US quote feed reports zero volume for every stock.** Finnhub's free quote endpoint has no volume field, so "volume vs average" and unusual-activity detection silently read 0 for every US stock. Volume and the 20-day average are now taken from the daily history instead.
 - **No free source gives live NSE quotes to a cloud server.** Yahoo blocks requests from Render's IP range, and the keyed APIs cover US listings only. Indian prices therefore come from the scheduled history sync: the latest close, plus a delayed midday snapshot during the session, and every such price is labelled.
-- **A fallback that "succeeds" with fake data hides outages.** The original Yahoo adapter returned sample data instead of raising an error, so the provider chain never tried the next source and the site showed plausible but invented prices. The API now counts sample data served (`mock_served` on `/health`), refuses to fire alerts or fill paper trades on it, and badges it in the UI. Production currently serves none.
+- **A fallback that "succeeds" with fake data hides outages.** The original Yahoo adapter returned sample data instead of raising an error, so the provider chain never tried the next source and the site showed plausible but invented prices. The API now counts sample data served (`mock_served` on `/health`), refuses to fire alerts or fill paper trades on it, and badges it in the UI. Adding 38 stocks later showed the gap in that check: until their first sync, the heatmap drew them at sample prices and their charts and backtests ran on an invented history. The API no longer invents a history at all, and market-wide views leave out any stock without a real price.
 - **Tickers change under you.** Four tracked symbols were renamed or split during the year (SQ to XYZ, LTIM to LTM, MAZAGON to MAZDOCK, and Tata Motors demerging into TMPV and TMCV), each silently turning into missing data until the symbol map was updated.
 - **Some dashboard cards were filling gaps with invented data.** Insider Activity topped itself up with generated trades when real filings were scarce, and labelled stock grants and option exercises as "buys"; "Top Analyst Picks" turned the app's own score into Strong Buy and Sell labels; the economic calendar guessed release dates; sector "net institutional flow" was always zero because the free quotes carry no market cap. Each now uses real data (SEC Form 4 codes, Finnhub analyst recommendation trends, FRED release dates, today's average move and breadth) or shows less rather than guessing.
+- **An AI summary fills gaps with plausible reasons.** The market briefing explained its picks with facts that were never in its data, and repeated a 0.0% for every sector because a field had been renamed. It now receives the real sector averages, breadth and scores, and is told to report numbers without giving causes.
+- **One stock can distort a sector average.** Portfolio attribution first compared each stock with the equal-weighted average of its tracked sector peers, which put Healthcare 46 points ahead of the market, mostly because of Moderna. It now uses the S&P 500 sector funds and NSE sector indices, where Healthcare is 12 points ahead.
+- **Retries that always failed.** Yahoo batch downloads sometimes lose a ticker. The retry worked, but a single-ticker table labels its columns in the other order, so its data was read as empty and the stock quietly dropped out of the study.
 - **Scheduled jobs don't run on schedule.** Across ten measured runs, GitHub started this repo's scheduled sync 3.6 to 10.5 hours late. The "midday" NSE run is scheduled at 02:00 UTC so that, with typical delays, it lands inside the 03:45 to 10:00 UTC trading session.
 
 ---
@@ -61,13 +79,13 @@ Numbers below are from 13 Nov 2025 to 13 Nov 2026 (260 trading days) unless stat
 
 ### Market Analysis
 
-- **Market Study:** the Findings as an interactive page: US vs India table, distribution of 1-year returns, a risk vs return scatter of every stock, median return by sector, global cues (same-day vs next-session correlation) and the savers' comparisons. Recomputed weekly.
+- **Market Study:** the Findings as an interactive article, recomputed weekly: every stock's year on one chart, 1-year windows over the past decade, the US-to-India link with 95% ranges by sector, one dot per stock in each sector, tuned strategies against holding, the savers' comparisons, a sample check and the weekly history.
 - **Dashboard:** AI market briefing generated from the day's movers, sector rotation and discovery scores; fear and greed gauge built from breadth, momentum and retail sentiment; movers by gain, loss and volume; opportunity radar; news from seven financial feeds sorted by publish time.
 - **Heatmap:** sectors and stocks sized by market cap and coloured by daily change.
 - **Screener:** filter the universe by change, RSI, volume ratio, P/E and market cap, with preset strategies.
-- **Search any stock:** any US, NSE or BSE listing, not only the tracked 160; untracked stocks join the daily history sync once someone adds them to a watchlist.
+- **Search any stock:** any US, NSE or BSE listing, not only the tracked 198; untracked stocks join the daily history sync once someone adds them to a watchlist.
 - **Data provenance on every price:** each quote is tagged live, delayed, end-of-day or sample, and the UI badges anything that is not live.
-- **Global Cues:** last night's S&P 500 move and how often the Nifty 50 followed at its next session after US days like it (from the weekly study).
+- **Global Cues:** last night's S&P 500 move, how often the Nifty 50 followed after US days like it, and the last 12 pairs of sessions side by side.
 - **Adaptive dashboard:** eight cards by default and five more under Customize, where cards can be dragged (or moved with arrow buttons) into any order; whatever combination and order is chosen, cards are packed into balanced rows sized to their content, so nothing is cut off or left mostly empty.
 - **Context cards:** Wall Street analyst consensus (with monthly upgrades and downgrades), US insider filings classified by SEC transaction code, official US economic release dates with the S&P 500's measured average move on past release days, and sector rotation by momentum, average move and breadth.
 
@@ -83,7 +101,8 @@ Numbers below are from 13 Nov 2025 to 13 Nov 2026 (260 trading days) unless stat
 
 - **Import your holdings:** upload a broker CSV (Zerodha, Upstox, or any file with symbol, quantity and average cost). It is parsed in the browser; only tickers and quantities are sent to be priced, and nothing is stored.
 - **Optimizer:** mean-variance optimisation (SciPy SLSQP) with an efficient frontier, five allocation strategies, a 2,000-path Student-t Monte Carlo, a correlation matrix, six historical crash stress tests and a rebalancer.
-- **Strategy tester:** backtest RSI, MACD, moving-average and Bollinger rules with equity curves, Sharpe ratio, maximum drawdown and alpha against buy-and-hold. Results are shown after trading costs (STT, stamp duty, exchange and SEBI fees with GST for NSE stocks; slippage for both markets) and, for NSE stocks, Indian capital-gains tax, with the before-cost figures alongside.
+- **Return attribution:** splits the past year into what the market did, what the sectors added and what the stocks themselves added, for the whole portfolio and each holding, using imported weights or any of the optimised mixes.
+- **Strategy tester:** backtest RSI, MACD, moving-average and Bollinger rules with equity curves, Sharpe ratio, maximum drawdown and alpha against buy-and-hold. Results are shown after trading costs (STT, stamp duty, exchange and SEBI fees with GST for NSE stocks; slippage for both markets) and, for NSE stocks, Indian capital-gains tax, with the before-cost figures alongside. A walk-forward test then shows what the rule would have earned if its settings had only ever been chosen on past data.
 - **Paper trading:** virtual USD and INR accounts at real (delayed) prices, with a daily performance chart against the S&P 500 or Nifty 50 rebuilt from the trade log.
 
 ### Saving and Investing (India and US)
@@ -111,7 +130,7 @@ Dark "terminal" layout with glass cards, a grouped sidebar, a US / India / Globa
 
 | Source | Type | API Key? | What It Provides |
 |--------|------|----------|-------------------|
-| [Yahoo Finance](https://finance.yahoo.com) via [yfinance](https://github.com/ranaroussi/yfinance) | Python library, run in GitHub Actions | No | ~400 days of daily OHLCV for US and NSE stocks and benchmarks; earnings and dividend dates |
+| [Yahoo Finance](https://finance.yahoo.com) via [yfinance](https://github.com/ranaroussi/yfinance) | Python library, run in GitHub Actions | No | ~400 days of daily OHLCV for US and NSE stocks, benchmarks and sector indices (ten years for the weekly study); earnings and dividend dates |
 | [Finnhub](https://finnhub.io) | REST | Yes | US real-time quotes, symbol search, company profiles, basic fundamentals, company news |
 | [Twelve Data](https://twelvedata.com) | REST | Yes | Backup US daily history for symbols the sync missed |
 | Finnhub recommendation trends and insider transactions | REST | Yes (same key) | Monthly analyst rating counts; SEC Form 4 insider filings |
@@ -134,7 +153,7 @@ Dark "terminal" layout with glass cards, a grouped sidebar, a US / India / Globa
 
 | Layer | Technology | Details |
 |-------|-----------|---------|
-| **Analysis** | pandas, NumPy, SciPy, statsmodels | Returns, volatility, drawdowns, correlation (`scripts/market_findings.py`), SLSQP optimisation, Monte Carlo, SARIMA |
+| **Analysis** | pandas, NumPy, SciPy, statsmodels | Returns, volatility, drawdowns, correlation, block-bootstrap ranges (`scripts/market_findings.py`, `study_long.py`), walk-forward tests, SLSQP optimisation, Monte Carlo, SARIMA |
 | **Data pipeline** | GitHub Actions + yfinance | Scheduled history and events sync into Redis (twice a day plus a midday NSE run) and a weekly Market Study job |
 | **API** | FastAPI (async Python) | Provider fallback chain with circuit breakers, caching, OpenAPI docs at `/docs` |
 | **Storage** | PostgreSQL (Neon), Redis (Upstash) | Watchlists and paper trades in Postgres; price history, quote cache and alerts in Redis |
@@ -191,6 +210,7 @@ cd backend && REDIS_URL=redis://localhost:6379/0 python -m scripts.sync_history
 ```bash
 cd backend && python -m scripts.market_findings          # summary
 cd backend && python -m scripts.market_findings --json   # full numbers
+cd backend && python -m scripts.market_findings --long 10y # adds the ten-year tests
 ```
 
 It downloads adjusted daily closes for the tracked universe and both benchmarks, recomputes every market statistic in Findings for the trailing year (or `--period 2y`, etc.), and fetches the Direct vs Regular fund returns from AMFI NAVs. No API keys needed. Results move with the window, so rerunning on a later date gives that year's numbers.
@@ -206,7 +226,8 @@ StockIntel/
 │   │   ├── adapters/        # Data sources: yfinance, Finnhub, Twelve Data, Alpha Vantage, RSS,
 │   │   │                    #   history snapshot reader, fallback chain, sample data
 │   │   ├── api/routes/      # FastAPI routes (market, stocks, portfolio, invest, alerts, paper, ...)
-│   │   ├── services/        # Analysis: portfolio optimiser, backtester, forecast, technicals,
+│   │   ├── services/        # Analysis: portfolio optimiser and attribution, backtester and
+│   │   │                    #   walk-forward test, forecast, technicals,
 │   │   │                    #   safe-invest maths, mutual funds, holdings, digest, alerts, push
 │   │   ├── scoring/         # Discovery score engine and indicators
 │   │   ├── models/          # SQLAlchemy models
@@ -215,6 +236,7 @@ StockIntel/
 │   │   ├── sync_history.py  # Daily bars for the universe, benchmarks and watchlist extras
 │   │   ├── sync_events.py   # Earnings and dividend dates
 │   │   ├── market_findings.py # Recomputes the Findings; --store feeds the Market Study page
+│   │   ├── study_long.py    # Ten-year windows, link tests, outlier checks, weekly history
 │   │   └── gen_vapid.py     # Keys for Web Push
 │   └── tests/               # pytest suite
 ├── frontend/
@@ -259,7 +281,7 @@ StockIntel/
 
 ## Testing
 
-- **Backend:** 120 pytest tests covering the scoring engine, optimiser, backtester, forecast fallback, safe-invest maths, provider fallbacks and source tagging, history snapshots, alerts, paper trading and its equity curve, push, search, mutual fund returns, broker holdings, device linking, insider classification, analyst consensus, the economic calendar, earnings dates and the stock risk profile.
+- **Backend:** 153 pytest tests covering the scoring engine, optimiser, return attribution, backtester, walk-forward test, long-run study, forecast fallback, safe-invest maths, provider fallbacks and source tagging, history snapshots, alerts, paper trading and its equity curve, push, search, mutual fund returns, broker holdings, device linking, insider classification, analyst consensus, the economic calendar, earnings dates and the stock risk profile.
 - **Layout:** a test lays out all 8,191 possible dashboard card combinations and fails if any row doesn't fill its width, cuts a card off, leaves a card more than 120px blank or stretches a list across the page.
 - **Browser:** Playwright smoke tests (29 runs across desktop and phone sizes) that open every page, fail on any uncaught error or sideways scrolling, and walk through creating a watchlist, the after-tax table, saved goals, search, a broker CSV import and linking a second device.
 - **CI** runs both on every pull request, plus a type check, lint and production build.
@@ -273,7 +295,9 @@ cd frontend && npx playwright test   # with the API and `npm start` running
 
 ## Honest Limitations
 
-- **Survivorship and selection bias.** The 160 tracked stocks are a hand-picked list of well-known names that exist today, not an index's historical membership. Measured against today's index members (19 Nov 2026), the hand-picking mainly inflates US volatility: the tracked US median is 35.3% against 30.2% for the S&P 100, while its median return is *lower* (10.8% vs 13.8%), and fewer of its stocks rose (60% vs 71%). The Indian list is close to the Nifty 50 (1.4% vs 2.6% median return, 26.0% vs 24.8% volatility). Index members still miss stocks that left the index during the year, so survivorship bias remains.
+- **Survivorship and selection bias.** The 198 tracked stocks are every S&P 100 and Nifty 50 company plus other well-known names, not an index's historical membership. Against the index members alone, the US list is more volatile (34.4% vs 30.6%) with a similar median return (9.2% vs 10.3%), and the Indian list is close on both. The ten-year results use today's names throughout, which flatters every past return and makes holding look better against the trading rules, because companies that failed or shrank are missing.
+- **Overlapping windows are not independent.** 109 monthly windows over the decade hold about 10 separate years of information.
+- **Attribution assumes every stock should move one for one with its market.** A high-beta stock's extra market risk therefore shows up under sector or stock. It uses price returns, so dividends are left out, and some Indian stocks have no matching sector index.
 - **Prices are delayed, and Indian prices are not live.** US quotes are around 15 minutes delayed; NSE prices are the last close or a delayed midday snapshot, and the midday run depends on GitHub's scheduling, which can be hours late.
 - **Same-day correlations across time zones understate the link** between US and Indian markets (see Findings).
 - **Tax maths is simplified:** India's new regime only, interest taxed yearly, no surcharge or cess, one LTCG exemption per redemption. Treat it as a comparison tool, not a tax calculation.
@@ -286,7 +310,7 @@ cd frontend && npx playwright test   # with the API and `npm start` running
 ## Suggested Future Features
 
 - Index-membership history to remove survivorship bias from the market statistics.
-- Factor and sector attribution: how much of a portfolio's return came from market, sector and stock-specific moves.
+- Beta-adjusted attribution, so extra market risk is separated from stock picking.
 - Read the CAMS/KFintech Consolidated Account Statement PDF directly (the transaction CSV import already computes XIRR).
 
 ---

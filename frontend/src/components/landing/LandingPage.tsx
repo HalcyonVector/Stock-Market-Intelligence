@@ -240,10 +240,10 @@ function FeatureCard({ feature, index }: { feature: typeof FEATURES[0]; index: n
 
 /* ── Stats bar ───────────────────────────────────────────────────── */
 const STATS = [
-  { value: 160, suffix: "", label: "US and Indian stocks" },
+  { value: 198, suffix: "", label: "US and Indian stocks" },
   { value: 13, suffix: "", label: "Dashboard cards" },
   { value: 4, suffix: "", label: "Backtest Strategies" },
-  { value: 16, suffix: "", label: "Indian Safe Instruments" },
+  { value: 45, suffix: "", label: "Savings Options Compared" },
 ];
 
 /* ── Tech stack ──────────────────────────────────────────────────── */
