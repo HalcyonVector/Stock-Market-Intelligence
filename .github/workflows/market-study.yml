@@ -11,6 +11,11 @@ on:
   schedule:
     - cron: "0 3 * * 6"   # Saturdays 03:00 UTC, after both markets' week ends
   workflow_dispatch:
+    inputs:
+      store:
+        description: Write the report to Redis (untick for a trial run)
+        type: boolean
+        default: true
 
 jobs:
   study:
@@ -33,4 +38,5 @@ jobs:
       - name: Compute and store
         env:
           REDIS_URL: ${{ secrets.REDIS_URL }}
-        run: python -m scripts.market_findings --store
+        # Scheduled runs have no inputs, so only an explicit false skips the write.
+        run: python -m scripts.market_findings ${{ inputs.store == false && github.event_name == 'workflow_dispatch' && ' ' || '--store' }}
