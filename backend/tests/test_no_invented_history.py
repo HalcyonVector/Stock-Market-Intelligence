@@ -1,5 +1,5 @@
 """Live mode must never invent a price history or sector figures (no network)."""
-import pytest
+import asyncio
 
 from app.adapters.fallback import FallbackMarketProvider
 from app.services import briefing
@@ -12,8 +12,7 @@ class _Down:
         raise RuntimeError("rate limited")
 
 
-@pytest.mark.asyncio
-async def test_history_is_empty_when_every_source_fails(monkeypatch):
+def test_history_is_empty_when_every_source_fails(monkeypatch):
     p = FallbackMarketProvider.__new__(FallbackMarketProvider)
     p._chain = [_Down()]
 
@@ -21,11 +20,10 @@ async def test_history_is_empty_when_every_source_fails(monkeypatch):
         return None
 
     monkeypatch.setattr(p, "_cache_get", none)
-    assert await p.candles("NOSUCHSTOCK", "5m", 30) == []
+    assert asyncio.run(p.candles("NOSUCHSTOCK", "5m", 30)) == []
 
 
-@pytest.mark.asyncio
-async def test_briefing_prompt_carries_real_sector_and_score_numbers(monkeypatch):
+def test_briefing_prompt_carries_real_sector_and_score_numbers(monkeypatch):
     seen = {}
 
     async def movers(*_a, **_k):
@@ -46,6 +44,6 @@ async def test_briefing_prompt_carries_real_sector_and_score_numbers(monkeypatch
     monkeypatch.setattr(briefing.sector, "rotation", sectors)
     monkeypatch.setattr(briefing.discovery, "scan", scan)
     monkeypatch.setattr(briefing.providers, "ai", AI(), raising=False)
-    await briefing.compute_daily("GLOBAL")
+    asyncio.run(briefing.compute_daily("GLOBAL"))
     assert "Technology (average +3.2%, 20 of 28 rose)" in seen["prompt"]
     assert "CSCO 56/100" in seen["prompt"]
