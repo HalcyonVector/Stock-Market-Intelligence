@@ -1,109 +1,133 @@
 """
-Stock screener — filter a universe of symbols by metric thresholds.
+Stock screener: filter every tracked stock (US + NSE) by change, RSI, volume
+ratio, P/E, market cap and sector.
 
-Supports: change%, RSI, volume ratio, P/E, market cap, sector.
-Uses cached data from movers + fundamentals + technicals.
+Filtering runs over a prepared table, never over live lookups: one request used
+to make 125 of them in a row and took up to 50 seconds.
+
+  * price, change, volume and RSI: a durable snapshot, rebuilt in the background
+    when someone uses the screener and it is older than REFRESH_MARKET;
+  * P/E and market cap: the ``fundamentals:v1`` key a GitHub Actions job writes
+    (scripts/sync_fundamentals.py).
+
+A stock without the figure a filter needs is left out and counted in
+``missing``, so an empty result can be told apart from missing data.
 """
 from __future__ import annotations
 
-import json
+import asyncio
+import time
+from datetime import datetime, timezone
 from typing import Any
 
+import numpy as np
+
+from app.adapters import history_store
+from app.adapters.mock import _UNIVERSE
 from app.adapters.registry import providers
 from app.adapters.samples import require_real
-from app.core.redis import get_redis
-from app.services import technicals, fundamentals
+from app.adapters.sectors import SECTOR_MAP
+from app.core import snapshot
+from app.core.config import settings
+from app.core.logging import get_logger
+from app.services import fundamentals, technicals
 
-# Use the main universe from mock — single source of truth
-from app.adapters.mock import _UNIVERSE
-DEFAULT_UNIVERSE = _UNIVERSE["US"]
+log = get_logger("services.screener")
+
+SNAP_KEY = "screener:rows:v1"
+SYMBOLS = list(dict.fromkeys([*_UNIVERSE["US"], *_UNIVERSE["IN"]]))
+_TIMEOUT = 35  # same reasoning as market._MOVERS_TIMEOUT
+# Finnhub allows 60 calls a minute, shared with the other scans. Wait after each
+# quote that really went out; cached ones cost nothing and don't wait.
+_PACE = 0.8
+
+# filter prefix -> row field
+_RANGES = {
+    "change_pct": "change_pct", "rsi": "rsi", "volume_ratio": "volume_ratio",
+    "pe": "pe", "market_cap": "market_cap",
+}
 
 
-async def screen(filters: dict[str, Any], universe: list[str] | None = None) -> list[dict]:
-    """
-    Apply filters to universe. Returns matching stocks with metrics.
+async def _rsi(symbol: str) -> float | None:
+    if settings.DATA_MODE == "mock":
+        closes = [c.close for c in await providers.market.candles(symbol, "1d", 180)]
+        return round(float(technicals._rsi(np.array(closes))[-1]), 1)
+    daily = getattr(providers.market, "daily_rsi", None)
+    return await daily(symbol) if daily else None
 
-    Filters:
-      change_pct_min/max, rsi_min/max, volume_ratio_min/max,
-      pe_min/max, market_cap_min/max, sector
-    """
-    symbols = universe or DEFAULT_UNIVERSE
-    results = []
 
-    for sym in symbols:
-        try:
-            quote = require_real(await providers.market.quote(sym))
-            row: dict[str, Any] = {
-                "symbol": sym,
-                "price": quote.price,
-                "change": quote.change,
-                "change_pct": quote.change_pct,
-                "volume": quote.volume,
-                "avg_volume": quote.avg_volume,
-                "market_cap": quote.market_cap,
-            }
+async def _row(symbol: str) -> dict | None:
+    try:
+        q = require_real(await asyncio.wait_for(providers.market.quote(symbol), timeout=_TIMEOUT))
+        return {
+            "symbol": symbol,
+            "market": "IN" if history_store.is_indian(symbol) else "US",
+            "sector": SECTOR_MAP.get(symbol),
+            "price": q.price,
+            "currency": q.currency,
+            "change_pct": q.change_pct,
+            "volume": q.volume or None,
+            "volume_ratio": round(q.volume / q.avg_volume, 2) if q.volume and q.avg_volume else None,
+            "rsi": await _rsi(symbol),
+        }
+    except Exception as e:  # noqa: BLE001 -- one bad symbol must not sink the table
+        log.warning("screener.symbol_skip", symbol=symbol, error=str(e))
+        return None
 
-            # Volume ratio
-            if quote.volume and quote.avg_volume and quote.avg_volume > 0:
-                row["volume_ratio"] = round(quote.volume / quote.avg_volume, 2)
-            else:
-                row["volume_ratio"] = None
 
-            # Apply change% filter
-            if "change_pct_min" in filters and (row["change_pct"] is None or row["change_pct"] < filters["change_pct_min"]):
+async def build_table() -> dict:
+    rows = []
+    for sym in SYMBOLS:
+        started = time.monotonic()
+        row = await _row(sym)
+        if row:
+            rows.append(row)
+        if settings.DATA_MODE == "live" and time.monotonic() - started > 0.05 and not history_store.is_indian(sym):
+            await asyncio.sleep(_PACE)
+    if len(rows) < len(SYMBOLS) / 2:
+        raise RuntimeError(f"only {len(rows)} of {len(SYMBOLS)} stocks priced")  # keep the last table
+    return {"as_of": datetime.now(timezone.utc).isoformat(), "rows": rows}
+
+
+def apply(rows: list[dict], filters: dict[str, Any]) -> tuple[list[dict], dict[str, int]]:
+    """Matching rows, biggest move first, and how many stocks lacked each figure."""
+    out, missing = [], {}
+    for row in rows:
+        keep = True
+        for name, field in _RANGES.items():
+            lo, hi = filters.get(f"{name}_min"), filters.get(f"{name}_max")
+            if lo is None and hi is None:
                 continue
-            if "change_pct_max" in filters and (row["change_pct"] is None or row["change_pct"] > filters["change_pct_max"]):
+            value = row.get(field)
+            if value is None:
+                missing[name] = missing.get(name, 0) + 1
+                keep = False
                 continue
+            scale = 1e9 if name == "market_cap" else 1  # entered in billions
+            if (lo is not None and value < lo * scale) or (hi is not None and value > hi * scale):
+                keep = False
+        if filters.get("sector") and row.get("sector") != filters["sector"]:
+            keep = False
+        if keep:
+            out.append(row)
+    out.sort(key=lambda r: abs(r.get("change_pct") or 0), reverse=True)
+    return out, missing
 
-            # Volume ratio filter
-            if "volume_ratio_min" in filters and (row["volume_ratio"] is None or row["volume_ratio"] < filters["volume_ratio_min"]):
-                continue
-            if "volume_ratio_max" in filters and (row["volume_ratio"] is None or row["volume_ratio"] > filters["volume_ratio_max"]):
-                continue
 
-            # Market cap filter (in billions)
-            if "market_cap_min" in filters:
-                if row["market_cap"] is None or row["market_cap"] < filters["market_cap_min"] * 1e9:
-                    continue
-            if "market_cap_max" in filters:
-                if row["market_cap"] is None or row["market_cap"] > filters["market_cap_max"] * 1e9:
-                    continue
-
-            # RSI filter — only compute if needed
-            if "rsi_min" in filters or "rsi_max" in filters:
-                try:
-                    tech = await technicals.compute(sym, 60)
-                    rsi_val = tech.get("signals", {}).get("rsi", {}).get("value")
-                    row["rsi"] = rsi_val
-                    if "rsi_min" in filters and (rsi_val is None or rsi_val < filters["rsi_min"]):
-                        continue
-                    if "rsi_max" in filters and (rsi_val is None or rsi_val > filters["rsi_max"]):
-                        continue
-                except Exception:
-                    row["rsi"] = None
-                    continue
-
-            # P/E filter — only compute if needed
-            if "pe_min" in filters or "pe_max" in filters or "sector" in filters:
-                try:
-                    fund = await fundamentals.get_fundamentals(sym)
-                    row["pe"] = fund.get("pe_trailing")
-                    row["sector"] = fund.get("sector")
-                    row["name"] = fund.get("name")
-
-                    if "pe_min" in filters and (row["pe"] is None or row["pe"] < filters["pe_min"]):
-                        continue
-                    if "pe_max" in filters and (row["pe"] is None or row["pe"] > filters["pe_max"]):
-                        continue
-                    if "sector" in filters and row["sector"] != filters["sector"]:
-                        continue
-                except Exception:
-                    continue
-
-            results.append(row)
-        except Exception:
-            continue
-
-    # Sort by absolute change%
-    results.sort(key=lambda x: abs(x.get("change_pct", 0) or 0), reverse=True)
-    return results
+async def screen(filters: dict[str, Any], market: str = "GLOBAL") -> dict:
+    table = await snapshot.serve(SNAP_KEY, build_table, max_age=settings.REFRESH_MARKET, empty=None)
+    if table is None:  # first ever run: the table is being built
+        return {"ready": False, "refreshing": True, "rows": [], "total": 0, "missing": {}, "as_of": None}
+    basics = await fundamentals.basics()
+    rows = [
+        {**r, "name": b.get("name"), "pe": b.get("pe"), "market_cap": b.get("market_cap")}
+        for r in table["rows"]
+        if market == "GLOBAL" or r["market"] == market
+        for b in [basics.get(r["symbol"]) or {}]
+    ]
+    matches, missing = apply(rows, filters)
+    age = (datetime.now(timezone.utc) - datetime.fromisoformat(table["as_of"])).total_seconds()
+    return {
+        "ready": True, "refreshing": age > settings.REFRESH_MARKET, "as_of": table["as_of"],
+        "rows": matches, "total": len(rows), "missing": missing,
+    }

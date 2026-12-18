@@ -1,5 +1,6 @@
-from fastapi import APIRouter, Query
-from typing import Optional
+from typing import Literal, Optional
+
+from fastapi import APIRouter, Query, Response
 
 from app.services.screener import screen
 
@@ -8,6 +9,8 @@ router = APIRouter(prefix="/screener", tags=["screener"])
 
 @router.get("")
 async def run_screener(
+    response: Response,
+    market: Literal["GLOBAL", "US", "IN"] = "GLOBAL",
     change_pct_min: Optional[float] = Query(None),
     change_pct_max: Optional[float] = Query(None),
     rsi_min: Optional[float] = Query(None),
@@ -20,17 +23,18 @@ async def run_screener(
     market_cap_max: Optional[float] = Query(None, description="Billions USD"),
     sector: Optional[str] = Query(None),
 ):
-    filters = {}
-    for k, v in {
-        "change_pct_min": change_pct_min, "change_pct_max": change_pct_max,
-        "rsi_min": rsi_min, "rsi_max": rsi_max,
-        "volume_ratio_min": volume_ratio_min, "volume_ratio_max": volume_ratio_max,
-        "pe_min": pe_min, "pe_max": pe_max,
-        "market_cap_min": market_cap_min, "market_cap_max": market_cap_max,
-        "sector": sector,
-    }.items():
-        if v is not None:
-            filters[k] = v
-
-    results = await screen(filters)
-    return {"data": results, "count": len(results), "filters": filters}
+    filters = {
+        k: v for k, v in {
+            "change_pct_min": change_pct_min, "change_pct_max": change_pct_max,
+            "rsi_min": rsi_min, "rsi_max": rsi_max,
+            "volume_ratio_min": volume_ratio_min, "volume_ratio_max": volume_ratio_max,
+            "pe_min": pe_min, "pe_max": pe_max,
+            "market_cap_min": market_cap_min, "market_cap_max": market_cap_max,
+            "sector": sector,
+        }.items() if v is not None
+    }
+    result = await screen(filters, market)
+    if result["refreshing"]:
+        # Newer prices are on the way: don't let the edge cache hold this one.
+        response.headers["Cache-Control"] = "no-store"
+    return {"data": result}

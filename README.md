@@ -82,7 +82,7 @@ Numbers below are from 18 Dec 2025 to 18 Dec 2026 (260 trading days) unless stat
 - **Market Study:** the Findings as an interactive article, recomputed weekly: every stock's year on one chart, 1-year windows over the past decade, the US-to-India link with 95% ranges by sector, one dot per stock in each sector, tuned strategies against holding, the savers' comparisons, a sample check and the weekly history.
 - **Dashboard:** AI market briefing generated from the day's movers, sector rotation and discovery scores; fear and greed gauge built from breadth, momentum and retail sentiment; movers by gain, loss and volume; opportunity radar; news from seven financial feeds sorted by publish time.
 - **Heatmap:** sectors and stocks sized by market cap and coloured by daily change.
-- **Screener:** filter the universe by change, RSI, volume ratio, P/E and market cap, with preset strategies.
+- **Screener:** filter all 198 stocks by price change, RSI, volume ratio, P/E, market cap and sector, with preset strategies. Stocks missing a figure are counted, not hidden.
 - **Search any stock:** any US, NSE or BSE listing, not only the tracked 198; untracked stocks join the daily history sync once someone adds them to a watchlist.
 - **Data provenance on every price:** each quote is tagged live, delayed, end-of-day or sample, and the UI badges anything that is not live.
 - **Global Cues:** last night's S&P 500 move, how often the Nifty 50 followed after US days like it, and the last 12 pairs of sessions side by side.
@@ -281,7 +281,7 @@ StockIntel/
 
 ## Testing
 
-- **Backend:** 153 pytest tests covering the scoring engine, optimiser, return attribution, backtester, walk-forward test, long-run study, forecast fallback, safe-invest maths, provider fallbacks and source tagging, history snapshots, alerts, paper trading and its equity curve, push, search, mutual fund returns, broker holdings, device linking, insider classification, analyst consensus, the economic calendar, earnings dates and the stock risk profile.
+- **Backend:** 162 pytest tests covering the scoring engine, optimiser, return attribution, backtester, walk-forward test, long-run study, forecast fallback, safe-invest maths, provider fallbacks and source tagging, history snapshots, alerts, paper trading and its equity curve, push, search, mutual fund returns, broker holdings, device linking, insider classification, analyst consensus, the economic calendar, earnings dates and the stock risk profile.
 - **Layout:** a test lays out all 8,191 possible dashboard card combinations and fails if any row doesn't fill its width, cuts a card off, leaves a card more than 120px blank or stretches a list across the page.
 - **Browser:** Playwright smoke tests (29 runs across desktop and phone sizes) that open every page, fail on any uncaught error or sideways scrolling, and walk through creating a watchlist, the after-tax table, saved goals, search, a broker CSV import and linking a second device.
 - **CI** runs both on every pull request, plus a type check, lint and production build.

@@ -3,7 +3,7 @@
 #
 # Free: public repos get unlimited Actions minutes (one run is ~1-2 min), and
 # it costs ~1 Upstash command per stock per run (two runs per weekday), plus
-# one for the earnings/dividend dates.
+# one for the earnings/dividend dates and two for P/E and market cap.
 #
 # Setup: Settings -> Secrets and variables -> Actions -> New repository secret
 #   REDIS_URL = the same rediss://... URL the backend uses on Render.
@@ -59,3 +59,11 @@ jobs:
         env:
           REDIS_URL: ${{ secrets.REDIS_URL }}
         run: python -m scripts.sync_events
+      # Name, P/E and market cap for the screener. Skipped in the midday run;
+      # a failure here never fails the price sync.
+      - name: Fetch P/E and market cap
+        if: github.event.schedule != '0 2 * * 1-5'
+        continue-on-error: true
+        env:
+          REDIS_URL: ${{ secrets.REDIS_URL }}
+        run: python -m scripts.sync_fundamentals

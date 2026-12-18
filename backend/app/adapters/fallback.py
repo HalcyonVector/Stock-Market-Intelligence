@@ -68,6 +68,7 @@ _bulk: dict = {"read_at": -1e9, "written_at": -1e9, "dirty": False, "data": {}}
 EOD_TTL = 3 * 3600
 EOD_MISS_TTL = 1800
 _eod_cache: dict[str, tuple[float, object]] = {}
+_rsi_cache: dict[str, float | None] = {}  # filled from the same history read
 
 # Same breaker instance as app.core.snapshot's -- once Upstash's monthly
 # command quota is exhausted, every GET/SET here would otherwise still be
@@ -286,7 +287,27 @@ class FallbackMarketProvider(MarketDataProvider):
         raw = await self._cache_get(history_store.KEY.format(symbol=sym))
         q = history_store.latest_quote(raw, symbol) if raw else None
         _eod_cache[sym] = (time.monotonic() + (EOD_TTL if q else EOD_MISS_TTL), q)
+        _rsi_cache[sym] = self._rsi_from(raw) if q else None
         return q
+
+    @staticmethod
+    def _rsi_from(raw: str) -> float | None:
+        """14-day RSI over the same 180 days the stock page uses."""
+        import numpy as np
+
+        from app.adapters import history_store
+        from app.services.technicals import _rsi
+
+        bars = history_store.decode(raw, 180) or []
+        if len(bars) < 30:
+            return None
+        return round(float(_rsi(np.array([b.close for b in bars]))[-1]), 1)
+
+    async def daily_rsi(self, symbol: str) -> float | None:
+        """RSI from the daily history, at no extra Redis read: the end-of-day
+        quote already loads that entry."""
+        await self._eod(symbol)
+        return _rsi_cache.get(symbol.upper())
 
     async def _snapshot_quote(self, symbol: str) -> Quote | None:
         q = await self._eod(symbol)
@@ -462,14 +483,24 @@ class FallbackMarketProvider(MarketDataProvider):
                 log.warning("profile.fallthrough", symbol=symbol, provider=provider.name, error=str(e))
 
         _note_mock("profile", None)
-        return await self._mock.profile(symbol)
+        if settings.DATA_MODE != "live":
+            return await self._mock.profile(symbol)
+        from app.adapters import history_store
+        from app.adapters.sectors import SECTOR_MAP
+
+        indian = history_store.is_indian(symbol)
+        return CompanyProfile(
+            symbol=symbol, name=symbol, sector=SECTOR_MAP.get(symbol.upper(), "Unknown"),
+            industry="Unknown", market="IN" if indian else "US",
+            currency="INR" if indian else "USD", market_cap=None, description="",
+        )
 
     async def universe(self, market: str) -> list[str]:
         return _UNIVERSE.get(market, _UNIVERSE["GLOBAL"])
 
 
 class FallbackNewsProvider(NewsProvider):
-    """Tries RSS → Finnhub → Mock for news."""
+    """Tries RSS → Finnhub for news. Live mode never invents headlines."""
     name = "fallback"
 
     def __init__(self) -> None:
@@ -485,4 +516,6 @@ class FallbackNewsProvider(NewsProvider):
             except Exception as e:
                 log.warning("news.fallthrough", provider=provider.name, error=str(e))
 
+        if settings.DATA_MODE == "live":
+            return []
         return await self._mock.latest(symbol, limit)

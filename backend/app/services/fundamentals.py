@@ -2,20 +2,52 @@
 Fundamental data extraction via yfinance.
 
 P/E, EPS, revenue, margins, debt/equity, dividend yield, book value, etc.
-Falls back gracefully when data is unavailable.  Mock mode returns deterministic
-synthetic values so the comparison table is never empty.
+When no source answers, live mode says so instead of making figures up. Mock
+mode returns deterministic synthetic values for offline development.
+
+``basics()`` is the small daily table (name, P/E, market cap in USD) that
+scripts/sync_fundamentals.py writes; it also fills gaps here.
 """
 from __future__ import annotations
 
 import hashlib
 import json
 import random
+import time
 from datetime import datetime, timezone
 
 from app.core.config import settings
 from app.core.redis import get_redis
 
 CACHE_TTL = 1800  # 30 minutes
+
+BASICS_KEY = "fundamentals:v1"
+_BASICS_TTL = 3600  # one Redis GET an hour, whatever the traffic
+_basics: dict = {"at": -1e9, "stocks": {}}
+
+
+async def basics() -> dict[str, dict]:
+    """{symbol: {name, pe, market_cap}} for every tracked stock that has them."""
+    if settings.DATA_MODE == "mock":
+        from app.adapters.mock import _UNIVERSE
+
+        out = {}
+        for s in {*_UNIVERSE["US"], *_UNIVERSE["IN"]}:
+            m = _mock_fundamentals(s)
+            out[s] = {"name": m["name"], "pe": m["pe_trailing"], "market_cap": m["market_cap"]}
+        return out
+    if time.monotonic() - _basics["at"] < _BASICS_TTL and _basics["stocks"]:
+        return _basics["stocks"]
+    if time.monotonic() - _basics["at"] < 300:  # nothing stored yet: retry every 5 min
+        return _basics["stocks"]
+    _basics["at"] = time.monotonic()
+    try:
+        raw = await get_redis().get(BASICS_KEY)
+        if raw:
+            _basics["stocks"] = json.loads(raw).get("stocks") or {}
+    except Exception:  # noqa: BLE001 -- keep whatever we had
+        pass
+    return _basics["stocks"]
 
 
 def _safe(info: dict, key: str, default=None):
@@ -138,15 +170,23 @@ async def get_fundamentals(symbol: str) -> dict:
             pass
         return result
 
-    # --- Live mode: yfinance → Finnhub → mock fallback ---
+    # --- Live mode: yfinance → Finnhub → the daily table ---
     import asyncio
+
+    from app.adapters.history_store import is_indian
+    from app.adapters.sectors import SECTOR_MAP
+
+    # Finnhub's free plan has no NSE stocks: an unsuffixed NSE symbol would
+    # match an unrelated US company with the same ticker.
+    indian = is_indian(symbol)
+    yahoo = f"{symbol}.NS" if indian and not symbol.endswith((".NS", ".BO")) else symbol
 
     info: dict = {}
 
     # 1. Try yfinance
     try:
         import yfinance as yf
-        ticker = await asyncio.to_thread(lambda: yf.Ticker(symbol))
+        ticker = await asyncio.to_thread(lambda: yf.Ticker(yahoo))
         raw = await asyncio.to_thread(lambda: ticker.info or {})
         # Only keep if it has real data (marketCap or trailingPE)
         if raw.get("marketCap") or raw.get("trailingPE"):
@@ -158,7 +198,7 @@ async def get_fundamentals(symbol: str) -> dict:
     fh_data: dict = {}
     try:
         from app.adapters.finnhub_provider import finnhub_fundamentals
-        fh = await finnhub_fundamentals(symbol)
+        fh = None if indian else await finnhub_fundamentals(symbol)
         if fh:
             # Map Finnhub keys → yfinance-compatible keys
             fh_map = {
@@ -209,18 +249,21 @@ async def get_fundamentals(symbol: str) -> dict:
         if info.get(k) is None:
             info[k] = v
 
-    # 3. If still nothing useful, fall back to mock
+    # 3. The daily table fills what's left
+    daily = (await basics()).get(symbol) or {}
+    for key, value in (
+        ("longName", daily.get("name")), ("trailingPE", daily.get("pe")),
+        ("marketCap", daily.get("market_cap")), ("sector", SECTOR_MAP.get(symbol)),
+    ):
+        if info.get(key) is None and value is not None:
+            info[key] = value
+
     has_data = any(
         info.get(k) is not None
         for k in ("marketCap", "trailingPE", "trailingEps", "beta", "grossMargins")
     )
     if not has_data:
-        result = _mock_fundamentals(symbol)
-        try:
-            await r.set(cache_key, json.dumps(result, default=str), ex=CACHE_TTL)
-        except Exception:
-            pass
-        return result
+        return {"symbol": symbol, "error": f"No fundamentals available for {symbol} right now."}
 
     result = {
         "symbol": symbol,
