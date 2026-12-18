@@ -56,7 +56,7 @@ export function NewsCarousel() {
       }
     >
       {visible.length === 0 ? (
-        <p className="text-xs text-ink-500 py-4 text-center">Loading news feed...</p>
+        <p className="text-xs text-ink-500 py-4 text-center">{data ? "No headlines right now." : "Loading news feed..."}</p>
       ) : (
         <AnimatePresence mode="wait">
           <motion.div

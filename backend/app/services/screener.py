@@ -34,12 +34,16 @@ from app.services import fundamentals, technicals
 
 log = get_logger("services.screener")
 
-SNAP_KEY = "screener:rows:v1"
+SNAP_KEY = "screener:rows:v2"
 SYMBOLS = list(dict.fromkeys([*_UNIVERSE["US"], *_UNIVERSE["IN"]]))
 _TIMEOUT = 35  # same reasoning as market._MOVERS_TIMEOUT
 # Finnhub allows 60 calls a minute, shared with the other scans. Wait after each
 # quote that really went out; cached ones cost nothing and don't wait.
 _PACE = 0.8
+# US stocks that only got an older close (rate limit) are asked again once the
+# in-process quote cache has let go of it (fallback._LOCAL_TTL), more slowly.
+_RETRY_AFTER = 125
+_RETRY_PACE = 1.5
 
 # filter prefix -> row field
 _RANGES = {
@@ -69,21 +73,33 @@ async def _row(symbol: str) -> dict | None:
             "volume": q.volume or None,
             "volume_ratio": round(q.volume / q.avg_volume, 2) if q.volume and q.avg_volume else None,
             "rsi": await _rsi(symbol),
+            # The day this price and change belong to, when it isn't live.
+            "close_date": q.ts.date().isoformat() if q.source == "eod" else None,
         }
     except Exception as e:  # noqa: BLE001 -- one bad symbol must not sink the table
         log.warning("screener.symbol_skip", symbol=symbol, error=str(e))
         return None
 
 
-async def build_table() -> dict:
-    rows = []
-    for sym in SYMBOLS:
+async def _collect(symbols: list[str], pace: float) -> dict[str, dict]:
+    rows = {}
+    for sym in symbols:
         started = time.monotonic()
         row = await _row(sym)
         if row:
-            rows.append(row)
+            rows[sym] = row
         if settings.DATA_MODE == "live" and time.monotonic() - started > 0.05 and not history_store.is_indian(sym):
-            await asyncio.sleep(_PACE)
+            await asyncio.sleep(pace)
+    return rows
+
+
+async def build_table() -> dict:
+    found = await _collect(SYMBOLS, _PACE)
+    late = [s for s in SYMBOLS if not history_store.is_indian(s) and (s not in found or found[s]["close_date"])]
+    if late and settings.DATA_MODE == "live":
+        await asyncio.sleep(_RETRY_AFTER)
+        found.update(await _collect(late, _RETRY_PACE))
+    rows = [found[s] for s in SYMBOLS if s in found]
     if len(rows) < len(SYMBOLS) / 2:
         raise RuntimeError(f"only {len(rows)} of {len(SYMBOLS)} stocks priced")  # keep the last table
     return {"as_of": datetime.now(timezone.utc).isoformat(), "rows": rows}

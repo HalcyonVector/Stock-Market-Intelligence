@@ -281,7 +281,7 @@ StockIntel/
 
 ## Testing
 
-- **Backend:** 162 pytest tests covering the scoring engine, optimiser, return attribution, backtester, walk-forward test, long-run study, forecast fallback, safe-invest maths, provider fallbacks and source tagging, history snapshots, alerts, paper trading and its equity curve, push, search, mutual fund returns, broker holdings, device linking, insider classification, analyst consensus, the economic calendar, earnings dates and the stock risk profile.
+- **Backend:** 164 pytest tests covering the scoring engine, optimiser, return attribution, backtester, walk-forward test, long-run study, forecast fallback, safe-invest maths, provider fallbacks and source tagging, history snapshots, alerts, paper trading and its equity curve, push, search, mutual fund returns, broker holdings, device linking, insider classification, analyst consensus, the economic calendar, earnings dates and the stock risk profile.
 - **Layout:** a test lays out all 8,191 possible dashboard card combinations and fails if any row doesn't fill its width, cuts a card off, leaves a card more than 120px blank or stretches a list across the page.
 - **Browser:** Playwright smoke tests (29 runs across desktop and phone sizes) that open every page, fail on any uncaught error or sideways scrolling, and walk through creating a watchlist, the after-tax table, saved goals, search, a broker CSV import and linking a second device.
 - **CI** runs both on every pull request, plus a type check, lint and production build.

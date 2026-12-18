@@ -12,6 +12,7 @@ interface Row {
   symbol: string; name: string | null; sector: string | null;
   price: number; currency: string; change_pct: number;
   volume_ratio: number | null; rsi: number | null; pe: number | null; market_cap: number | null;
+  close_date: string | null; // set when the price is an earlier close, not live
 }
 interface Result {
   ready: boolean; refreshing: boolean; as_of: string | null;
@@ -204,7 +205,7 @@ export default function ScreenerPage() {
         <BentoCard span="col-span-12" title={`Results (${results.length} of ${data.total} stocks)`}>
           <p className="mb-2 text-xs text-ink-500">
             Prices from {new Date(data.as_of!).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
-            {data.refreshing && ", newer ones are loading"}.
+            {data.refreshing && ", newer ones are loading"}. A date under the change means that day&apos;s close, not a live price.
             {missing.length > 0 && unknown.length === 0 && (
               <> Left out for lack of data: {missing.map(([k, n]) => `${n} without ${METRIC_NAMES[k] ?? k}`).join(", ")}.</>
             )}
@@ -242,7 +243,14 @@ export default function ScreenerPage() {
                       <td className="hidden max-w-[200px] truncate py-2 pr-3 text-ink-300 sm:table-cell">{r.name ?? "—"}</td>
                       <td className="hidden whitespace-nowrap py-2 text-ink-400 sm:table-cell">{r.sector ?? "—"}</td>
                       <td className="py-2 text-right font-mono text-ink-100">{money(r.price, r.currency)}</td>
-                      <td className={cn("py-2 text-right font-mono", changeColor(r.change_pct))}>{pct(r.change_pct)}</td>
+                      <td className={cn("py-2 text-right font-mono", changeColor(r.change_pct))}>
+                        {pct(r.change_pct)}
+                        {r.close_date && (
+                          <span className="block font-sans text-[10px] text-ink-500">
+                            on {new Date(`${r.close_date}T00:00`).toLocaleDateString([], { day: "numeric", month: "short" })}
+                          </span>
+                        )}
+                      </td>
                       <td className={cn("py-2 text-right font-mono", (r.volume_ratio ?? 0) > 1.5 ? "text-crimson-400" : "text-ink-300")}>
                         {r.volume_ratio != null ? `${r.volume_ratio}x` : "—"}
                       </td>

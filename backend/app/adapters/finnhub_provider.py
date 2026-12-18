@@ -7,7 +7,7 @@ Requires FINNHUB_API_KEY in env.
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import httpx
 
@@ -110,7 +110,7 @@ class FinnhubNewsProvider(NewsProvider):
                     f"{BASE}/company-news",
                     params={
                         "symbol": symbol,
-                        "from": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+                        "from": (datetime.now(timezone.utc) - timedelta(days=7)).strftime("%Y-%m-%d"),
                         "to": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
                     },
                     headers=_headers(),

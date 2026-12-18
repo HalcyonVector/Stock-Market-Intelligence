@@ -104,6 +104,49 @@ def test_live_mode_never_invents_fundamentals_or_news(monkeypatch):
     assert asyncio.run(news.latest("XOM")) == []
 
 
+def test_rate_limited_prices_are_retried_and_dated(monkeypatch):
+    from app.adapters.base import Quote
+
+    calls = []
+
+    class Market:
+        async def quote(self, s):
+            calls.append(s)
+            late = s == "OLD" or (s == "SLOW" and calls.count(s) == 1)
+            return Quote(s, 10, 1, 5.0, 10, 10, None, "USD", "US",
+                         datetime(2026, 12, 16, tzinfo=timezone.utc), "eod" if late else "live")
+
+        async def daily_rsi(self, _s):
+            return 50.0
+
+    async def no_wait(_s):
+        return None
+
+    monkeypatch.setattr(settings, "DATA_MODE", "live")
+    monkeypatch.setattr(screener, "SYMBOLS", ["LIVE", "SLOW", "OLD"])
+    monkeypatch.setattr(screener.providers, "market", Market(), raising=False)
+    monkeypatch.setattr(screener.asyncio, "sleep", no_wait)
+    rows = {r["symbol"]: r["close_date"] for r in asyncio.run(screener.build_table())["rows"]}
+    assert rows == {"LIVE": None, "SLOW": None, "OLD": "2026-12-16"}
+    assert calls.count("LIVE") == 1
+
+
+def test_rss_invents_nothing_when_no_headline_matches(monkeypatch):
+    import httpx
+
+    from app.adapters.live import RSSNewsProvider
+
+    feed = (b"<rss version='2.0'><channel><item><title>Citi and Cisco climb</title><link>http://a</link></item>"
+            b"<item><title>Why C shares rose</title><link>http://b</link></item></channel></rss>")
+
+    async def get(self, url, **_k):
+        return httpx.Response(200, content=feed, request=httpx.Request("GET", url))
+
+    monkeypatch.setattr(httpx.AsyncClient, "get", get)
+    assert asyncio.run(RSSNewsProvider().latest("XOM")) == []
+    assert [n.headline for n in asyncio.run(RSSNewsProvider().latest("C"))] == ["Why C shares rose"]
+
+
 def test_stored_figures_are_real_numbers_in_dollars():
     today = date(2026, 12, 18)
     tcs = entry({"longName": "TCS", "marketCap": 9e12, "currency": "INR", "trailingPE": 22.123}, 90.0, today)

@@ -19,7 +19,7 @@ from typing import Awaitable, Callable, TypeVar
 from app.adapters.base import (
     Candle, CompanyProfile, MarketDataProvider, NewsItem, NewsProvider, Quote,
 )
-from app.adapters.mock import MockMarketProvider, MockNewsProvider, _UNIVERSE
+from app.adapters.mock import MockMarketProvider, _UNIVERSE
 from app.adapters.resilience import get_breaker, get_yf_session, is_rate_limit_error
 from app.core.config import settings
 from app.core.logging import get_logger
@@ -178,12 +178,10 @@ class RSSNewsProvider(NewsProvider):
         ("Moneycontrol", "https://www.moneycontrol.com/rss/marketreports.xml"),
     ]
 
-    def __init__(self) -> None:
-        self._fallback = MockNewsProvider()
-
     async def latest(self, symbol: str | None = None, limit: int = 20) -> list[NewsItem]:
         try:
             import calendar
+            import re
 
             import feedparser
             import httpx
@@ -203,6 +201,9 @@ class RSSNewsProvider(NewsProvider):
             ) as client:
                 bodies = await asyncio.gather(*(_get(client, u) for _, u in self.FEEDS))
 
+            # Whole, upper-case word: "C" or "ON" is inside almost any headline.
+            ticker = re.compile(rf"(?<!\w){re.escape(symbol.upper())}(?!\w)") if symbol else None
+
             def _parse() -> list[NewsItem]:
                 items: list[NewsItem] = []
                 seen: set[str] = set()
@@ -213,7 +214,7 @@ class RSSNewsProvider(NewsProvider):
                         title = (e.get("title") or "").strip()
                         if not title or title.lower() in seen:
                             continue
-                        if symbol and symbol.lower() not in title.lower():
+                        if ticker and not ticker.search(title):
                             continue
                         seen.add(title.lower())
                         t = e.get("published_parsed") or e.get("updated_parsed")
@@ -229,8 +230,7 @@ class RSSNewsProvider(NewsProvider):
                 items.sort(key=lambda n: n.published_at, reverse=True)
                 return items[:limit]
 
-            items = await asyncio.to_thread(_parse)
-            return items or await self._fallback.latest(symbol, limit)
+            return await asyncio.to_thread(_parse)
         except Exception as e:  # noqa: BLE001
-            log.warning("rss.fallback", error=str(e))
-            return await self._fallback.latest(symbol, limit)
+            log.warning("rss.failed", error=str(e))
+            return []  # the caller tries the next real source
