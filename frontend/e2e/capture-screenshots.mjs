@@ -16,11 +16,11 @@ await page.goto(base + "/", { waitUntil: "networkidle", timeout: 120_000 }).catc
 await page.waitForTimeout(15_000);
 await page.screenshot({ path: new URL("overview.png", out).pathname.replace(/^\/([A-Z]:)/, "$1") });
 
-// Market Study: the opening chart.
+// Market Study: the heading and the opening chart.
 await page.goto(base + "/study", { waitUntil: "networkidle", timeout: 120_000 }).catch(() => {});
-await page.locator("header svg[role=img]").first().waitFor({ timeout: 60_000 });
+await page.locator(".bento svg[role=img]").first().waitFor({ timeout: 60_000 });
 await page.waitForTimeout(2_000);
-await page.locator("article > header").screenshot({ path: new URL("market-study.png", out).pathname.replace(/^\/([A-Z]:)/, "$1") });
+await page.screenshot({ path: new URL("market-study.png", out).pathname.replace(/^\/([A-Z]:)/, "$1") });
 
 await browser.close();
 console.log("saved to", out.pathname);

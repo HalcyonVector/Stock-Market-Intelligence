@@ -57,7 +57,8 @@ export function YearFan({ weekly, stocks }: { weekly: { dates: string[]; paths: 
   };
   const h = lines.find((l) => l.symbol === hot);
   const months = weekly.dates.map((d, i) => ({ d, i })).filter(({ d, i }) => i > 2 && i < n - 1 && d.slice(0, 7) !== weekly.dates[i - 1].slice(0, 7))
-    .filter((_, k) => k % (phone ? 5 : 3) === 1);
+    .filter((_, k) => k % (phone ? 5 : 3) === 1)
+    .filter(({ i }) => (i / n) * half > 48); // clear of the start date in the middle
 
   return (
     <div>

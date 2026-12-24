@@ -62,7 +62,7 @@ export function Forest({ t }: { t: LinkTests }) {
 /** The link measured over each trailing year, with its 95% band. */
 export function RollingLink({ rows }: { rows: LinkTests["rolling"] }) {
   const [ref, w] = useWidth<HTMLDivElement>();
-  const H = 190, L = 30, lo = -0.4, hi = 0.8;
+  const H = 300, L = 30, lo = -0.4, hi = 0.8;
   const X = (i: number) => L + (i / (rows.length - 1)) * (w - L - 4);
   const Y = (v: number) => 8 + ((hi - v) / (hi - lo)) * (H - 32);
   return (
