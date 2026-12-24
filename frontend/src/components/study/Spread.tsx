@@ -63,7 +63,7 @@ type Strat = { id: string; name: string; stocks: number; median_pct_a_year: Reco
  *  traded, against simply holding. */
 export function TuningSlope({ rows }: { rows: Strat[] }) {
   const [ref, w] = useWidth<HTMLDivElement>();
-  const H = 260, l = 70, r = w < 520 ? 150 : 190;
+  const H = 320, l = 70, r = w < 520 ? 150 : 190;
   const hold = rows[0].median_pct_a_year.buy_hold;
   const top = Math.max(hold, ...rows.map((x) => x.median_pct_a_year.tuned_on)) + 2;
   const Y = (v: number) => 24 + ((top - v) / top) * (H - 40);

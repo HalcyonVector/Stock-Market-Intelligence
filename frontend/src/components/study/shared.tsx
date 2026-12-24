@@ -32,16 +32,10 @@ export function useWidth<T extends HTMLElement>() {
   return [ref, w] as const;
 }
 
-/** A section of the article: a question, its short answer, then the evidence. */
-export function Section({ id, title, children, lead }: { id: string; title: string; lead: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <section aria-labelledby={id} className="border-t border-white/10 pt-8">
-      <h2 id={id} className="max-w-[22ch] text-balance text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{title}</h2>
-      <div className="mt-3 max-w-[68ch] text-[15px] leading-relaxed text-ink-300">{lead}</div>
-      <div className="mt-6">{children}</div>
-    </section>
-  );
-}
+/** The short answer to a card's question, above its evidence. */
+export const Lead = ({ children }: { children: React.ReactNode }) => (
+  <div className="mb-5 max-w-[80ch] text-sm leading-relaxed text-ink-300">{children}</div>
+);
 
 export const Note = ({ children }: { children: React.ReactNode }) => (
   <p className="mt-4 max-w-[90ch] text-xs leading-relaxed text-ink-500">{children}</p>
