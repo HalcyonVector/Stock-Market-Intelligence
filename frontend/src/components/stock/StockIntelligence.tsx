@@ -142,7 +142,7 @@ export function StockIntelligence({ symbol }: { symbol: string }) {
       <div className="bento">
         {/* Price chart */}
         <BentoCard span="col-span-12 lg:col-span-8" title="Price & Volume (90d)">
-          <PriceChart symbol={symbol} />
+          <PriceChart symbol={symbol} currency={q?.currency} />
         </BentoCard>
 
         {/* Key metrics */}

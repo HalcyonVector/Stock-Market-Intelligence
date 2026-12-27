@@ -48,7 +48,7 @@ export function SectorHeatmap() {
       subtitle="Momentum score · today's average move · stocks up"
       icon={<Layers size={16} className="text-ink-500" />}
     >
-      <div className="grid grid-cols-3 gap-2.5">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(5.8rem,1fr))] gap-2.5">
         {sectors.map((s: any, i: number) => {
           const c = tileColor(s.momentum);
           const up = (s.avg_change ?? 0) >= 0;
@@ -59,7 +59,7 @@ export function SectorHeatmap() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35, delay: i * 0.05, ease: "easeOut" }}
               className={cn(
-                "group relative rounded-xl border border-white/[0.06] border-l-[3px] p-3.5",
+                "group relative rounded-xl border border-white/[0.06] border-l-[3px] px-2.5 py-3.5",
                 "cursor-default transition-all duration-200",
                 "hover:scale-[1.03] hover:shadow-lg",
                 c.border,
@@ -70,7 +70,7 @@ export function SectorHeatmap() {
               {/* Gradient overlay */}
               <div className="pointer-events-none absolute inset-0 rounded-xl bg-gradient-to-br from-white/[0.03] to-transparent" />
 
-              <p className="relative truncate text-[11px] font-medium tracking-wide text-ink-300 uppercase">
+              <p className="relative text-[11px] font-medium leading-tight tracking-tight text-ink-300">
                 {s.sector}
               </p>
 

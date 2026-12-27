@@ -13,7 +13,9 @@ import {
   ArrowDownCircle,
   DollarSign,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { changeColor, cn } from "@/lib/utils";
+
+const signedPct = (n: number) => `${n >= 0 ? "+" : ""}${n.toFixed(1)}%`;
 
 function formatLargeNumber(n: number): string {
   if (n >= 1e12) return (n / 1e12).toFixed(1) + "T";
@@ -110,16 +112,16 @@ export function MarketOverview() {
       label: "Top Gainer",
       phone: true,
       value: topGainer?.symbol ?? "—",
-      sub: topGainer ? `+${topGainer.change_pct.toFixed(1)}%` : "",
-      color: "text-emerald-400",
+      sub: topGainer ? signedPct(topGainer.change_pct) : "",
+      color: changeColor(topGainer?.change_pct ?? 0),
     },
     {
       icon: TrendingDown,
       label: "Top Loser",
       phone: true,
       value: topLoser?.symbol ?? "—",
-      sub: topLoser ? `${topLoser.change_pct.toFixed(1)}%` : "",
-      color: "text-crimson-400",
+      sub: topLoser ? signedPct(topLoser.change_pct) : "",
+      color: changeColor(topLoser?.change_pct ?? -1),
     },
     // Market cap only when the quotes carry it (free sources often don't).
     ...(totalMcap > 0

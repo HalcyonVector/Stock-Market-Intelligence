@@ -90,7 +90,7 @@ export function TechnicalIndicators({ symbol }: { symbol: string }) {
     <>
       {/* Signal summary */}
       <BentoCard span="col-span-12" title="Technical Signals" subtitle="Current indicator readings">
-        <div className="grid grid-cols-5 gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5 max-sm:[&>*:last-child]:col-span-2">
           <SignalBadge
             label="RSI (14)"
             value={signals.rsi.value.toString()}

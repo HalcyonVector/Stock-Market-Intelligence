@@ -14,7 +14,7 @@ import {
 } from "recharts";
 import { Loader2 } from "lucide-react";
 import { api } from "@/lib/api";
-import { cn } from "@/lib/utils";
+import { cn, money } from "@/lib/utils";
 
 const TIMEFRAMES = [
   { label: "1W", lookback: 7 },
@@ -24,7 +24,7 @@ const TIMEFRAMES = [
   { label: "1Y", lookback: 365 },
 ];
 
-export function PriceChart({ symbol }: { symbol: string }) {
+export function PriceChart({ symbol, currency }: { symbol: string; currency?: string }) {
   const [timeframe, setTimeframe] = useState(2); // default 3M
 
   const { data, isLoading, isFetching } = useQuery({
@@ -136,7 +136,11 @@ export function PriceChart({ symbol }: { symbol: string }) {
               fontSize: 12,
             }}
             formatter={(val: number, name: string) => [
-              name === "volume" ? val.toLocaleString() : `$${val.toFixed(2)}`,
+              name === "volume"
+                ? val.toLocaleString()
+                : currency
+                  ? money(val, currency)
+                  : val.toFixed(2),
               name.charAt(0).toUpperCase() + name.slice(1),
             ]}
           />

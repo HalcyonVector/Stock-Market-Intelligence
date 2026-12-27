@@ -9,6 +9,11 @@ export function pct(n: number) {
   return `${n >= 0 ? "+" : ""}${n.toFixed(2)}%`;
 }
 
+/** Count with its noun, e.g. counted(1, "stock") -> "1 stock". */
+export function counted(n: number, noun: string) {
+  return `${n} ${noun}${n === 1 ? "" : "s"}`;
+}
+
 export function scoreColor(v: number) {
   if (v >= 70) return "text-emerald-400";
   if (v >= 45) return "text-amber-400";

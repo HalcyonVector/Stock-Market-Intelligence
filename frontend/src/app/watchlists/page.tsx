@@ -5,7 +5,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Eye, Plus, Trash2, X, Loader2 } from "lucide-react";
 import { api } from "@/lib/api";
 import { BentoCard } from "@/components/ui/BentoCard";
-import { cn, pct, changeColor, money } from "@/lib/utils";
+import { cn, counted, pct, changeColor, money } from "@/lib/utils";
 import { SourceBadge } from "@/components/ui/SourceBadge";
 import { WatchlistDigest, WatchlistEvents } from "@/components/watchlist/WatchlistInsights";
 import { toast } from "@/components/ui/Toaster";
@@ -130,7 +130,7 @@ export default function WatchlistsPage() {
                   className="flex-1 text-left"
                 >
                   <h3 className="font-medium text-ink-100">{wl.name}</h3>
-                  <p className="text-xs text-ink-500">{wl.items.length} stocks</p>
+                  <p className="text-xs text-ink-500">{counted(wl.items.length, "stock")}</p>
                 </button>
                 <div className="flex items-center gap-2">
                   <button

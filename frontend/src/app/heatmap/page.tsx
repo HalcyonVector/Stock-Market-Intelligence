@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { Grid3x3, Loader2 } from "lucide-react";
 import { api } from "@/lib/api";
-import { cn } from "@/lib/utils";
+import { cn, counted } from "@/lib/utils";
 
 function getColor(pct: number): string {
   if (pct >= 3) return "bg-emerald-600";
@@ -55,11 +55,13 @@ export default function HeatmapPage() {
   }
 
   const sectors = data.sectors as Record<string, any[]>;
-  const sectorNames = Object.keys(sectors).sort((a, b) => {
-    const capA = sectors[a].reduce((s: number, x: any) => s + (x.market_cap || 0), 0);
-    const capB = sectors[b].reduce((s: number, x: any) => s + (x.market_cap || 0), 0);
-    return capB - capA;
-  });
+  const sectorNames = Object.keys(sectors)
+    .filter((name) => sectors[name].length > 0)
+    .sort((a, b) => {
+      const capA = sectors[a].reduce((s: number, x: any) => s + (x.market_cap || 0), 0);
+      const capB = sectors[b].reduce((s: number, x: any) => s + (x.market_cap || 0), 0);
+      return capB - capA;
+    });
 
   const totalCap = sectorNames.reduce(
     (s, sec) => s + sectors[sec].reduce((ss: number, x: any) => ss + (x.market_cap || 0), 0),
@@ -77,7 +79,7 @@ export default function HeatmapPage() {
           <Grid3x3 size={24} className="text-crimson-400" /> Market Heatmap
         </h1>
         <p className="text-sm text-ink-500">
-          {data.total_stocks} stocks · sized by market cap · colored by daily change%
+          {counted(data.total_stocks, "stock")} · sized by market cap · colored by daily change%
         </p>
       </div>
 
@@ -115,7 +117,8 @@ export default function HeatmapPage() {
                   )}
                 >
                   {avgChange >= 0 ? "+" : ""}
-                  {avgChange.toFixed(2)}% · {stocks.length} stocks · {sectorPct.toFixed(0)}%
+                  {avgChange.toFixed(2)}% · {counted(stocks.length, "stock")} ·{" "}
+                  {sectorPct.toFixed(0)}%
                 </span>
               </div>
               <div className="flex flex-wrap gap-[2px] p-[2px]">
