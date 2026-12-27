@@ -13,6 +13,7 @@ Format: key ``hist:1d:{SYMBOL}`` (the app's own symbol, e.g. ``HCLTECH`` not
 oldest first. No TTL: the job overwrites daily, and stale data is rejected on
 read via ``MAX_AGE_DAYS``.
 """
+
 from __future__ import annotations
 
 import json
@@ -29,14 +30,23 @@ MAX_AGE_DAYS = 5
 
 
 def encode(bars: list[Candle]) -> str:
-    return json.dumps({
-        "updated": datetime.now(timezone.utc).isoformat(),
-        "bars": [
-            [c.ts.date().isoformat() if isinstance(c.ts, datetime) else str(c.ts)[:10],
-             round(c.open, 4), round(c.high, 4), round(c.low, 4), round(c.close, 4), int(c.volume)]
-            for c in bars
-        ],
-    }, separators=(",", ":"))
+    return json.dumps(
+        {
+            "updated": datetime.now(timezone.utc).isoformat(),
+            "bars": [
+                [
+                    c.ts.date().isoformat() if isinstance(c.ts, datetime) else str(c.ts)[:10],
+                    round(c.open, 4),
+                    round(c.high, 4),
+                    round(c.low, 4),
+                    round(c.close, 4),
+                    int(c.volume),
+                ]
+                for c in bars
+            ],
+        },
+        separators=(",", ":"),
+    )
 
 
 def decode(raw: str, lookback_days: int, now: datetime | None = None) -> list[Candle] | None:
@@ -54,7 +64,11 @@ def decode(raw: str, lookback_days: int, now: datetime | None = None) -> list[Ca
     out = [
         Candle(
             ts=datetime.fromisoformat(d).replace(tzinfo=timezone.utc),
-            open=o, high=h, low=lo, close=c, volume=v,
+            open=o,
+            high=h,
+            low=lo,
+            close=c,
+            volume=v,
         )
         for d, o, h, lo, c, v in bars
         if d >= cutoff
@@ -97,21 +111,32 @@ def latest_quote(raw: str, symbol: str, now: datetime | None = None):
     indian = is_indian(symbol)
     # The midday NSE sync stores today's bar while the market is still open:
     # that's a delayed intraday price, not a close.
-    partial = (updated.date().isoformat() == d
-               and updated.hour < SESSION_CLOSE_UTC["IN" if indian else "US"])
+    partial = updated.date().isoformat() == d and updated.hour < SESSION_CLOSE_UTC["IN" if indian else "US"]
     if partial:
         avg_vol = avg_vol or 1
         return Quote(
-            symbol=symbol, price=round(close, 2), change=round(close - prev, 2),
+            symbol=symbol,
+            price=round(close, 2),
+            change=round(close - prev, 2),
             change_pct=round((close - prev) / prev * 100, 2) if prev else 0.0,
-            volume=int(vol or 0), avg_volume=avg_vol, market_cap=None,
-            currency="INR" if indian else "USD", market="IN" if indian else "US",
-            ts=updated, source="delayed",
+            volume=int(vol or 0),
+            avg_volume=avg_vol,
+            market_cap=None,
+            currency="INR" if indian else "USD",
+            market="IN" if indian else "US",
+            ts=updated,
+            source="delayed",
         )
     return Quote(
-        symbol=symbol, price=round(close, 2), change=round(close - prev, 2),
+        symbol=symbol,
+        price=round(close, 2),
+        change=round(close - prev, 2),
         change_pct=round((close - prev) / prev * 100, 2) if prev else 0.0,
-        volume=int(vol or 0), avg_volume=avg_vol or 1, market_cap=None,
-        currency="INR" if indian else "USD", market="IN" if indian else "US",
-        ts=datetime.fromisoformat(d).replace(tzinfo=timezone.utc), source="eod",
+        volume=int(vol or 0),
+        avg_volume=avg_vol or 1,
+        market_cap=None,
+        currency="INR" if indian else "USD",
+        market="IN" if indian else "US",
+        ts=datetime.fromisoformat(d).replace(tzinfo=timezone.utc),
+        source="eod",
     )

@@ -1,4 +1,5 @@
 """Shared quote cache, volume fill, sample-data tagging, events, search, push."""
+
 import asyncio
 import json
 import time
@@ -20,8 +21,10 @@ def _run(coro):
 
 def _snap(closes, vols):
     end = datetime.now(timezone.utc)
-    bars = [Candle(ts=end - timedelta(days=len(closes) - i), open=c, high=c, low=c, close=c, volume=v)
-            for i, (c, v) in enumerate(zip(closes, vols))]
+    bars = [
+        Candle(ts=end - timedelta(days=len(closes) - i), open=c, high=c, low=c, close=c, volume=v)
+        for i, (c, v) in enumerate(zip(closes, vols))
+    ]
     return history_store.encode(bars)
 
 
@@ -46,8 +49,18 @@ class _FinnhubNoVolume:
 
     async def quote(self, s):
         _FinnhubNoVolume.calls += 1
-        return Quote(symbol=s, price=50.0, change=1.0, change_pct=2.0, volume=0, avg_volume=0,
-                     market_cap=None, currency="USD", market="US", ts=datetime.now(timezone.utc))
+        return Quote(
+            symbol=s,
+            price=50.0,
+            change=1.0,
+            change_pct=2.0,
+            volume=0,
+            avg_volume=0,
+            market_cap=None,
+            currency="USD",
+            market="US",
+            ts=datetime.now(timezone.utc),
+        )
 
 
 class _Boom:
@@ -78,11 +91,22 @@ def test_volume_filled_from_history_and_shared_blob_reused(monkeypatch):
 
 def test_stale_blob_entries_are_ignored(monkeypatch):
     old = time.time() - fb.QUOTE_TTL - 5
-    q = {"symbol": "OLDQ", "price": 1.0, "change": 0, "change_pct": 0, "volume": 1, "avg_volume": 1,
-         "market_cap": None, "currency": "USD", "market": "US",
-         "ts": datetime.now(timezone.utc).isoformat(), "source": "live"}
-    monkeypatch.setattr(fb, "_bulk", {"read_at": -1e9, "written_at": -1e9, "dirty": False,
-                                      "data": {"OLDQ": {"at": old, "q": q}}})
+    q = {
+        "symbol": "OLDQ",
+        "price": 1.0,
+        "change": 0,
+        "change_pct": 0,
+        "volume": 1,
+        "avg_volume": 1,
+        "market_cap": None,
+        "currency": "USD",
+        "market": "US",
+        "ts": datetime.now(timezone.utc).isoformat(),
+        "source": "live",
+    }
+    monkeypatch.setattr(
+        fb, "_bulk", {"read_at": -1e9, "written_at": -1e9, "dirty": False, "data": {"OLDQ": {"at": old, "q": q}}}
+    )
     p = _provider(monkeypatch, {}, [_FinnhubNoVolume()])
     assert p._bulk_get("OLDQ") is None
 
@@ -106,10 +130,23 @@ def test_health_reports_recent_sample_data(monkeypatch):
 def test_events_upcoming_only_and_sorted(monkeypatch):
     from app.services import events
 
-    monkeypatch.setattr(events, "_cache", {"at": time.monotonic(), "updated": "x", "data": {
-        "AAPL": {"earnings": "2026-11-20", "ex_dividend": "2026-11-10", "dividend": "2026-10-01", "eps_estimate": 2.9},
-        "TCS": {"earnings": "2027-06-01"},
-    }})
+    monkeypatch.setattr(
+        events,
+        "_cache",
+        {
+            "at": time.monotonic(),
+            "updated": "x",
+            "data": {
+                "AAPL": {
+                    "earnings": "2026-11-20",
+                    "ex_dividend": "2026-11-10",
+                    "dividend": "2026-10-01",
+                    "eps_estimate": 2.9,
+                },
+                "TCS": {"earnings": "2027-06-01"},
+            },
+        },
+    )
     out = _run(events.for_symbols(["aapl", "TCS", "NOPE"], 90, today=date(2026, 11, 5)))["events"]
     assert [(e["symbol"], e["type"]) for e in out] == [("AAPL", "ex_dividend"), ("AAPL", "earnings")]
     assert out[1]["eps_estimate"] == 2.9 and out[0]["days_until"] == 5
@@ -146,7 +183,7 @@ def test_register_extra_skips_tracked_and_caps(monkeypatch):
     r = _FakeRedis()
     monkeypatch.setattr(symbols, "get_redis", lambda: r)
     monkeypatch.setattr(symbols, "_registered", set())
-    _run(symbols.register_extra("AAPL"))        # tracked: nothing to do
+    _run(symbols.register_extra("AAPL"))  # tracked: nothing to do
     _run(symbols.register_extra("irctc.ns"))
     assert r.s == {"IRCTC.NS"}
     monkeypatch.setattr(symbols, "MAX_EXTRA", 1)
@@ -158,8 +195,16 @@ def test_register_extra_skips_tracked_and_caps(monkeypatch):
 def test_push_messages_and_validation():
     from app.services import push
 
-    title, body = push.describe_alert({"symbol": "AAPL", "condition": "above", "threshold": 200,
-                                       "trigger_price": 201.5, "trigger_change_pct": 1.2, "note": ""})
+    title, body = push.describe_alert(
+        {
+            "symbol": "AAPL",
+            "condition": "above",
+            "threshold": 200,
+            "trigger_price": 201.5,
+            "trigger_change_pct": 1.2,
+            "note": "",
+        }
+    )
     assert title == "AAPL rose above 200" and body == "Now 201.50 (+1.20%)"
     assert push._valid({"endpoint": "https://fcm.googleapis.com/x", "keys": {"p256dh": "a", "auth": "b"}})
     assert not push._valid({"endpoint": "http://evil", "keys": {"p256dh": "a", "auth": "b"}})

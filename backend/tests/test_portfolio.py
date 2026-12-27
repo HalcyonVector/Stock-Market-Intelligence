@@ -5,6 +5,7 @@ Pure risk-metric and optimizer helpers are tested with synthetic return series;
 the full ``analyze`` suite is run once against a fake provider to confirm the
 end-to-end shape (optimization → frontier → Monte Carlo → stress → backtest).
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -74,8 +75,15 @@ def test_portfolio_return_and_vol_consistency():
 def test_compute_risk_metrics_keys():
     rets = _returns_matrix(n=1)[:, 0]
     m = _compute_risk_metrics(rets)
-    for key in ("annual_return", "annual_volatility", "sharpe", "sortino",
-                "max_drawdown", "calmar", "positive_days_pct"):
+    for key in (
+        "annual_return",
+        "annual_volatility",
+        "sharpe",
+        "sortino",
+        "max_drawdown",
+        "calmar",
+        "positive_days_pct",
+    ):
         assert key in m
     assert 0 <= m["positive_days_pct"] <= 100
     assert m["max_drawdown"] <= 0
@@ -141,9 +149,12 @@ class _FakeMarket:
         rng = np.random.default_rng(abs(hash(symbol)) % (2**32))
         rets = rng.standard_normal(lookback) * 0.015 + 0.0006
         prices = 100 * np.exp(np.cumsum(rets))
-        return [SimpleNamespace(ts=f"2025-01-{(i % 28) + 1:02d}", open=p, high=p * 1.01,
-                                low=p * 0.99, close=float(p), volume=1_000_000)
-                for i, p in enumerate(prices)]
+        return [
+            SimpleNamespace(
+                ts=f"2025-01-{(i % 28) + 1:02d}", open=p, high=p * 1.01, low=p * 0.99, close=float(p), volume=1_000_000
+            )
+            for i, p in enumerate(prices)
+        ]
 
 
 class _FakeRedis:
@@ -160,8 +171,7 @@ def test_analyze_end_to_end(monkeypatch):
 
     out = asyncio.run(pf.analyze(["AAPL", "MSFT", "GOOGL", "AMZN"]))
     assert out["n_assets"] == 4
-    for section in ("strategies", "profiles", "frontier", "monte_carlo",
-                    "stress_tests", "correlation", "assets"):
+    for section in ("strategies", "profiles", "frontier", "monte_carlo", "stress_tests", "correlation", "assets"):
         assert section in out
     # Every strategy's weights form a simplex.
     for strat in out["strategies"].values():

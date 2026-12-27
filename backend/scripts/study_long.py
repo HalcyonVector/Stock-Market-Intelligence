@@ -7,14 +7,15 @@ India link, the link sector by sector, and a check on extreme stocks. They
 take price frames and return small JSON-ready summaries, so the decade of
 daily prices stays inside the weekly job and is never stored.
 """
+
 from __future__ import annotations
 
 import numpy as np
 import pandas as pd
 
 YEAR = pd.DateOffset(years=1)
-BLOCK = 10          # sessions per bootstrap block: keeps short-run dependence
-MIN_STOCKS = 20     # fewer names than this and a median says little
+BLOCK = 10  # sessions per bootstrap block: keeps short-run dependence
+MIN_STOCKS = 20  # fewer names than this and a median says little
 HISTORY_KEEP = 260  # weekly rows, about five years
 
 
@@ -27,8 +28,7 @@ def _window(px: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp) -> tuple[p
         return pd.Series(dtype=float), pd.Series(dtype=float)
     near = pd.Timedelta(days=14)
     w = w.loc[:, w.notna().mean() > 0.9]
-    ok = [c for c in w.columns
-          if w[c].first_valid_index() <= start + near and w[c].last_valid_index() >= end - near]
+    ok = [c for c in w.columns if w[c].first_valid_index() <= start + near and w[c].last_valid_index() >= end - near]
     w = w[ok].ffill().bfill()
     if w.empty:
         return pd.Series(dtype=float), pd.Series(dtype=float)
@@ -37,8 +37,9 @@ def _window(px: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp) -> tuple[p
     return ret, vol
 
 
-def rolling_windows(close: pd.DataFrame, us: list[str], india: list[str],
-                    usdinr: pd.Series | None = None) -> dict | None:
+def rolling_windows(
+    close: pd.DataFrame, us: list[str], india: list[str], usdinr: pd.Series | None = None
+) -> dict | None:
     """Recompute the headline statistics for a 1-year window ending each month.
 
     Windows overlap, so neighbours are nearly the same sample. ``yearly``
@@ -56,10 +57,17 @@ def rolling_windows(close: pd.DataFrame, us: list[str], india: list[str],
         ir, iv = _window(close[india], start, end)
         if len(ur) < MIN_STOCKS or len(ir) < MIN_STOCKS:
             continue
-        p = {"end": str(end.date()), "us_n": len(ur), "in_n": len(ir),
-             "us": round(float(ur.median()), 1), "in": round(float(ir.median()), 1),
-             "us_rose": round(float((ur > 0).mean() * 100), 1), "in_rose": round(float((ir > 0).mean() * 100), 1),
-             "us_vol": round(float(uv.median()), 1), "in_vol": round(float(iv.median()), 1)}
+        p = {
+            "end": str(end.date()),
+            "us_n": len(ur),
+            "in_n": len(ir),
+            "us": round(float(ur.median()), 1),
+            "in": round(float(ir.median()), 1),
+            "us_rose": round(float((ur > 0).mean() * 100), 1),
+            "in_rose": round(float((ir > 0).mean() * 100), 1),
+            "us_vol": round(float(uv.median()), 1),
+            "in_vol": round(float(iv.median()), 1),
+        }
         for key, col in (("spy", "SPY"), ("nifty", "^NSEI")):
             if col in close.columns:
                 r, _ = _window(close[[col]], start, end)
@@ -104,8 +112,12 @@ def boot_corr(x: np.ndarray, y: np.ndarray, reps: int = 2000, seed: int = 7) -> 
     b = b - b.mean(axis=1, keepdims=True)
     r = (a * b).sum(axis=1) / np.sqrt((a * a).sum(axis=1) * (b * b).sum(axis=1))
     lo, hi = np.nanpercentile(r, [2.5, 97.5])
-    return {"corr": round(float(np.corrcoef(x, y)[0, 1]), 2), "lo": round(float(lo), 2),
-            "hi": round(float(hi), 2), "sessions": n}
+    return {
+        "corr": round(float(np.corrcoef(x, y)[0, 1]), 2),
+        "lo": round(float(lo), 2),
+        "hi": round(float(hi), 2),
+        "sessions": n,
+    }
 
 
 def next_session(us_ret: pd.Series, in_ret: pd.Series) -> pd.DataFrame:
@@ -164,7 +176,9 @@ def link_tests(close: pd.DataFrame, india: list[str], sector_of: dict[str, str])
     sectors.sort(key=lambda s: -s["all"]["corr"])
     return {
         "from": str(pairs.index[0].date()),
-        "year": test(year), "all": test(pairs), "without_strongest_quarter": without,
+        "year": test(year),
+        "all": test(pairs),
+        "without_strongest_quarter": without,
         "rolling": rolling,
         "rolling_above_zero_pct": round(sum(r["lo"] > 0 for r in rolling) / len(rolling) * 100, 1) if rolling else None,
         "sectors": sectors,
@@ -202,10 +216,19 @@ def outliers(close: pd.DataFrame, symbols: list[str]) -> list[dict]:
             check = "one-day jump that held"
         else:
             check = "built over many days"
-        out.append({"symbol": s, "return_pct": round(float(total * 100), 1), "volatility_pct": round(float(vol * 100), 1),
-                    "biggest_day_pct": round(big * 100, 1), "biggest_day": str(day.date()),
-                    "first": round(float(px.iloc[0]), 2), "last": round(float(px.iloc[-1]), 2),
-                    "days_over_10pct": int((r.abs() >= 0.10).sum()), "check": check})
+        out.append(
+            {
+                "symbol": s,
+                "return_pct": round(float(total * 100), 1),
+                "volatility_pct": round(float(vol * 100), 1),
+                "biggest_day_pct": round(big * 100, 1),
+                "biggest_day": str(day.date()),
+                "first": round(float(px.iloc[0]), 2),
+                "last": round(float(px.iloc[-1]), 2),
+                "days_over_10pct": int((r.abs() >= 0.10).sum()),
+                "check": check,
+            }
+        )
     return sorted(out, key=lambda o: -abs(o["return_pct"]))
 
 
@@ -218,15 +241,19 @@ def weekly_paths(close: pd.DataFrame, symbols: list[str]) -> dict:
     weekly = px.groupby(px.index.to_period("W")).last()
     last_day = pd.Series(px.index, index=px.index).groupby(px.index.to_period("W")).last()
     pct = (weekly / px.iloc[0] - 1) * 100
-    return {"dates": [str(px.index[0].date())] + [str(d.date()) for d in last_day],
-            "paths": {s: [0] + [int(round(v)) for v in pct[s]] for s in cols}}
+    return {
+        "dates": [str(px.index[0].date())] + [str(d.date()) for d in last_day],
+        "paths": {s: [0] + [int(round(v)) for v in pct[s]] for s in cols},
+    }
 
 
 def history_row(report: dict) -> dict:
     pick = ("stocks", "median_return_pct", "share_rose_pct", "median_volatility_pct", "median_max_drawdown_pct")
-    return {"end": report["window"][1],
-            **{m: {k: report[m][k] for k in pick} for m in ("US", "IN")},
-            "link": (report.get("lag_study") or {}).get("next_day_corr")}
+    return {
+        "end": report["window"][1],
+        **{m: {k: report[m][k] for k in pick} for m in ("US", "IN")},
+        "link": (report.get("lag_study") or {}).get("next_day_corr"),
+    }
 
 
 def append_history(previous: dict | None, report: dict) -> list[dict]:

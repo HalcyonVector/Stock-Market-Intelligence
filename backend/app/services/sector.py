@@ -3,6 +3,7 @@
 Pre-computed in the background and cached in Redis. The API reads from cache
 for instant response; the heavy computation runs in the background.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -77,15 +78,17 @@ async def compute_rotation(market: str = "GLOBAL") -> list[dict]:
     for sector, moms in by_sector.items():
         ch = changes[sector]
         avg = sum(ch) / len(ch)
-        out.append({
-            "sector": sector,
-            "momentum": round(sum(moms) / len(moms), 1),
-            "avg_change": round(avg, 2),
-            "advancers": sum(1 for c in ch if c > 0),
-            "decliners": sum(1 for c in ch if c < 0),
-            "constituents": len(moms),
-            "direction": "up" if avg >= 0 else "down",
-        })
+        out.append(
+            {
+                "sector": sector,
+                "momentum": round(sum(moms) / len(moms), 1),
+                "avg_change": round(avg, 2),
+                "advancers": sum(1 for c in ch if c > 0),
+                "decliners": sum(1 for c in ch if c < 0),
+                "constituents": len(moms),
+                "direction": "up" if avg >= 0 else "down",
+            }
+        )
     out.sort(key=lambda x: x["momentum"], reverse=True)
 
     # Only the durable snapshot below is ever read back (via snapshot.serve /

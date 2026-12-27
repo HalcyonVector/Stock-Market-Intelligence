@@ -18,12 +18,14 @@ are intentionally not modelled here — on a holiday the schedule simply behaves
 a normal weekday ("closed" outside 09:30–16:00), which is harmless: the circuit
 breaker + cache still protect the providers.
 """
+
 from __future__ import annotations
 
 from datetime import datetime, time, timedelta, timezone
 
 try:
     from zoneinfo import ZoneInfo
+
     _ET = ZoneInfo("America/New_York")
 except Exception:  # pragma: no cover - zoneinfo always present on 3.9+
     _ET = None

@@ -11,6 +11,7 @@ Tests for the data-layer resilience hardening:
 These are network-free: async provider methods are driven via ``asyncio.run`` and
 HTTP is replaced with small fakes, so the suite needs no live keys or pytest-asyncio.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -39,8 +40,8 @@ def test_circuit_half_open_after_cooldown_then_success_closes():
     cb.record_failure()
     assert cb.allow() is False
     time.sleep(0.2)  # well past the 0.05 s cooldown; Windows timers are ~15 ms coarse
-    assert cb.allow() is True          # half-open probe permitted
-    cb.record_success()                # success closes it
+    assert cb.allow() is True  # half-open probe permitted
+    cb.record_success()  # success closes it
     assert cb.allow() is True
     assert cb._opened_at is None
 
@@ -126,11 +127,7 @@ class _FakeClient:
 def test_stooq_candles_parse(monkeypatch):
     from app.adapters import stooq_provider as sp
 
-    csv = (
-        "Date,Open,High,Low,Close,Volume\n"
-        "2026-06-23,10.0,11.0,9.5,10.5,1000\n"
-        "2026-06-24,10.5,12.0,10.4,11.8,2000\n"
-    )
+    csv = "Date,Open,High,Low,Close,Volume\n2026-06-23,10.0,11.0,9.5,10.5,1000\n2026-06-24,10.5,12.0,10.4,11.8,2000\n"
     monkeypatch.setattr(sp, "get_async_client", lambda *a, **k: _FakeClient(csv))
     resilience._breakers.pop("stooq", None)
 
@@ -217,6 +214,7 @@ def test_rotation_cache_miss_is_non_blocking(monkeypatch):
 
         # Reads now go through the durable snapshot layer, not sector.get_redis.
         from app.core import snapshot
+
         monkeypatch.setattr(snapshot, "get_redis", lambda: _R())
         result = await sector.rotation("GLOBAL")
         # Give the scheduled background task a tick to run.

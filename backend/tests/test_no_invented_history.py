@@ -1,4 +1,5 @@
 """Live mode must never invent a price history or sector figures (no network)."""
+
 import asyncio
 
 from app.adapters.fallback import FallbackMarketProvider

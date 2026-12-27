@@ -9,6 +9,7 @@ key. Chosen sources are all free:
   - praw       : Reddit, free app credentials
   - pytrends   : Google Trends, free (unofficial)
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -17,7 +18,12 @@ from datetime import datetime, timezone
 from typing import Awaitable, Callable, TypeVar
 
 from app.adapters.base import (
-    Candle, CompanyProfile, MarketDataProvider, NewsItem, NewsProvider, Quote,
+    Candle,
+    CompanyProfile,
+    MarketDataProvider,
+    NewsItem,
+    NewsProvider,
+    Quote,
 )
 from app.adapters.mock import MockMarketProvider, _UNIVERSE
 from app.adapters.resilience import get_breaker, get_yf_session, is_rate_limit_error
@@ -39,6 +45,7 @@ def _yf_symbol(symbol: str, market: str) -> str:
 def _yf_ticker(yf_symbol: str):
     """Build a yfinance Ticker bound to the shared, large-pool session."""
     import yfinance as yf
+
     return yf.Ticker(yf_symbol, session=get_yf_session())
 
 
@@ -74,7 +81,7 @@ async def _run_yf(
             if is_rate_limit_error(e):
                 breaker.record_failure()
                 if attempt < _YF_MAX_RETRIES - 1 and breaker.allow():
-                    await asyncio.sleep(2 ** attempt + random.random())
+                    await asyncio.sleep(2**attempt + random.random())
                     continue
             break
 
@@ -86,6 +93,7 @@ async def _run_yf(
 
 class YFinanceMarketProvider(MarketDataProvider):
     """Wraps the synchronous yfinance lib in a threadpool."""
+
     name = "yfinance"
 
     def __init__(self, degrade_to_mock: bool = False) -> None:
@@ -109,13 +117,16 @@ class YFinanceMarketProvider(MarketDataProvider):
             prev = fi.get("previous_close") or price
             vol = int(fi.get("last_volume") or 0)
             return Quote(
-                symbol=symbol, price=round(price, 2),
+                symbol=symbol,
+                price=round(price, 2),
                 change=round(price - prev, 2),
                 change_pct=round((price - prev) / prev * 100, 2) if prev else 0.0,
-                volume=vol, avg_volume=int(fi.get("ten_day_average_volume") or vol or 1),
+                volume=vol,
+                avg_volume=int(fi.get("ten_day_average_volume") or vol or 1),
                 market_cap=fi.get("market_cap"),
                 currency=fi.get("currency", "USD"),
-                market=market, ts=datetime.now(timezone.utc),
+                market=market,
+                ts=datetime.now(timezone.utc),
             )
 
         return await _run_yf("quote", symbol, _fetch, self._fb(lambda m: m.quote(symbol)))
@@ -126,22 +137,27 @@ class YFinanceMarketProvider(MarketDataProvider):
     async def candles(self, symbol: str, interval: str, lookback: int) -> list[Candle]:
         def _fetch() -> list[Candle]:
             market = next((m for m, s in _UNIVERSE.items() if symbol in s), "US")
-            df = _yf_ticker(_yf_symbol(symbol, market)).history(
-                period=f"{lookback}d", interval=interval
-            )
+            df = _yf_ticker(_yf_symbol(symbol, market)).history(period=f"{lookback}d", interval=interval)
             if df.empty:
                 raise ValueError("no candle data")
             rows = []
             for ts, row in df.iterrows():
-                rows.append(Candle(
-                    ts=ts.to_pydatetime(), open=round(row.Open, 2),
-                    high=round(row.High, 2), low=round(row.Low, 2),
-                    close=round(row.Close, 2), volume=int(row.Volume),
-                ))
+                rows.append(
+                    Candle(
+                        ts=ts.to_pydatetime(),
+                        open=round(row.Open, 2),
+                        high=round(row.High, 2),
+                        low=round(row.Low, 2),
+                        close=round(row.Close, 2),
+                        volume=int(row.Volume),
+                    )
+                )
             return rows
 
         return await _run_yf(
-            "candles", symbol, _fetch,
+            "candles",
+            symbol,
+            _fetch,
             self._fb(lambda m: m.candles(symbol, interval, lookback)),
         )
 
@@ -150,10 +166,12 @@ class YFinanceMarketProvider(MarketDataProvider):
             market = next((m for m, s in _UNIVERSE.items() if symbol in s), "US")
             info = _yf_ticker(_yf_symbol(symbol, market)).info
             return CompanyProfile(
-                symbol=symbol, name=info.get("shortName", symbol),
+                symbol=symbol,
+                name=info.get("shortName", symbol),
                 sector=info.get("sector", "Unknown"),
                 industry=info.get("industry", "Unknown"),
-                market=market, currency=info.get("currency", "USD"),
+                market=market,
+                currency=info.get("currency", "USD"),
                 market_cap=info.get("marketCap"),
                 description=info.get("longBusinessSummary", "")[:1000],
             )
@@ -166,6 +184,7 @@ class YFinanceMarketProvider(MarketDataProvider):
 
 class RSSNewsProvider(NewsProvider):
     """Public financial RSS feeds. No key required."""
+
     name = "rss"
     # Checked 2026-11: all return items. (feeds.reuters.com shut down in 2020.)
     FEEDS = [
@@ -196,7 +215,8 @@ class RSSNewsProvider(NewsProvider):
                     return None
 
             async with httpx.AsyncClient(
-                timeout=8, follow_redirects=True,
+                timeout=8,
+                follow_redirects=True,
                 headers={"User-Agent": "Mozilla/5.0 (StockIntel news reader)"},
             ) as client:
                 bodies = await asyncio.gather(*(_get(client, u) for _, u in self.FEEDS))
@@ -218,13 +238,21 @@ class RSSNewsProvider(NewsProvider):
                             continue
                         seen.add(title.lower())
                         t = e.get("published_parsed") or e.get("updated_parsed")
-                        published = (datetime.fromtimestamp(calendar.timegm(t), tz=timezone.utc)
-                                     if t else datetime.now(timezone.utc))
-                        items.append(NewsItem(
-                            symbol=symbol, headline=title, url=e.get("link", ""),
-                            source=name, published_at=published,
-                            summary=(e.get("summary") or "")[:300],
-                        ))
+                        published = (
+                            datetime.fromtimestamp(calendar.timegm(t), tz=timezone.utc)
+                            if t
+                            else datetime.now(timezone.utc)
+                        )
+                        items.append(
+                            NewsItem(
+                                symbol=symbol,
+                                headline=title,
+                                url=e.get("link", ""),
+                                source=name,
+                                published_at=published,
+                                summary=(e.get("summary") or "")[:300],
+                            )
+                        )
                 # Newest first across all feeds, so one busy feed doesn't
                 # crowd out the others.
                 items.sort(key=lambda n: n.published_at, reverse=True)

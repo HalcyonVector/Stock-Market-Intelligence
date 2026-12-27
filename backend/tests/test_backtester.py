@@ -5,6 +5,7 @@ Pure signal-generation and trade-simulation logic is tested directly; the public
 ``backtest_strategy`` coroutine is driven via ``asyncio.run`` with a fake provider
 and a no-op Redis so no live data or cache is required.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -20,9 +21,9 @@ from app.services.backtester import _generate_signals, _simulate, list_strategie
 # Fakes
 # --------------------------------------------------------------------------- #
 def _candle(i, close):
-    return SimpleNamespace(ts=f"2026-01-{(i % 28) + 1:02d}", open=close,
-                           high=close * 1.01, low=close * 0.99,
-                           close=close, volume=1_000_000)
+    return SimpleNamespace(
+        ts=f"2026-01-{(i % 28) + 1:02d}", open=close, high=close * 1.01, low=close * 0.99, close=close, volume=1_000_000
+    )
 
 
 def _synthetic_candles(n=180):
@@ -81,7 +82,7 @@ def test_signals_are_valid_trichotomy():
 def test_simulate_single_round_trip_profit():
     closes = np.array([100.0, 110.0])
     res = _simulate(closes, ["2026-01-01", "2026-01-02"], [1, -1], 10000)
-    assert res["num_trades"] == 2          # one buy + one sell
+    assert res["num_trades"] == 2  # one buy + one sell
     assert res["num_wins"] == 1
     assert res["win_rate"] == 100.0
     assert res["final_value"] == 11000.0

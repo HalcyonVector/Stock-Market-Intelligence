@@ -1,4 +1,5 @@
 """Device transfer codes, mutual fund maths, broker holdings, delayed NSE quotes."""
+
 import asyncio
 import json
 from datetime import date, datetime, timedelta, timezone
@@ -82,14 +83,18 @@ def test_trailing_returns_cagr():
 
 
 def test_parse_skips_bad_rows_and_sorts():
-    rows = [{"date": "02-01-2024", "nav": "11"}, {"date": "bad", "nav": "1"},
-            {"date": "01-01-2024", "nav": "10"}, {"date": "03-01-2024", "nav": "N.A."}]
+    rows = [
+        {"date": "02-01-2024", "nav": "11"},
+        {"date": "bad", "nav": "1"},
+        {"date": "01-01-2024", "nav": "10"},
+        {"date": "03-01-2024", "nav": "N.A."},
+    ]
     assert mutual_funds._parse(rows) == [(date(2024, 1, 1), 10.0), (date(2024, 1, 2), 11.0)]
 
 
 # ------------------------------------------------------------ holdings
 def test_normalize_broker_symbols():
-    assert holdings.normalize("RELIANCE", "IN") == "RELIANCE"          # tracked: no suffix
+    assert holdings.normalize("RELIANCE", "IN") == "RELIANCE"  # tracked: no suffix
     assert holdings.normalize("ZZTEST-EQ", "IN") == "ZZTEST.NS"
     assert holdings.normalize("NSE:IRCTC", "IN") == "IRCTC.NS"
     assert holdings.normalize("L&TFH", "IN") == "L&TFH.NS"
@@ -100,9 +105,23 @@ def test_normalize_broker_symbols():
 class _Market:
     async def quotes(self, syms):
         px = {"RELIANCE": 1400.0, "TCS": 4000.0}
-        return [Quote(symbol=s, price=px[s], change=0, change_pct=1.0, volume=1, avg_volume=1,
-                      market_cap=None, currency="INR", market="IN", ts=datetime.now(timezone.utc), source="eod")
-                for s in syms if s in px]
+        return [
+            Quote(
+                symbol=s,
+                price=px[s],
+                change=0,
+                change_pct=1.0,
+                volume=1,
+                avg_volume=1,
+                market_cap=None,
+                currency="INR",
+                market="IN",
+                ts=datetime.now(timezone.utc),
+                source="eod",
+            )
+            for s in syms
+            if s in px
+        ]
 
 
 def test_value_merges_duplicates_and_flags_unpriced(monkeypatch):
@@ -110,14 +129,20 @@ def test_value_merges_duplicates_and_flags_unpriced(monkeypatch):
 
     async def no_extra(s):
         return None
+
     monkeypatch.setattr(holdings, "register_extra", no_extra)
-    out = _run(holdings.value([
-        {"symbol": "RELIANCE", "quantity": 5, "avg_cost": 1200},
-        {"symbol": "RELIANCE-EQ", "quantity": 5, "avg_cost": 1400},
-        {"symbol": "TCS", "quantity": 1, "avg_cost": 3500},
-        {"symbol": "NEWIPO", "quantity": 3, "avg_cost": 100},
-        {"symbol": "", "quantity": 1},
-    ], "IN"))
+    out = _run(
+        holdings.value(
+            [
+                {"symbol": "RELIANCE", "quantity": 5, "avg_cost": 1200},
+                {"symbol": "RELIANCE-EQ", "quantity": 5, "avg_cost": 1400},
+                {"symbol": "TCS", "quantity": 1, "avg_cost": 3500},
+                {"symbol": "NEWIPO", "quantity": 3, "avg_cost": 100},
+                {"symbol": "", "quantity": 1},
+            ],
+            "IN",
+        )
+    )
     rows = {r["symbol"]: r for r in out["rows"]}
     assert rows["RELIANCE"]["quantity"] == 10 and rows["RELIANCE"]["avg_cost"] == 1300
     assert rows["RELIANCE"]["value"] == 14000 and rows["RELIANCE"]["pnl"] == 1000
@@ -131,11 +156,15 @@ def test_value_merges_duplicates_and_flags_unpriced(monkeypatch):
 # ------------------------------------------------------------ delayed quotes
 def test_midday_snapshot_is_a_delayed_quote_not_a_close():
     today = datetime.now(timezone.utc).date()
-    raw = json.dumps({
-        "updated": datetime.combine(today, datetime.min.time(), tzinfo=timezone.utc).replace(hour=6).isoformat(),
-        "bars": [[(today - timedelta(days=1)).isoformat(), 1, 1, 1, 100.0, 10],
-                 [today.isoformat(), 1, 1, 1, 102.0, 4]],
-    })
+    raw = json.dumps(
+        {
+            "updated": datetime.combine(today, datetime.min.time(), tzinfo=timezone.utc).replace(hour=6).isoformat(),
+            "bars": [
+                [(today - timedelta(days=1)).isoformat(), 1, 1, 1, 100.0, 10],
+                [today.isoformat(), 1, 1, 1, 102.0, 4],
+            ],
+        }
+    )
     q = history_store.latest_quote(raw, "RELIANCE")
     assert q.source == "delayed" and q.price == 102.0 and q.ts.hour == 6
     # Written after the NSE close: a normal end-of-day quote.

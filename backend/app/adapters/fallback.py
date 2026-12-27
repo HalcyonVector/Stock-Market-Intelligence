@@ -12,6 +12,7 @@ once a minute and written back at most every 30 s, instead of a GET + SET per
 symbol per refresh. That is what keeps a larger stock universe inside Upstash's
 500K commands/month.
 """
+
 from __future__ import annotations
 
 import json
@@ -19,7 +20,12 @@ import time
 from datetime import datetime, timezone
 
 from app.adapters.base import (
-    Candle, CompanyProfile, MarketDataProvider, NewsItem, NewsProvider, Quote,
+    Candle,
+    CompanyProfile,
+    MarketDataProvider,
+    NewsItem,
+    NewsProvider,
+    Quote,
 )
 from app.adapters.mock import MockMarketProvider, MockNewsProvider, _UNIVERSE
 from app.adapters.resilience import get_breaker
@@ -32,8 +38,11 @@ log = get_logger("adapters.fallback")
 # What actually served market data recently, surfaced on /health so a silent
 # degrade to mock data is visible without reading logs.
 market_status: dict = {
-    "last_live_source": None, "last_live_at": None,
-    "mock_served": 0, "last_mock_reason": None, "last_mock_at": None,
+    "last_live_source": None,
+    "last_live_at": None,
+    "mock_served": 0,
+    "last_mock_reason": None,
+    "last_mock_at": None,
 }
 
 
@@ -47,19 +56,20 @@ def _note_mock(kind: str, reason) -> None:
     market_status["last_mock_at"] = datetime.now(timezone.utc).isoformat()
     market_status["last_mock_reason"] = f"{kind}: {str(reason)[:200]}" if reason else kind
 
+
 # Cache TTLs in seconds
-QUOTE_TTL = 300       # 5 minutes
-CANDLE_TTL = 900      # 15 minutes (intraday intervals)
+QUOTE_TTL = 300  # 5 minutes
+CANDLE_TTL = 900  # 15 minutes (intraday intervals)
 # Daily bars only change once a day; caching them for 12 h is what keeps
 # Twelve Data's free 800 credits/day sufficient.
 DAILY_CANDLE_TTL = 12 * 3600
-PROFILE_TTL = 3600    # 1 hour
+PROFILE_TTL = 3600  # 1 hour
 
 # Shared quote blob (see module docstring).
 BULK_KEY = "quotes:bulk:v1"
-BULK_READ_EVERY = 60      # s between Redis reads of the blob
-BULK_WRITE_EVERY = 30     # s between Redis writes of the blob
-BULK_KEEP = 24 * 3600     # drop entries older than this when writing
+BULK_READ_EVERY = 60  # s between Redis reads of the blob
+BULK_WRITE_EVERY = 30  # s between Redis writes of the blob
+BULK_KEEP = 24 * 3600  # drop entries older than this when writing
 _bulk: dict = {"read_at": -1e9, "written_at": -1e9, "dirty": False, "data": {}}
 
 # End-of-day quotes built from the daily history snapshot only change when the
@@ -123,6 +133,7 @@ def _build_market_chain() -> list[MarketDataProvider]:
     # 1. yfinance — always available (no key needed)
     try:
         from app.adapters.live import YFinanceMarketProvider
+
         chain.append(YFinanceMarketProvider())
     except Exception:
         pass
@@ -133,6 +144,7 @@ def _build_market_chain() -> list[MarketDataProvider]:
     if settings.STOOQ_ENABLED:
         try:
             from app.adapters.stooq_provider import StooqMarketProvider
+
             chain.append(StooqMarketProvider())
         except Exception:
             pass
@@ -141,6 +153,7 @@ def _build_market_chain() -> list[MarketDataProvider]:
     if settings.FINNHUB_API_KEY:
         try:
             from app.adapters.finnhub_provider import FinnhubMarketProvider
+
             chain.append(FinnhubMarketProvider())
         except Exception:
             pass
@@ -149,6 +162,7 @@ def _build_market_chain() -> list[MarketDataProvider]:
     if settings.TWELVEDATA_API_KEY:
         try:
             from app.adapters.twelvedata_provider import TwelveDataMarketProvider
+
             chain.append(TwelveDataMarketProvider())
         except Exception:
             pass
@@ -157,6 +171,7 @@ def _build_market_chain() -> list[MarketDataProvider]:
     if settings.ALPHAVANTAGE_API_KEY:
         try:
             from app.adapters.alphavantage_provider import AlphaVantageMarketProvider
+
             chain.append(AlphaVantageMarketProvider())
         except Exception:
             pass
@@ -171,6 +186,7 @@ def _build_news_chain() -> list[NewsProvider]:
     # 1. RSS — always available
     try:
         from app.adapters.live import RSSNewsProvider
+
         chain.append(RSSNewsProvider())
     except Exception:
         pass
@@ -179,6 +195,7 @@ def _build_news_chain() -> list[NewsProvider]:
     if settings.FINNHUB_API_KEY:
         try:
             from app.adapters.finnhub_provider import FinnhubNewsProvider
+
             chain.append(FinnhubNewsProvider())
         except Exception:
             pass
@@ -188,6 +205,7 @@ def _build_news_chain() -> list[NewsProvider]:
 
 class FallbackMarketProvider(MarketDataProvider):
     """Tries each provider in order. Caches successful results in Redis."""
+
     name = "fallback"
 
     def __init__(self) -> None:
@@ -374,6 +392,7 @@ class FallbackMarketProvider(MarketDataProvider):
 
     async def quotes(self, symbols: list[str]) -> list[Quote]:
         import asyncio
+
         # Fetch in parallel with a concurrency semaphore to avoid flooding
         sem = asyncio.Semaphore(3)  # Max 3 concurrent to stay under rate limits
 
@@ -425,8 +444,11 @@ class FallbackMarketProvider(MarketDataProvider):
             result = [
                 Candle(
                     ts=datetime.fromisoformat(c["ts"]),
-                    open=c["open"], high=c["high"], low=c["low"],
-                    close=c["close"], volume=c["volume"],
+                    open=c["open"],
+                    high=c["high"],
+                    low=c["low"],
+                    close=c["close"],
+                    volume=c["volume"],
                 )
                 for c in data
             ]
@@ -437,11 +459,23 @@ class FallbackMarketProvider(MarketDataProvider):
             try:
                 result = await provider.candles(symbol, interval, lookback)
                 if result:
-                    await self._cache_set(cache_key, json.dumps([
-                        {"ts": c.ts.isoformat(), "open": c.open, "high": c.high,
-                         "low": c.low, "close": c.close, "volume": c.volume}
-                        for c in result
-                    ]), DAILY_CANDLE_TTL if interval == "1d" else CANDLE_TTL)
+                    await self._cache_set(
+                        cache_key,
+                        json.dumps(
+                            [
+                                {
+                                    "ts": c.ts.isoformat(),
+                                    "open": c.open,
+                                    "high": c.high,
+                                    "low": c.low,
+                                    "close": c.close,
+                                    "volume": c.volume,
+                                }
+                                for c in result
+                            ]
+                        ),
+                        DAILY_CANDLE_TTL if interval == "1d" else CANDLE_TTL,
+                    )
                     _local_set(local_key, result)
                     log.info("candles.success", symbol=symbol, provider=provider.name)
                     _note_live(provider.name)
@@ -460,9 +494,13 @@ class FallbackMarketProvider(MarketDataProvider):
         if hit:
             d = json.loads(hit)
             return CompanyProfile(
-                symbol=d["symbol"], name=d["name"], sector=d["sector"],
-                industry=d["industry"], market=d["market"],
-                currency=d["currency"], market_cap=d.get("market_cap"),
+                symbol=d["symbol"],
+                name=d["name"],
+                sector=d["sector"],
+                industry=d["industry"],
+                market=d["market"],
+                currency=d["currency"],
+                market_cap=d.get("market_cap"),
                 description=d.get("description", ""),
             )
 
@@ -470,12 +508,22 @@ class FallbackMarketProvider(MarketDataProvider):
             try:
                 result = await provider.profile(symbol)
                 if result.name != symbol or result.sector != "Unknown":
-                    await self._cache_set(cache_key, json.dumps({
-                        "symbol": result.symbol, "name": result.name,
-                        "sector": result.sector, "industry": result.industry,
-                        "market": result.market, "currency": result.currency,
-                        "market_cap": result.market_cap, "description": result.description,
-                    }), PROFILE_TTL)
+                    await self._cache_set(
+                        cache_key,
+                        json.dumps(
+                            {
+                                "symbol": result.symbol,
+                                "name": result.name,
+                                "sector": result.sector,
+                                "industry": result.industry,
+                                "market": result.market,
+                                "currency": result.currency,
+                                "market_cap": result.market_cap,
+                                "description": result.description,
+                            }
+                        ),
+                        PROFILE_TTL,
+                    )
                     log.info("profile.success", symbol=symbol, provider=provider.name)
                     _note_live(provider.name)
                     return result
@@ -490,9 +538,14 @@ class FallbackMarketProvider(MarketDataProvider):
 
         indian = history_store.is_indian(symbol)
         return CompanyProfile(
-            symbol=symbol, name=symbol, sector=SECTOR_MAP.get(symbol.upper(), "Unknown"),
-            industry="Unknown", market="IN" if indian else "US",
-            currency="INR" if indian else "USD", market_cap=None, description="",
+            symbol=symbol,
+            name=symbol,
+            sector=SECTOR_MAP.get(symbol.upper(), "Unknown"),
+            industry="Unknown",
+            market="IN" if indian else "US",
+            currency="INR" if indian else "USD",
+            market_cap=None,
+            description="",
         )
 
     async def universe(self, market: str) -> list[str]:
@@ -501,6 +554,7 @@ class FallbackMarketProvider(MarketDataProvider):
 
 class FallbackNewsProvider(NewsProvider):
     """Tries RSS → Finnhub for news. Live mode never invents headlines."""
+
     name = "fallback"
 
     def __init__(self) -> None:

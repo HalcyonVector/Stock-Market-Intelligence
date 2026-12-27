@@ -9,13 +9,17 @@ In live mode, providers use a fallback chain:
   market: yfinance → Finnhub → Alpha Vantage → mock
   news:   RSS → Finnhub → mock
 """
+
 from __future__ import annotations
 
 from functools import cached_property
 
 from app.adapters import ai, mock
 from app.adapters.base import (
-    AIProvider, MarketDataProvider, NewsProvider, SentimentProvider,
+    AIProvider,
+    MarketDataProvider,
+    NewsProvider,
+    SentimentProvider,
 )
 from app.core.config import settings
 
@@ -25,6 +29,7 @@ class ProviderRegistry:
     def market(self) -> MarketDataProvider:
         if settings.DATA_MODE == "live":
             from app.adapters.fallback import FallbackMarketProvider
+
             return FallbackMarketProvider()
         return mock.MockMarketProvider()
 
@@ -32,6 +37,7 @@ class ProviderRegistry:
     def news(self) -> NewsProvider:
         if settings.DATA_MODE == "live":
             from app.adapters.fallback import FallbackNewsProvider
+
             return FallbackNewsProvider()
         return mock.MockNewsProvider()
 
@@ -41,6 +47,7 @@ class ProviderRegistry:
             # Composite merges Reddit + Google Trends and fills gaps from mock,
             # so a missing key degrades that one source, not the whole snapshot.
             from app.adapters.sentiment_live import CompositeSentimentProvider
+
             return CompositeSentimentProvider()
         return mock.MockSentimentProvider()
 

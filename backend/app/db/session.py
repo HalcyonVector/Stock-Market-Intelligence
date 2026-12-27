@@ -1,4 +1,5 @@
 """Async SQLAlchemy engine/session. DB is optional for read endpoints (mock mode)."""
+
 from __future__ import annotations
 
 from collections.abc import AsyncGenerator

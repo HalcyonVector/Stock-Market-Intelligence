@@ -12,6 +12,7 @@ Subscriptions live in Redis (``push:{user_id}`` hash, at most MAX_DEVICES per
 browser identity) and are only read when an alert fires, so the Upstash cost
 is a handful of commands per triggered alert.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -43,8 +44,12 @@ def _field(endpoint: str) -> str:
 def _valid(sub: dict) -> bool:
     keys = sub.get("keys") or {}
     endpoint = sub.get("endpoint") or ""
-    return (endpoint.startswith("https://") and len(endpoint) < 1000
-            and isinstance(keys.get("p256dh"), str) and isinstance(keys.get("auth"), str))
+    return (
+        endpoint.startswith("https://")
+        and len(endpoint) < 1000
+        and isinstance(keys.get("p256dh"), str)
+        and isinstance(keys.get("auth"), str)
+    )
 
 
 async def subscribe(user_id: str, sub: dict) -> None:
@@ -80,10 +85,12 @@ def _send_one(sub: dict, payload: str) -> int | None:
 
     try:
         webpush(
-            subscription_info=sub, data=payload,
+            subscription_info=sub,
+            data=payload,
             vapid_private_key=settings.VAPID_PRIVATE_KEY,
             vapid_claims={"sub": settings.VAPID_SUBJECT},
-            ttl=6 * 3600, timeout=10,
+            ttl=6 * 3600,
+            timeout=10,
         )
         return None
     except WebPushException as e:

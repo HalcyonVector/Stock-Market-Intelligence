@@ -7,6 +7,7 @@ cached). The AI recap is cached in Redis per *set of symbols* per day, so a
 watchlist costs at most one Groq call a day no matter how often it's opened,
 and identical watchlists share it.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -84,11 +85,12 @@ async def _ai_recap(syms: list[str], rows: list[dict], up: int, down: int, avg: 
     except Exception:  # noqa: BLE001
         pass
     lines = "\n".join(
-        f"{x['symbol']}: {x['week_change_pct']:+.2f}% over 5 trading days, last close {x['close']}"
-        for x in rows
+        f"{x['symbol']}: {x['week_change_pct']:+.2f}% over 5 trading days, last close {x['close']}" for x in rows
     )
-    prompt = (f"Watchlist of {len(rows)} stocks. {up} rose, {down} fell, "
-              f"average change {avg:+.2f}%.\n{lines}\n\nWrite the recap.")
+    prompt = (
+        f"Watchlist of {len(rows)} stocks. {up} rose, {down} fell, "
+        f"average change {avg:+.2f}%.\n{lines}\n\nWrite the recap."
+    )
     try:
         text = (await providers.ai.explain(SYSTEM, prompt)).strip()
     except Exception as e:  # noqa: BLE001

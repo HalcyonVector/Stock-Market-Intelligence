@@ -1,4 +1,5 @@
 """Price alerts: background checker batches quotes and only fires once."""
+
 import asyncio
 
 from datetime import datetime, timezone
@@ -15,7 +16,6 @@ def _run(coro):
         return loop.run_until_complete(coro)
     finally:
         loop.close()
-
 
 
 class FakeRedis:
@@ -47,9 +47,21 @@ class FakeMarket:
 
     async def quotes(self, syms):
         self.calls += 1
-        return [Quote(symbol=s, price=self.prices[s], change=0, change_pct=0, volume=0, avg_volume=0,
-                      market_cap=None, currency="USD", market="US", ts=datetime.now(timezone.utc))
-                for s in syms]
+        return [
+            Quote(
+                symbol=s,
+                price=self.prices[s],
+                change=0,
+                change_pct=0,
+                volume=0,
+                avg_volume=0,
+                market_cap=None,
+                currency="USD",
+                market="US",
+                ts=datetime.now(timezone.utc),
+            )
+            for s in syms
+        ]
 
 
 def run(c):
@@ -67,13 +79,13 @@ def test_background_check_fires_once_and_batches(monkeypatch):
     assert r.sets[alerts.USERS_KEY] == {"u1", "u2"}
 
     assert run(alerts.check_all_users()) == 1
-    assert market.calls == 1                       # one batched fetch for all users
+    assert market.calls == 1  # one batched fetch for all users
     (a1,) = run(alerts.list_alerts("u1"))
     assert a1["triggered"] and a1["trigger_price"] == 210.0
     (a2,) = run(alerts.list_alerts("u2"))
     assert not a2["triggered"]
 
-    assert run(alerts.check_all_users()) == 0      # already-fired alerts don't re-fire
+    assert run(alerts.check_all_users()) == 0  # already-fired alerts don't re-fire
 
 
 def test_deleting_last_alert_drops_user_from_index(monkeypatch):

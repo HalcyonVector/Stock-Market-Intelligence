@@ -1,4 +1,5 @@
 """Paper trading against an in-memory SQLite DB with a fake quote provider."""
+
 import asyncio
 
 from datetime import datetime, timezone
@@ -37,9 +38,18 @@ PRICES = {"AAPL": 100.0, "TCS.NS": 4000.0}
 
 class FakeMarket:
     def _q(self, s):
-        return Quote(symbol=s, price=PRICES[s], change=0, change_pct=1.5, volume=1, avg_volume=1,
-                     market_cap=None, currency="INR" if s.endswith(".NS") else "USD",
-                     market="IN" if s.endswith(".NS") else "US", ts=datetime.now(timezone.utc))
+        return Quote(
+            symbol=s,
+            price=PRICES[s],
+            change=0,
+            change_pct=1.5,
+            volume=1,
+            avg_volume=1,
+            market_cap=None,
+            currency="INR" if s.endswith(".NS") else "USD",
+            market="IN" if s.endswith(".NS") else "US",
+            ts=datetime.now(timezone.utc),
+        )
 
     async def quote(self, s):
         if s not in PRICES:
@@ -61,6 +71,7 @@ def _setup(monkeypatch):
         async with engine.begin() as conn:
             await conn.run_sync(Base.metadata.drop_all)
             await conn.run_sync(Base.metadata.create_all)
+
     _run(init())
     prev = app.dependency_overrides.get(get_session)
     app.dependency_overrides[get_session] = _override
@@ -143,9 +154,12 @@ def test_history_rebuilds_equity_and_benchmark(monkeypatch):
 
     class WithCandles(FakeMarket):
         async def candles(self, s, interval, lookback):
-            return [Candle(ts=datetime(d.year, d.month, d.day, tzinfo=timezone.utc),
-                           open=c, high=c, low=c, close=c, volume=1)
-                    for d, c in zip(days, series.get(s, []))]
+            return [
+                Candle(
+                    ts=datetime(d.year, d.month, d.day, tzinfo=timezone.utc), open=c, high=c, low=c, close=c, volume=1
+                )
+                for d, c in zip(days, series.get(s, []))
+            ]
 
     monkeypatch.setattr(providers, "market", WithCandles())
     client.post("/api/v1/paper/orders", json={"symbol": "AAPL", "side": "buy", "quantity": 10}, headers=H)
@@ -156,9 +170,11 @@ def test_history_rebuilds_equity_and_benchmark(monkeypatch):
 
     async def backdate():
         async with TestSession() as s:
-            await s.execute(update(PaperTrade).values(
-                ts=datetime.combine(days[2], datetime.min.time()).replace(hour=12)))
+            await s.execute(
+                update(PaperTrade).values(ts=datetime.combine(days[2], datetime.min.time()).replace(hour=12))
+            )
             await s.commit()
+
     _run(backdate())
 
     d = client.get("/api/v1/paper/history", headers=H).json()["data"]["curves"]["USD"]

@@ -10,6 +10,7 @@ Production-grade implementation:
 - Historical stress testing (GFC 2008, COVID 2020, Rate Hike 2022)
 - Rolling backtest with drawdown analysis
 """
+
 from __future__ import annotations
 
 import json
@@ -25,8 +26,21 @@ from app.core.redis import get_redis
 PORTFOLIO_CACHE_TTL = 600
 
 DEFAULT_SYMBOLS = [
-    "AAPL", "MSFT", "GOOGL", "AMZN", "NVDA", "META", "TSLA", "JPM",
-    "V", "JNJ", "WMT", "PG", "XOM", "UNH", "HD",
+    "AAPL",
+    "MSFT",
+    "GOOGL",
+    "AMZN",
+    "NVDA",
+    "META",
+    "TSLA",
+    "JPM",
+    "V",
+    "JNJ",
+    "WMT",
+    "PG",
+    "XOM",
+    "UNH",
+    "HD",
 ]
 
 RISK_FREE_RATE = 0.05  # current ~5% T-bill
@@ -35,16 +49,17 @@ RISK_FREE_RATE = 0.05  # current ~5% T-bill
 
 RISK_PROFILES = {
     "ultra_aggressive": {"lambda": 0.25, "label": "Ultra Aggressive", "color": "#ff1744", "target_vol": 0.35},
-    "aggressive":       {"lambda": 0.75, "label": "Aggressive",       "color": "#ff3b5c", "target_vol": 0.25},
-    "growth":           {"lambda": 1.5,  "label": "Growth",           "color": "#ff7849", "target_vol": 0.20},
-    "balanced":         {"lambda": 3.0,  "label": "Balanced",         "color": "#fbbf24", "target_vol": 0.15},
-    "moderate":         {"lambda": 5.0,  "label": "Moderate",         "color": "#6ee7b7", "target_vol": 0.12},
-    "conservative":     {"lambda": 8.0,  "label": "Conservative",     "color": "#34d399", "target_vol": 0.08},
-    "ultra_safe":       {"lambda": 15.0, "label": "Ultra Safe",       "color": "#2dd4bf", "target_vol": 0.05},
+    "aggressive": {"lambda": 0.75, "label": "Aggressive", "color": "#ff3b5c", "target_vol": 0.25},
+    "growth": {"lambda": 1.5, "label": "Growth", "color": "#ff7849", "target_vol": 0.20},
+    "balanced": {"lambda": 3.0, "label": "Balanced", "color": "#fbbf24", "target_vol": 0.15},
+    "moderate": {"lambda": 5.0, "label": "Moderate", "color": "#6ee7b7", "target_vol": 0.12},
+    "conservative": {"lambda": 8.0, "label": "Conservative", "color": "#34d399", "target_vol": 0.08},
+    "ultra_safe": {"lambda": 15.0, "label": "Ultra Safe", "color": "#2dd4bf", "target_vol": 0.05},
 }
 
 
 # ── Data fetching ────────────────────────────────────────────────────────────
+
 
 async def _get_returns(symbols: list[str], lookback: int = 252) -> tuple[list[str], np.ndarray]:
     """Fetch candles and compute daily log returns."""
@@ -70,6 +85,7 @@ async def _get_returns(symbols: list[str], lookback: int = 252) -> tuple[list[st
 
 
 # ── Risk metrics ─────────────────────────────────────────────────────────────
+
 
 def _portfolio_return(weights: np.ndarray, mean_ret: np.ndarray) -> float:
     return float(np.dot(weights, mean_ret) * 252)
@@ -136,12 +152,8 @@ def _compute_risk_metrics(port_returns: np.ndarray) -> dict:
         "cvar_99": _cvar(port_returns, 0.01),
         "max_drawdown": mdd,
         "calmar": _calmar(ann_ret, mdd),
-        "skewness": float(np.nan_to_num(
-            np.mean(((port_returns - port_returns.mean()) / port_returns.std()) ** 3)
-        )),
-        "kurtosis": float(np.nan_to_num(
-            np.mean(((port_returns - port_returns.mean()) / port_returns.std()) ** 4) - 3
-        )),
+        "skewness": float(np.nan_to_num(np.mean(((port_returns - port_returns.mean()) / port_returns.std()) ** 3))),
+        "kurtosis": float(np.nan_to_num(np.mean(((port_returns - port_returns.mean()) / port_returns.std()) ** 4) - 3)),
         "best_day": float(np.max(port_returns)),
         "worst_day": float(np.min(port_returns)),
         "positive_days_pct": float(np.mean(port_returns > 0) * 100),
@@ -149,6 +161,7 @@ def _compute_risk_metrics(port_returns: np.ndarray) -> dict:
 
 
 # ── Optimization strategies ──────────────────────────────────────────────────
+
 
 def _optimize(
     objective: str,
@@ -164,27 +177,42 @@ def _optimize(
 
     if objective == "max_sharpe":
         result = optimize.minimize(
-            _neg_sharpe, w0, args=(mean_ret, cov),
-            method="SLSQP", bounds=bounds, constraints=constraints,
+            _neg_sharpe,
+            w0,
+            args=(mean_ret, cov),
+            method="SLSQP",
+            bounds=bounds,
+            constraints=constraints,
             options={"maxiter": 1000, "ftol": 1e-12},
         )
     elif objective == "min_variance":
         result = optimize.minimize(
-            _portfolio_vol_only, w0, args=(cov,),
-            method="SLSQP", bounds=bounds, constraints=constraints,
+            _portfolio_vol_only,
+            w0,
+            args=(cov,),
+            method="SLSQP",
+            bounds=bounds,
+            constraints=constraints,
             options={"maxiter": 1000, "ftol": 1e-12},
         )
     elif objective == "target_return" and target_return is not None:
-        constraints.append({
-            "type": "eq",
-            "fun": lambda w: _portfolio_return(w, mean_ret) - target_return,
-        })
+        constraints.append(
+            {
+                "type": "eq",
+                "fun": lambda w: _portfolio_return(w, mean_ret) - target_return,
+            }
+        )
         result = optimize.minimize(
-            _portfolio_vol_only, w0, args=(cov,),
-            method="SLSQP", bounds=bounds, constraints=constraints,
+            _portfolio_vol_only,
+            w0,
+            args=(cov,),
+            method="SLSQP",
+            bounds=bounds,
+            constraints=constraints,
             options={"maxiter": 1000, "ftol": 1e-12},
         )
     elif objective == "risk_parity":
+
         def _risk_parity_obj(w):
             port_vol = _portfolio_vol(w, cov)
             marginal = (cov * 252) @ w
@@ -193,8 +221,11 @@ def _optimize(
             return float(np.sum((risk_contrib - target_rc) ** 2))
 
         result = optimize.minimize(
-            _risk_parity_obj, w0,
-            method="SLSQP", bounds=bounds, constraints=constraints,
+            _risk_parity_obj,
+            w0,
+            method="SLSQP",
+            bounds=bounds,
+            constraints=constraints,
             options={"maxiter": 1000, "ftol": 1e-12},
         )
     else:
@@ -213,6 +244,7 @@ def _hierarchical_risk_parity(cov: np.ndarray, n_assets: int) -> np.ndarray:
 
 
 # ── Efficient frontier (optimizer-traced, not random) ────────────────────────
+
 
 def _trace_efficient_frontier(
     mean_ret: np.ndarray,
@@ -281,6 +313,7 @@ def _monte_carlo_cloud(
 
 # ── Multi-asset correlated GBM with fat tails ───────────────────────────────
 
+
 def _monte_carlo_simulation(
     weights: np.ndarray,
     returns_matrix: np.ndarray,
@@ -343,6 +376,7 @@ def _monte_carlo_simulation(
 
 # ── Stress testing ───────────────────────────────────────────────────────────
 
+
 def _stress_test(
     weights: np.ndarray,
     mean_ret: np.ndarray,
@@ -354,18 +388,48 @@ def _stress_test(
     port_daily_ret = float(np.mean(returns_matrix @ weights))
 
     scenarios = [
-        {"name": "GFC 2008", "market_shock": -0.38, "vol_mult": 3.5, "duration_days": 252,
-         "description": "Global financial crisis — credit freeze, bank failures"},
-        {"name": "COVID Mar 2020", "market_shock": -0.34, "vol_mult": 4.0, "duration_days": 23,
-         "description": "Pandemic panic — fastest 30% decline in history"},
-        {"name": "Rate Hike 2022", "market_shock": -0.25, "vol_mult": 1.8, "duration_days": 280,
-         "description": "Fed tightening cycle — growth-to-value rotation"},
-        {"name": "Flash Crash", "market_shock": -0.09, "vol_mult": 8.0, "duration_days": 1,
-         "description": "Single-day liquidity crisis"},
-        {"name": "Dot-com Burst", "market_shock": -0.49, "vol_mult": 2.0, "duration_days": 630,
-         "description": "Tech bubble collapse — prolonged bear market"},
-        {"name": "Black Monday 1987", "market_shock": -0.22, "vol_mult": 10.0, "duration_days": 1,
-         "description": "Single-day crash — 22.6% S&P 500 decline"},
+        {
+            "name": "GFC 2008",
+            "market_shock": -0.38,
+            "vol_mult": 3.5,
+            "duration_days": 252,
+            "description": "Global financial crisis — credit freeze, bank failures",
+        },
+        {
+            "name": "COVID Mar 2020",
+            "market_shock": -0.34,
+            "vol_mult": 4.0,
+            "duration_days": 23,
+            "description": "Pandemic panic — fastest 30% decline in history",
+        },
+        {
+            "name": "Rate Hike 2022",
+            "market_shock": -0.25,
+            "vol_mult": 1.8,
+            "duration_days": 280,
+            "description": "Fed tightening cycle — growth-to-value rotation",
+        },
+        {
+            "name": "Flash Crash",
+            "market_shock": -0.09,
+            "vol_mult": 8.0,
+            "duration_days": 1,
+            "description": "Single-day liquidity crisis",
+        },
+        {
+            "name": "Dot-com Burst",
+            "market_shock": -0.49,
+            "vol_mult": 2.0,
+            "duration_days": 630,
+            "description": "Tech bubble collapse — prolonged bear market",
+        },
+        {
+            "name": "Black Monday 1987",
+            "market_shock": -0.22,
+            "vol_mult": 10.0,
+            "duration_days": 1,
+            "description": "Single-day crash — 22.6% S&P 500 decline",
+        },
     ]
 
     results = []
@@ -393,23 +457,26 @@ def _stress_test(
         final = paths[:, -1]
         trough = np.min(paths, axis=1)
 
-        results.append({
-            "scenario": s["name"],
-            "description": s["description"],
-            "duration_days": s["duration_days"],
-            "market_shock_pct": s["market_shock"] * 100,
-            "portfolio_shock_pct": round(portfolio_shock * 100, 1),
-            "avg_trough_pct": round(float(np.mean((trough - 10000) / 10000) * 100), 1),
-            "worst_case_pct": round(float(np.min((trough - 10000) / 10000) * 100), 1),
-            "recovery_prob_pct": round(float(np.mean(final >= 10000) * 100), 1),
-            "avg_final_value": round(float(np.mean(final)), 0),
-            "median_final_value": round(float(np.median(final)), 0),
-        })
+        results.append(
+            {
+                "scenario": s["name"],
+                "description": s["description"],
+                "duration_days": s["duration_days"],
+                "market_shock_pct": s["market_shock"] * 100,
+                "portfolio_shock_pct": round(portfolio_shock * 100, 1),
+                "avg_trough_pct": round(float(np.mean((trough - 10000) / 10000) * 100), 1),
+                "worst_case_pct": round(float(np.min((trough - 10000) / 10000) * 100), 1),
+                "recovery_prob_pct": round(float(np.mean(final >= 10000) * 100), 1),
+                "avg_final_value": round(float(np.mean(final)), 0),
+                "median_final_value": round(float(np.median(final)), 0),
+            }
+        )
 
     return results
 
 
 # ── Rolling backtest ─────────────────────────────────────────────────────────
+
 
 def _backtest(
     weights: np.ndarray,
@@ -425,14 +492,14 @@ def _backtest(
     # Rolling Sharpe (annualized)
     rolling_sharpe = []
     for i in range(window, len(port_returns)):
-        chunk = port_returns[i - window:i]
+        chunk = port_returns[i - window : i]
         rs = (chunk.mean() * 252 - RISK_FREE_RATE) / (chunk.std() * np.sqrt(252))
         rolling_sharpe.append(float(np.nan_to_num(rs)))
 
     # Rolling volatility
     rolling_vol = []
     for i in range(window, len(port_returns)):
-        chunk = port_returns[i - window:i]
+        chunk = port_returns[i - window : i]
         rolling_vol.append(float(chunk.std() * np.sqrt(252)))
 
     return {
@@ -447,6 +514,7 @@ def _backtest(
 
 
 # ── Main analysis function ───────────────────────────────────────────────────
+
 
 async def analyze(symbols: list[str] | None = None) -> dict:
     """Full portfolio analysis suite."""
@@ -479,10 +547,7 @@ async def analyze(symbols: list[str] | None = None) -> dict:
     def _portfolio_summary(name: str, w: np.ndarray, color: str) -> dict:
         port_ret = returns_matrix @ w
         metrics = _compute_risk_metrics(port_ret)
-        holdings = [
-            {"symbol": valid_syms[i], "weight": round(float(w[i]), 4)}
-            for i in np.argsort(-w) if w[i] > 0.005
-        ]
+        holdings = [{"symbol": valid_syms[i], "weight": round(float(w[i]), 4)} for i in np.argsort(-w) if w[i] > 0.005]
         return {"name": name, "color": color, "weights": w.tolist(), "holdings": holdings, **metrics}
 
     strategies = {
@@ -503,7 +568,8 @@ async def analyze(symbols: list[str] | None = None) -> dict:
 
             n = len(mean_ret)
             result = optimize.minimize(
-                _neg_utility, np.ones(n) / n,
+                _neg_utility,
+                np.ones(n) / n,
                 method="SLSQP",
                 bounds=[(0.0, 0.4)] * n,
                 constraints=[{"type": "eq", "fun": lambda w: np.sum(w) - 1.0}],
@@ -515,10 +581,9 @@ async def analyze(symbols: list[str] | None = None) -> dict:
 
         port_ret = returns_matrix @ w
         metrics = _compute_risk_metrics(port_ret)
-        holdings = [
-            {"symbol": valid_syms[i], "weight": round(float(w[i]), 4)}
-            for i in np.argsort(-w) if w[i] > 0.005
-        ][:10]
+        holdings = [{"symbol": valid_syms[i], "weight": round(float(w[i]), 4)} for i in np.argsort(-w) if w[i] > 0.005][
+            :10
+        ]
 
         profiles[key] = {
             "label": profile["label"],

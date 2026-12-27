@@ -1,4 +1,5 @@
 """Watchlist CRUD against an in-memory SQLite DB (no Postgres needed)."""
+
 import asyncio
 
 
@@ -58,7 +59,7 @@ def test_watchlist_lifecycle():
     # add items
     r = client.post(f"/api/v1/watchlists/{wid}/items", json={"symbol": "aapl"}, headers=H)
     data = r.json()["data"]
-    assert data["items"][0]["symbol"] == "AAPL"      # normalised upper-case
+    assert data["items"][0]["symbol"] == "AAPL"  # normalised upper-case
 
     # list scoped to user
     lst = client.get("/api/v1/watchlists", headers=H).json()["data"]

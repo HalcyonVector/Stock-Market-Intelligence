@@ -7,6 +7,7 @@ We use Redis Pub/Sub as the bus: ETL/workers PUBLISH events; every API instance
 SUBSCRIBES and pushes to its local sockets. This keeps the API stateless and lets
 us run N replicas behind a load balancer.
 """
+
 from __future__ import annotations
 
 import asyncio

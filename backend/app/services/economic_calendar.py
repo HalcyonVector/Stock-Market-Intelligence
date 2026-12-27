@@ -18,6 +18,7 @@ Market impact
 Free-tier budget: FRED is called at most twice a day (about 10 calls each),
 and SPY history is one Redis read.
 """
+
 from __future__ import annotations
 
 import statistics
@@ -40,36 +41,90 @@ HISTORY_DAYS = 400
 
 # FOMC decision days (second day of each two-day meeting).
 FOMC_DECISIONS = {
-    "2026-01-28", "2026-03-18", "2026-04-29", "2026-06-17",
-    "2026-07-29", "2026-09-16", "2026-10-28", "2026-12-09",
+    "2026-01-28",
+    "2026-03-18",
+    "2026-04-29",
+    "2026-06-17",
+    "2026-07-29",
+    "2026-09-16",
+    "2026-10-28",
+    "2026-12-09",
 }
 FOMC_TENTATIVE = {
-    "2027-01-27", "2027-03-17", "2027-04-28", "2027-06-09",
-    "2027-07-28", "2027-09-15", "2027-10-27", "2027-12-08",
+    "2027-01-27",
+    "2027-03-17",
+    "2027-04-28",
+    "2027-06-09",
+    "2027-07-28",
+    "2027-09-15",
+    "2027-10-27",
+    "2027-12-08",
 }
 
 # FRED release names are matched case-insensitively against /fred/releases,
 # so no numeric release ids are hard-coded.
 EVENTS = [
-    {"name": "CPI Inflation Report", "fred": "consumer price index", "category": "inflation", "impact": "high",
-     "description": "Consumer prices. The main inflation number; drives expectations for Fed rate decisions."},
-    {"name": "Jobs Report (Nonfarm Payrolls)", "fred": "employment situation", "category": "employment", "impact": "high",
-     "description": "Jobs added and the unemployment rate for the previous month."},
-    {"name": "GDP", "fred": "gross domestic product", "category": "growth", "impact": "high",
-     "description": "Quarterly economic growth (advance, second and third estimates)."},
-    {"name": "PCE Inflation (Personal Income and Outlays)", "fred": "personal income and outlays", "category": "inflation",
-     "impact": "high", "description": "The Fed's preferred inflation gauge, with consumer spending and income."},
-    {"name": "PPI Producer Prices", "fred": "producer price index", "category": "inflation", "impact": "medium",
-     "description": "Wholesale prices; often moves ahead of consumer inflation."},
-    {"name": "Retail Sales", "fred": "advance monthly sales for retail and food services", "category": "consumer",
-     "impact": "medium", "description": "Monthly consumer spending at stores and restaurants."},
-    {"name": "Housing Starts", "fred": "new residential construction", "category": "housing", "impact": "low",
-     "description": "New homes started; a read on the housing market."},
-    {"name": "Initial Jobless Claims", "fred": "unemployment insurance weekly claims", "category": "employment",
-     "impact": "low", "description": "Weekly new unemployment filings; an early labour-market signal."},
+    {
+        "name": "CPI Inflation Report",
+        "fred": "consumer price index",
+        "category": "inflation",
+        "impact": "high",
+        "description": "Consumer prices. The main inflation number; drives expectations for Fed rate decisions.",
+    },
+    {
+        "name": "Jobs Report (Nonfarm Payrolls)",
+        "fred": "employment situation",
+        "category": "employment",
+        "impact": "high",
+        "description": "Jobs added and the unemployment rate for the previous month.",
+    },
+    {
+        "name": "GDP",
+        "fred": "gross domestic product",
+        "category": "growth",
+        "impact": "high",
+        "description": "Quarterly economic growth (advance, second and third estimates).",
+    },
+    {
+        "name": "PCE Inflation (Personal Income and Outlays)",
+        "fred": "personal income and outlays",
+        "category": "inflation",
+        "impact": "high",
+        "description": "The Fed's preferred inflation gauge, with consumer spending and income.",
+    },
+    {
+        "name": "PPI Producer Prices",
+        "fred": "producer price index",
+        "category": "inflation",
+        "impact": "medium",
+        "description": "Wholesale prices; often moves ahead of consumer inflation.",
+    },
+    {
+        "name": "Retail Sales",
+        "fred": "advance monthly sales for retail and food services",
+        "category": "consumer",
+        "impact": "medium",
+        "description": "Monthly consumer spending at stores and restaurants.",
+    },
+    {
+        "name": "Housing Starts",
+        "fred": "new residential construction",
+        "category": "housing",
+        "impact": "low",
+        "description": "New homes started; a read on the housing market.",
+    },
+    {
+        "name": "Initial Jobless Claims",
+        "fred": "unemployment insurance weekly claims",
+        "category": "employment",
+        "impact": "low",
+        "description": "Weekly new unemployment filings; an early labour-market signal.",
+    },
 ]
 FOMC_EVENT = {
-    "name": "FOMC Interest Rate Decision", "category": "monetary_policy", "impact": "high",
+    "name": "FOMC Interest Rate Decision",
+    "category": "monetary_policy",
+    "impact": "high",
     "description": "The Federal Reserve's rate decision, released at 2:00 pm ET, followed by the chair's press conference.",
 }
 
@@ -102,9 +157,16 @@ async def _fred_dates(today: date) -> dict[str, list[str]]:
         releases = (await _fred(client, "releases", limit=1000)).get("releases", [])
         for key, rid in match_release_ids(releases).items():
             try:
-                data = await _fred(client, "release/dates", release_id=rid, realtime_start=start,
-                                   realtime_end=end, include_release_dates_with_no_data="true",
-                                   sort_order="asc", limit=1000)
+                data = await _fred(
+                    client,
+                    "release/dates",
+                    release_id=rid,
+                    realtime_start=start,
+                    realtime_end=end,
+                    include_release_dates_with_no_data="true",
+                    sort_order="asc",
+                    limit=1000,
+                )
                 out[key] = sorted({d["date"] for d in data.get("release_dates", []) if d.get("date")})
             except Exception as e:  # noqa: BLE001
                 log.warning("econ.fred_dates_failed", release=key, error=str(e)[:160])
@@ -158,9 +220,16 @@ async def compute(today: date | None = None) -> dict:
     fomc_horizon = (today + timedelta(days=FOMC_HORIZON_DAYS)).isoformat()
     for d in fomc_all:
         if today.isoformat() <= d <= fomc_horizon:
-            events.append({**FOMC_EVENT, "date": d, "date_source": "Federal Reserve schedule"
-                           + (" (tentative)" if d in FOMC_TENTATIVE else ""),
-                           "estimated": False, "avg_sp500_move": avg, "sample_days": n})
+            events.append(
+                {
+                    **FOMC_EVENT,
+                    "date": d,
+                    "date_source": "Federal Reserve schedule" + (" (tentative)" if d in FOMC_TENTATIVE else ""),
+                    "estimated": False,
+                    "avg_sp500_move": avg,
+                    "sample_days": n,
+                }
+            )
 
     for ev in EVENTS:
         dates = fred.get(ev["fred"])
@@ -171,8 +240,16 @@ async def compute(today: date | None = None) -> dict:
         upcoming = [d for d in dates if today.isoformat() <= d <= horizon]
         # Weekly claims would flood the list: show only the next one.
         for d in upcoming[:1] if "weekly" in ev["fred"] else upcoming:
-            events.append({**base, "date": d, "date_source": "FRED release calendar",
-                           "estimated": False, "avg_sp500_move": avg, "sample_days": n})
+            events.append(
+                {
+                    **base,
+                    "date": d,
+                    "date_source": "FRED release calendar",
+                    "estimated": False,
+                    "avg_sp500_move": avg,
+                    "sample_days": n,
+                }
+            )
 
     for e in events:
         e["days_until"] = (date.fromisoformat(e["date"]) - today).days

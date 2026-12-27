@@ -13,6 +13,7 @@ Endpoints used:
 We derive the quote from the last two daily rows (last close + prior close),
 which gives a correct change / change% without a separate request.
 """
+
 from __future__ import annotations
 
 import csv
@@ -22,7 +23,9 @@ from datetime import datetime, timezone
 from app.adapters.base import Candle, CompanyProfile, MarketDataProvider, Quote
 from app.adapters.mock import _UNIVERSE
 from app.adapters.resilience import (
-    get_async_client, get_breaker, is_rate_limit_error,
+    get_async_client,
+    get_breaker,
+    is_rate_limit_error,
 )
 from app.core.logging import get_logger
 
@@ -83,7 +86,8 @@ class StooqMarketProvider(MarketDataProvider):
         vols = [int(float(r["Volume"])) for r in rows[-10:] if r.get("Volume")]
         avg_vol = int(sum(vols) / len(vols)) if vols else 0
         return Quote(
-            symbol=symbol, price=round(price, 2),
+            symbol=symbol,
+            price=round(price, 2),
             change=round(price - prev_close, 2),
             change_pct=round((price - prev_close) / prev_close * 100, 2) if prev_close else 0.0,
             volume=int(float(last.get("Volume") or 0)),
@@ -112,14 +116,16 @@ class StooqMarketProvider(MarketDataProvider):
         out: list[Candle] = []
         for r in rows[-lookback:]:
             try:
-                out.append(Candle(
-                    ts=datetime.fromisoformat(r["Date"]).replace(tzinfo=timezone.utc),
-                    open=round(float(r["Open"]), 2),
-                    high=round(float(r["High"]), 2),
-                    low=round(float(r["Low"]), 2),
-                    close=round(float(r["Close"]), 2),
-                    volume=int(float(r.get("Volume") or 0)),
-                ))
+                out.append(
+                    Candle(
+                        ts=datetime.fromisoformat(r["Date"]).replace(tzinfo=timezone.utc),
+                        open=round(float(r["Open"]), 2),
+                        high=round(float(r["High"]), 2),
+                        low=round(float(r["Low"]), 2),
+                        close=round(float(r["Close"]), 2),
+                        volume=int(float(r.get("Volume") or 0)),
+                    )
+                )
             except (ValueError, KeyError):
                 continue
         if not out:

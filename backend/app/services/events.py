@@ -4,6 +4,7 @@ GitHub Actions job (scripts/sync_events.py) writes once a day.
 
 One Redis GET per hour at most (memory cache), whatever the traffic.
 """
+
 from __future__ import annotations
 
 import json
@@ -59,5 +60,8 @@ async def for_symbols(symbols: list[str], horizon_days: int = 90, today: date | 
                 item["eps_estimate"] = ev["eps_estimate"]
             out.append(item)
     out.sort(key=lambda e: (e["days_until"], e["symbol"]))
-    return {"events": out, "updated": _cache["updated"],
-            "horizon_end": (today + timedelta(days=horizon_days)).isoformat()}
+    return {
+        "events": out,
+        "updated": _cache["updated"],
+        "horizon_end": (today + timedelta(days=horizon_days)).isoformat(),
+    }

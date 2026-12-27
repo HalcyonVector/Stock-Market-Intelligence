@@ -6,6 +6,7 @@ scores), asks the AI provider to synthesise an explanation, and returns the
 explanation ALONGSIDE the raw evidence + a confidence score. The UI shows both,
 so every claim is traceable to a signal — never an unsourced assertion.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -28,12 +29,14 @@ SYSTEM = (
 
 def _confidence(signals: dict) -> float:
     """Confidence rises with corroborating, non-conflicting evidence."""
-    present = sum([
-        bool(signals["news"]),
-        abs(signals["quote"]["change_pct"]) > 1,
-        signals["volume_ratio"] > 1.3,
-        bool(signals["sentiment"]["aggregate"]),
-    ])
+    present = sum(
+        [
+            bool(signals["news"]),
+            abs(signals["quote"]["change_pct"]) > 1,
+            signals["volume_ratio"] > 1.3,
+            bool(signals["sentiment"]["aggregate"]),
+        ]
+    )
     return round(min(1.0, 0.4 + present * 0.15), 2)
 
 
@@ -117,15 +120,19 @@ def _build_prompt(symbol: str, s: dict) -> str:
 
 
 def _timeline(quote, news) -> list[dict]:
-    events = [{
-        "ts": quote.ts.isoformat() if hasattr(quote.ts, "isoformat") else str(quote.ts),
-        "type": "price",
-        "label": f"Traded at {quote.price} ({quote.change_pct:+.2f}%)",
-    }]
+    events = [
+        {
+            "ts": quote.ts.isoformat() if hasattr(quote.ts, "isoformat") else str(quote.ts),
+            "type": "price",
+            "label": f"Traded at {quote.price} ({quote.change_pct:+.2f}%)",
+        }
+    ]
     for n in news[:5]:
-        events.append({
-            "ts": n.published_at.isoformat() if hasattr(n.published_at, "isoformat") else str(n.published_at),
-            "type": "news",
-            "label": n.headline,
-        })
+        events.append(
+            {
+                "ts": n.published_at.isoformat() if hasattr(n.published_at, "isoformat") else str(n.published_at),
+                "type": "news",
+                "label": n.headline,
+            }
+        )
     return sorted(events, key=lambda e: e["ts"], reverse=True)

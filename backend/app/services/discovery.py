@@ -2,6 +2,7 @@
 Discovery Engine — surfaces interesting stocks across the universe by scanning
 quotes + candles + sentiment and ranking by opportunity sub-signals.
 """
+
 from __future__ import annotations
 
 import asyncio

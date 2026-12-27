@@ -7,6 +7,7 @@ sit under the edge-cached /invest prefix): a fund costs one upstream request
 per server per 6 hours however many people track it, and no Redis at all.
 Holdings themselves stay in the visitor's browser.
 """
+
 from __future__ import annotations
 
 import time
@@ -114,14 +115,18 @@ async def search(q: str, limit: int = 20) -> list[dict]:
     except Exception as e:  # noqa: BLE001
         log.warning("mf.search_failed", q=q, error=str(e)[:160])
         return []
+
     # Growth options first: IDCW/dividend NAVs drop at every payout, so their
     # NAV history understates what an investor actually earned.
     def rank(row):
         name = (row.get("schemeName") or "").lower()
         return ("idcw" in name or "dividend" in name, "direct" not in name, name)
 
-    out = [{"code": row["schemeCode"], "name": row.get("schemeName", "")}
-           for row in sorted(rows, key=rank) if row.get("schemeCode")][:limit]
+    out = [
+        {"code": row["schemeCode"], "name": row.get("schemeName", "")}
+        for row in sorted(rows, key=rank)
+        if row.get("schemeCode")
+    ][:limit]
     _put(key, out)
     return out
 

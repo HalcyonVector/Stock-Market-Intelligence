@@ -2,11 +2,13 @@
 Earnings calendar — upcoming and recent earnings dates.
 Mock mode returns synthetic data; live mode uses yfinance.
 """
+
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
 from app.core.config import settings
+
 
 async def get_earnings_calendar() -> list[dict]:
     # ── Mock mode ──────────────────────────────────────────────
@@ -28,30 +30,32 @@ async def get_earnings_calendar() -> list[dict]:
         for i, (sym, name, sector, eps_est, eps_last) in enumerate(mock_stocks):
             days = i * 3 + 1
             surprise = round((eps_last - eps_est + 0.15) / eps_est * 100, 1)
-            mock_data.append({
-                "symbol": sym,
-                "name": name,
-                "sector": sector,
-                "next_earnings": (now + timedelta(days=days)).strftime("%Y-%m-%d"),
-                "days_until": days,
-                "eps_estimate": eps_est,
-                "eps_low": round(eps_est * 0.9, 2),
-                "eps_high": round(eps_est * 1.1, 2),
-                "history": [
-                    {
-                        "date": (now - timedelta(days=90)).strftime("%Y-%m-%d"),
-                        "actual": eps_last,
-                        "estimate": eps_est,
-                        "surprise_pct": surprise,
-                    },
-                    {
-                        "date": (now - timedelta(days=180)).strftime("%Y-%m-%d"),
-                        "actual": round(eps_last * 0.95, 2),
-                        "estimate": round(eps_est * 0.97, 2),
-                        "surprise_pct": round(surprise - 1.2, 1),
-                    },
-                ],
-            })
+            mock_data.append(
+                {
+                    "symbol": sym,
+                    "name": name,
+                    "sector": sector,
+                    "next_earnings": (now + timedelta(days=days)).strftime("%Y-%m-%d"),
+                    "days_until": days,
+                    "eps_estimate": eps_est,
+                    "eps_low": round(eps_est * 0.9, 2),
+                    "eps_high": round(eps_est * 1.1, 2),
+                    "history": [
+                        {
+                            "date": (now - timedelta(days=90)).strftime("%Y-%m-%d"),
+                            "actual": eps_last,
+                            "estimate": eps_est,
+                            "surprise_pct": surprise,
+                        },
+                        {
+                            "date": (now - timedelta(days=180)).strftime("%Y-%m-%d"),
+                            "actual": round(eps_last * 0.95, 2),
+                            "estimate": round(eps_est * 0.97, 2),
+                            "surprise_pct": round(surprise - 1.2, 1),
+                        },
+                    ],
+                }
+            )
         return mock_data
 
     # ── Live mode ────────────────────────────────────────────
@@ -75,16 +79,18 @@ async def get_earnings_calendar() -> list[dict]:
             continue
         if days < 0 or days > 45:
             continue
-        results.append({
-            "symbol": sym,
-            "name": SECTOR_MAP.get(sym, ""),  # the card's subtitle line
-            "sector": SECTOR_MAP.get(sym, ""),
-            "market": "IN" if is_indian(sym) else "US",
-            "currency": "INR" if is_indian(sym) else "USD",
-            "next_earnings": d,
-            "days_until": days,
-            "eps_estimate": ev.get("eps_estimate"),
-            "history": [],
-        })
+        results.append(
+            {
+                "symbol": sym,
+                "name": SECTOR_MAP.get(sym, ""),  # the card's subtitle line
+                "sector": SECTOR_MAP.get(sym, ""),
+                "market": "IN" if is_indian(sym) else "US",
+                "currency": "INR" if is_indian(sym) else "USD",
+                "next_earnings": d,
+                "days_until": days,
+                "eps_estimate": ev.get("eps_estimate"),
+                "history": [],
+            }
+        )
     results.sort(key=lambda x: (x["days_until"], x["symbol"]))
     return results[:30]

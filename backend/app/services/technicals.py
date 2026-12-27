@@ -3,6 +3,7 @@ Technical analysis indicators.
 
 Computed from candle data: RSI, MACD, Bollinger Bands, SMA, EMA, ATR, Stochastic, VWAP, OBV.
 """
+
 from __future__ import annotations
 
 import json
@@ -27,7 +28,7 @@ def _sma(data: np.ndarray, period: int) -> np.ndarray:
     """Simple moving average."""
     result = np.full_like(data, np.nan)
     for i in range(period - 1, len(data)):
-        result[i] = np.mean(data[i - period + 1:i + 1])
+        result[i] = np.mean(data[i - period + 1 : i + 1])
     return result
 
 
@@ -74,7 +75,7 @@ def _bollinger(closes: np.ndarray, period: int = 20, std_dev: float = 2.0) -> di
     sma = _sma(closes, period)
     rolling_std = np.full_like(closes, np.nan)
     for i in range(period - 1, len(closes)):
-        rolling_std[i] = np.std(closes[i - period + 1:i + 1])
+        rolling_std[i] = np.std(closes[i - period + 1 : i + 1])
     upper = sma + std_dev * rolling_std
     lower = sma - std_dev * rolling_std
     # %B: where price sits in the band (0 = lower, 1 = upper)
@@ -106,8 +107,8 @@ def _stochastic(highs: np.ndarray, lows: np.ndarray, closes: np.ndarray, k_perio
     """Stochastic Oscillator (%K, %D)."""
     k = np.full_like(closes, np.nan)
     for i in range(k_period - 1, len(closes)):
-        h = np.max(highs[i - k_period + 1:i + 1])
-        l = np.min(lows[i - k_period + 1:i + 1])
+        h = np.max(highs[i - k_period + 1 : i + 1])
+        l = np.min(lows[i - k_period + 1 : i + 1])
         k[i] = ((closes[i] - l) / (h - l) * 100) if h != l else 50.0
     d = _sma(k, d_period)
     return {"k": k.tolist(), "d": d.tolist()}
@@ -145,7 +146,7 @@ async def compute(symbol: str, lookback: int = 180) -> dict:
     highs = np.array([c.high for c in candles])
     lows = np.array([c.low for c in candles])
     volumes = np.array([c.volume for c in candles], dtype=float)
-    timestamps = [str(c.ts)[:10] if hasattr(c.ts, 'isoformat') else str(c.ts)[:10] for c in candles]
+    timestamps = [str(c.ts)[:10] if hasattr(c.ts, "isoformat") else str(c.ts)[:10] for c in candles]
 
     rsi = _rsi(closes)
     macd = _macd(closes)

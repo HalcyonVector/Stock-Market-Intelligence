@@ -4,6 +4,7 @@ Unit tests for the Safe Investment Guide calculators (pure, no network/DB).
 Covers the SIP compounding engine, the reverse goal planner, the multi-instrument
 allocation calculator, and basic integrity of the instrument database.
 """
+
 from __future__ import annotations
 
 from app.services import safe_invest as si
@@ -135,7 +136,11 @@ def test_instrument_db_well_formed():
             assert lo <= hi
             assert inst["current_rate"] > 0
             assert inst["risk"] in {
-                "zero", "very_low", "low", "low_to_medium", "medium",
+                "zero",
+                "very_low",
+                "low",
+                "low_to_medium",
+                "medium",
             }
 
 

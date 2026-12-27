@@ -1,4 +1,5 @@
 """Reusable API dependencies: market selection + authenticated user."""
+
 from __future__ import annotations
 
 import jwt

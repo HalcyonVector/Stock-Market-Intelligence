@@ -1,4 +1,5 @@
 """Paper trading endpoints — virtual money, scoped to the browser's anonymous identity."""
+
 from __future__ import annotations
 
 from typing import Literal
@@ -26,8 +27,7 @@ async def account(user: str = Depends(get_current_user), db: AsyncSession = Depe
 
 
 @router.post("/orders", status_code=201)
-async def order(body: OrderIn, user: str = Depends(get_current_user),
-                db: AsyncSession = Depends(get_session)):
+async def order(body: OrderIn, user: str = Depends(get_current_user), db: AsyncSession = Depends(get_session)):
     return {"data": await svc.place_order(db, user, body.symbol, body.side, body.quantity)}
 
 

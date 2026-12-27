@@ -23,11 +23,13 @@ async def overview(symbol: str):
     profile = await providers.market.profile(symbol)
     quote = await providers.market.quote(symbol)
     news = await providers.news.latest(symbol, limit=8)
-    return {"data": {
-        "profile": profile.__dict__,
-        "quote": quote.__dict__,
-        "news": [n.__dict__ for n in news],
-    }}
+    return {
+        "data": {
+            "profile": profile.__dict__,
+            "quote": quote.__dict__,
+            "news": [n.__dict__ for n in news],
+        }
+    }
 
 
 @router.get("/{symbol}/risk")

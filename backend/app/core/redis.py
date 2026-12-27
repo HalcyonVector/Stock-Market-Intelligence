@@ -1,4 +1,5 @@
 """Shared async Redis client used for caching and pub/sub."""
+
 from __future__ import annotations
 
 import redis.asyncio as aioredis
@@ -24,8 +25,11 @@ def get_redis() -> aioredis.Redis:
         # a since-observed 114s response on an otherwise-instant snapshot
         # read looked like.
         _pool = aioredis.from_url(
-            settings.REDIS_URL, encoding="utf-8", decode_responses=True,
-            socket_timeout=10, socket_connect_timeout=10,
+            settings.REDIS_URL,
+            encoding="utf-8",
+            decode_responses=True,
+            socket_timeout=10,
+            socket_connect_timeout=10,
         )
     return _pool
 

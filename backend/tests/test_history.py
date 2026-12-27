@@ -1,4 +1,5 @@
 """Daily history: Redis snapshot (GitHub Actions job) first, then Twelve Data."""
+
 import asyncio
 from datetime import datetime, timedelta, timezone
 
@@ -18,8 +19,9 @@ def _run(coro):
 
 def _bars(n, end=None):
     end = end or datetime.now(timezone.utc)
-    return [Candle(ts=end - timedelta(days=n - i), open=1, high=2, low=0.5, close=float(i), volume=10)
-            for i in range(n)]
+    return [
+        Candle(ts=end - timedelta(days=n - i), open=1, high=2, low=0.5, close=float(i), volume=10) for i in range(n)
+    ]
 
 
 def test_encode_decode_slices_by_lookback_and_rejects_stale():
@@ -99,10 +101,15 @@ class _Client:
 
     async def get(self, url, params):
         _Client.calls.append(params)
-        return _Resp({"status": "ok", "values": [
-            {"datetime": "2026-11-03", "open": "1", "high": "2", "low": "0.5", "close": "1.5", "volume": "100"},
-            {"datetime": "2026-11-04", "open": "1.5", "high": "2.5", "low": "1", "close": "2", "volume": "200"},
-        ]})
+        return _Resp(
+            {
+                "status": "ok",
+                "values": [
+                    {"datetime": "2026-11-03", "open": "1", "high": "2", "low": "0.5", "close": "1.5", "volume": "100"},
+                    {"datetime": "2026-11-04", "open": "1.5", "high": "2.5", "low": "1", "close": "2", "volume": "200"},
+                ],
+            }
+        )
 
 
 def test_twelvedata_parses_series_and_skips_nse(monkeypatch):
@@ -140,8 +147,10 @@ def test_twelvedata_daily_budget(monkeypatch):
 def _snap(closes, vols=None):
     end = datetime.now(timezone.utc)
     vols = vols or [100] * len(closes)
-    bars = [Candle(ts=end - timedelta(days=len(closes) - i), open=c, high=c, low=c, close=c, volume=v)
-            for i, (c, v) in enumerate(zip(closes, vols))]
+    bars = [
+        Candle(ts=end - timedelta(days=len(closes) - i), open=c, high=c, low=c, close=c, volume=v)
+        for i, (c, v) in enumerate(zip(closes, vols))
+    ]
     return history_store.encode(bars)
 
 
@@ -150,7 +159,7 @@ def test_latest_quote_from_history():
     assert q.price == 110.0 and q.change_pct == 10.0
     assert q.volume == 300 and q.avg_volume == 100
     assert q.currency == "INR" and q.market == "IN"
-    assert q.ts.hour == 0                              # bar date, not a live timestamp
+    assert q.ts.hour == 0  # bar date, not a live timestamp
 
 
 class _ChainMustNotRun:

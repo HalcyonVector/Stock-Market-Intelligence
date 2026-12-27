@@ -1,6 +1,7 @@
 """Sample (mock) quotes are the last resort when every real source fails. A
 single stock's page labels them as sample data; market-wide scans have no room
 for a label, so they leave those stocks out."""
+
 from __future__ import annotations
 
 from app.core.config import settings

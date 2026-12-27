@@ -1,6 +1,7 @@
 """
 Portfolio rebalancing — detect drift and suggest trades.
 """
+
 from __future__ import annotations
 
 from app.adapters.registry import providers
@@ -70,12 +71,14 @@ async def analyze_drift(
         assets.append(asset)
 
         if abs(trade_value) > 10:
-            trades.append({
-                "symbol": sym,
-                "action": asset["action"],
-                "shares": abs(asset["trade_shares"]),
-                "value": abs(asset["trade_value"]),
-            })
+            trades.append(
+                {
+                    "symbol": sym,
+                    "action": asset["action"],
+                    "shares": abs(asset["trade_shares"]),
+                    "value": abs(asset["trade_value"]),
+                }
+            )
 
     # Rebalancing cost estimate (assuming $0 commission, just tracking)
     total_trade_volume = sum(t["value"] for t in trades)

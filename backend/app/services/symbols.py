@@ -13,6 +13,7 @@ real end-of-day prices and charts. The set is capped (``MAX_EXTRA``) so the
 sync and the Redis budget stay bounded: each extra costs ~2 Upstash commands
 a day.
 """
+
 from __future__ import annotations
 
 import re
@@ -77,7 +78,8 @@ async def _finnhub_search(q: str) -> list[dict]:
     try:
         async with httpx.AsyncClient(timeout=8) as client:
             r = await client.get(
-                "https://finnhub.io/api/v1/search", params={"q": q},
+                "https://finnhub.io/api/v1/search",
+                params={"q": q},
                 headers={"X-Finnhub-Token": settings.FINNHUB_API_KEY},
             )
             r.raise_for_status()
@@ -97,10 +99,14 @@ async def _finnhub_search(q: str) -> list[dict]:
             continue
         if sym.endswith(".NS") and in_universe(sym[:-3]):
             continue  # already listed as the tracked NSE symbol (no suffix)
-        out.append({
-            "symbol": sym, "name": (row.get("description") or "").title(),
-            "market": _market_of(sym), "tracked": in_universe(sym),
-        })
+        out.append(
+            {
+                "symbol": sym,
+                "name": (row.get("description") or "").title(),
+                "market": _market_of(sym),
+                "tracked": in_universe(sym),
+            }
+        )
     _search_cache[q] = (time.monotonic(), out)
     if len(_search_cache) > 2000:
         _search_cache.clear()

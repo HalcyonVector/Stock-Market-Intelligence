@@ -9,6 +9,7 @@ to save credits. NSE symbols are skipped (not on the free plan).
 
 Requires TWELVEDATA_API_KEY.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -84,10 +85,16 @@ class TwelveDataMarketProvider(MarketDataProvider):
 
         await _budget.take()
         async with httpx.AsyncClient(timeout=15) as client:
-            r = await client.get(f"{BASE}/time_series", params={
-                "symbol": symbol, "interval": td_interval, "outputsize": outputsize,
-                "apikey": settings.TWELVEDATA_API_KEY, "order": "ASC",
-            })
+            r = await client.get(
+                f"{BASE}/time_series",
+                params={
+                    "symbol": symbol,
+                    "interval": td_interval,
+                    "outputsize": outputsize,
+                    "apikey": settings.TWELVEDATA_API_KEY,
+                    "order": "ASC",
+                },
+            )
             r.raise_for_status()
             d = r.json()
         if d.get("status") != "ok":
@@ -98,10 +105,16 @@ class TwelveDataMarketProvider(MarketDataProvider):
             ts = datetime.fromisoformat(v["datetime"])
             if ts.tzinfo is None:
                 ts = ts.replace(tzinfo=timezone.utc)
-            out.append(Candle(
-                ts=ts, open=float(v["open"]), high=float(v["high"]), low=float(v["low"]),
-                close=float(v["close"]), volume=int(float(v.get("volume") or 0)),
-            ))
+            out.append(
+                Candle(
+                    ts=ts,
+                    open=float(v["open"]),
+                    high=float(v["high"]),
+                    low=float(v["low"]),
+                    close=float(v["close"]),
+                    volume=int(float(v.get("volume") or 0)),
+                )
+            )
         if not out:
             raise ValueError(f"twelvedata: no candles for {symbol}")
         return out

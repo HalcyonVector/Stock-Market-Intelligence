@@ -13,6 +13,7 @@ to make 125 of them in a row and took up to 50 seconds.
 A stock without the figure a filter needs is left out and counted in
 ``missing``, so an empty result can be told apart from missing data.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -47,8 +48,11 @@ _RETRY_PACE = 1.5
 
 # filter prefix -> row field
 _RANGES = {
-    "change_pct": "change_pct", "rsi": "rsi", "volume_ratio": "volume_ratio",
-    "pe": "pe", "market_cap": "market_cap",
+    "change_pct": "change_pct",
+    "rsi": "rsi",
+    "volume_ratio": "volume_ratio",
+    "pe": "pe",
+    "market_cap": "market_cap",
 }
 
 
@@ -144,6 +148,10 @@ async def screen(filters: dict[str, Any], market: str = "GLOBAL") -> dict:
     matches, missing = apply(rows, filters)
     age = (datetime.now(timezone.utc) - datetime.fromisoformat(table["as_of"])).total_seconds()
     return {
-        "ready": True, "refreshing": age > settings.REFRESH_MARKET, "as_of": table["as_of"],
-        "rows": matches, "total": len(rows), "missing": missing,
+        "ready": True,
+        "refreshing": age > settings.REFRESH_MARKET,
+        "as_of": table["as_of"],
+        "rows": matches,
+        "total": len(rows),
+        "missing": missing,
     }

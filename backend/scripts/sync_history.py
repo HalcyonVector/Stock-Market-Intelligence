@@ -17,6 +17,7 @@ Besides the scan universe it fetches:
 Free-tier cost: one SET per symbol per run (~2 runs/day).
 Exits non-zero if most universe symbols fail, so a broken run shows up red.
 """
+
 from __future__ import annotations
 
 import os
@@ -66,8 +67,13 @@ def extras(r) -> list[str]:
 def fetch_batch(symbols: list[str]) -> dict[str, list[Candle]]:
     tickers = {yahoo_symbol(s): s for s in symbols}
     df = yf.download(
-        list(tickers), period="400d", interval="1d", group_by="ticker",
-        auto_adjust=False, progress=False, threads=True,
+        list(tickers),
+        period="400d",
+        interval="1d",
+        group_by="ticker",
+        auto_adjust=False,
+        progress=False,
+        threads=True,
     )
     out: dict[str, list[Candle]] = {}
     for ysym, sym in tickers.items():
@@ -77,9 +83,14 @@ def fetch_batch(symbols: list[str]) -> dict[str, list[Candle]]:
         except Exception:  # noqa: BLE001 -- missing ticker in the frame
             continue
         bars = [
-            Candle(ts=ts.to_pydatetime().replace(tzinfo=timezone.utc),
-                   open=float(r.Open), high=float(r.High), low=float(r.Low),
-                   close=float(r.Close), volume=int(r.Volume or 0))
+            Candle(
+                ts=ts.to_pydatetime().replace(tzinfo=timezone.utc),
+                open=float(r.Open),
+                high=float(r.High),
+                low=float(r.Low),
+                close=float(r.Close),
+                volume=int(r.Volume or 0),
+            )
             for ts, r in sub.iterrows()
         ]
         if len(bars) >= MIN_BARS:
@@ -107,7 +118,7 @@ def main() -> int:
     syms = core + benchmarks + extra
     ok, failed = 0, []
     for i in range(0, len(syms), BATCH):
-        batch = syms[i:i + BATCH]
+        batch = syms[i : i + BATCH]
         try:
             got = fetch_batch(batch)
         except Exception as e:  # noqa: BLE001
@@ -133,8 +144,7 @@ def main() -> int:
     # Extras that keep failing are probably typos or delisted: drop them.
     if extra:
         failed_set = set(failed)
-        prev = {(k.decode() if isinstance(k, bytes) else k): int(v)
-                for k, v in r.hgetall(EXTRA_FAILS_KEY).items()}
+        prev = {(k.decode() if isinstance(k, bytes) else k): int(v) for k, v in r.hgetall(EXTRA_FAILS_KEY).items()}
         now_failing = {s: prev.get(s, 0) + 1 for s in extra if s in failed_set}
         recovered = [s for s in extra if s in prev and s not in failed_set]
         if now_failing:

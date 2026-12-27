@@ -5,6 +5,7 @@ CRUD is scoped to the authenticated user_id (ownership enforced on every read an
 mutation). GET enriches items with live quotes from the provider layer so the UI
 can render a ready-to-display watchlist in one call.
 """
+
 from __future__ import annotations
 
 from fastapi import HTTPException, status
@@ -17,18 +18,16 @@ from app.models.entities import Watchlist, WatchlistItem
 
 
 async def list_watchlists(db: AsyncSession, user_id: str) -> list[Watchlist]:
-    res = await db.execute(
-        select(Watchlist).where(Watchlist.user_id == user_id)
-        .options(selectinload(Watchlist.items))
-    )
+    res = await db.execute(select(Watchlist).where(Watchlist.user_id == user_id).options(selectinload(Watchlist.items)))
     return list(res.scalars().all())
 
 
 async def _owned(db: AsyncSession, user_id: str, watchlist_id: int) -> Watchlist:
     res = await db.execute(
-        select(Watchlist).where(
-            Watchlist.id == watchlist_id, Watchlist.user_id == user_id
-        ).options(selectinload(Watchlist.items)).execution_options(populate_existing=True)
+        select(Watchlist)
+        .where(Watchlist.id == watchlist_id, Watchlist.user_id == user_id)
+        .options(selectinload(Watchlist.items))
+        .execution_options(populate_existing=True)
     )
     wl = res.scalar_one_or_none()
     if wl is None:
@@ -59,6 +58,7 @@ async def add_item(db: AsyncSession, user_id: str, watchlist_id: int, symbol: st
         await db.refresh(wl, attribute_names=["items"])
 
         from app.services.symbols import register_extra
+
         await register_extra(symbol)
     return wl
 

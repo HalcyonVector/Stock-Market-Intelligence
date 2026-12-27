@@ -6,6 +6,7 @@ The rest of the application depends ONLY on these protocols, never on a concrete
 vendor. This is the seam that lets us swap mock <-> yfinance <-> Polygon without
 touching business logic, and makes the platform market-agnostic (US/IN/GLOBAL).
 """
+
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
@@ -65,11 +66,11 @@ class NewsItem:
 @dataclass
 class SentimentSnapshot:
     symbol: str
-    source: str                 # reddit | twitter | trends
+    source: str  # reddit | twitter | trends
     mention_volume: int
-    sentiment_score: float      # -1..1
-    attention_score: float      # 0..100
-    growth_rate: float          # pct change vs prior window
+    sentiment_score: float  # -1..1
+    attention_score: float  # 0..100
+    growth_rate: float  # pct change vs prior window
     ts: datetime
     samples: list[str] = field(default_factory=list)
 

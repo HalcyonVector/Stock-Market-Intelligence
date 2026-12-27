@@ -17,6 +17,7 @@ the decade, confidence ranges on the US to India link, and outlier checks.
 
 Needs network access; uses no API keys and writes nothing.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -52,8 +53,9 @@ def _close_of(raw: pd.DataFrame, ticker: str) -> pd.Series | None:
     return col if col.notna().any() else None
 
 
-def download_closes(tickers: dict[str, str], period: str, retries: int = 3,
-                    download=None, pause: float = 5) -> pd.DataFrame:
+def download_closes(
+    tickers: dict[str, str], period: str, retries: int = 3, download=None, pause: float = 5
+) -> pd.DataFrame:
     """Daily closes keyed like ``tickers`` (key -> Yahoo ticker).
 
     One threaded batch first. yfinance's threads share a SQLite cache, and
@@ -125,15 +127,27 @@ async def fund_gaps() -> list[dict]:
         hits = await mf.search(q)
 
         def pick(plan: str):
-            return next((h for h in hits if plan in h["name"].lower() and "growth" in h["name"].lower()
-                         and "idcw" not in h["name"].lower()), None)
+            return next(
+                (
+                    h
+                    for h in hits
+                    if plan in h["name"].lower() and "growth" in h["name"].lower() and "idcw" not in h["name"].lower()
+                ),
+                None,
+            )
 
         d, r = pick("direct"), pick("regular")
         if not d or not r:
             continue
         ds, rs = await mf.scheme(d["code"]), await mf.scheme(r["code"])
         if ds and rs:
-            out.append({"fund": ds["name"].split(" - Direct")[0].replace(" - ", " "), "direct": ds["returns"], "regular": rs["returns"]})
+            out.append(
+                {
+                    "fund": ds["name"].split(" - Direct")[0].replace(" - ", " "),
+                    "direct": ds["returns"],
+                    "regular": rs["returns"],
+                }
+            )
     return out
 
 
@@ -144,12 +158,16 @@ def per_stock(close: pd.DataFrame, rets: pd.DataFrame, symbols: list[str], marke
         if len(px) < 30:
             continue
         r = rets[sym].dropna()
-        rows.append({
-            "symbol": sym, "market": market, "sector": SECTOR_MAP.get(sym, "Other"),
-            "return_pct": round(float((px.iloc[-1] / px.iloc[0] - 1) * 100), 1),
-            "volatility_pct": round(float(r.std() * np.sqrt(252) * 100), 1),
-            "max_drawdown_pct": round(float((px / px.cummax() - 1).min() * 100), 1),
-        })
+        rows.append(
+            {
+                "symbol": sym,
+                "market": market,
+                "sector": SECTOR_MAP.get(sym, "Other"),
+                "return_pct": round(float((px.iloc[-1] / px.iloc[0] - 1) * 100), 1),
+                "volatility_pct": round(float(r.std() * np.sqrt(252) * 100), 1),
+                "max_drawdown_pct": round(float((px / px.cummax() - 1).min() * 100), 1),
+            }
+        )
     return rows
 
 
@@ -234,8 +252,10 @@ def lag_study(spy_close: pd.Series, nifty: pd.DataFrame) -> dict | None:
     gap = (nf["Open"] / prev_close - 1) * 100
     intraday = (nf["Close"] / nf["Open"] - 1) * 100
     full = (nf["Close"] / prev_close - 1) * 100
-    rows = [{"date": d, "spy": v, "gap": gap.get(n), "intraday": intraday.get(n), "full": full.get(n)}
-            for d, v, n in _next_session_pairs(spy, nf.index)]
+    rows = [
+        {"date": d, "spy": v, "gap": gap.get(n), "intraday": intraday.get(n), "full": full.get(n)}
+        for d, v, n in _next_session_pairs(spy, nf.index)
+    ]
     df = pd.DataFrame(rows).dropna()
     if len(df) < 60:
         return None
@@ -248,8 +268,9 @@ def lag_study(spy_close: pd.Series, nifty: pd.DataFrame) -> dict | None:
     quarters = []
     for q, g in df.groupby("quarter"):
         if len(g) >= 30:
-            quarters.append({"quarter": str(q), "sessions": int(len(g)),
-                             "corr": round(float(g["spy"].corr(g["full"])), 2)})
+            quarters.append(
+                {"quarter": str(q), "sessions": int(len(g)), "corr": round(float(g["spy"].corr(g["full"])), 2)}
+            )
     return {
         "sessions": int(len(df)),
         "next_day_corr": round(r, 2),
@@ -279,8 +300,12 @@ def index_members() -> dict[str, list[str]]:
 
     out: dict[str, list[str]] = {"US": [], "IN": []}
     try:
-        r = httpx.get(WIKI_API, params={"action": "parse", "page": "S&P 100", "prop": "text",
-                                        "format": "json", "formatversion": 2}, headers=_UA, timeout=30)
+        r = httpx.get(
+            WIKI_API,
+            params={"action": "parse", "page": "S&P 100", "prop": "text", "format": "json", "formatversion": 2},
+            headers=_UA,
+            timeout=30,
+        )
         for t in pd.read_html(io.StringIO(r.json()["parse"]["text"])):
             if "Symbol" in t.columns and len(t) > 90:
                 out["US"] = sorted({str(x).replace(".", "-") for x in t["Symbol"]})
@@ -314,9 +339,13 @@ def selection_check(period: str, tracked: dict[str, dict]) -> dict | None:
         if len(cols) < 20:
             continue
         idx = market_stats(close, rets, cols)
-        out[m] = {"index": name, "members": idx, "tracked": tracked[m],
-                  "median_return_gap_pts": round(tracked[m]["median_return_pct"] - idx["median_return_pct"], 1),
-                  "median_volatility_gap_pts": round(tracked[m]["median_volatility_pct"] - idx["median_volatility_pct"], 1)}
+        out[m] = {
+            "index": name,
+            "members": idx,
+            "tracked": tracked[m],
+            "median_return_gap_pts": round(tracked[m]["median_return_pct"] - idx["median_return_pct"], 1),
+            "median_volatility_gap_pts": round(tracked[m]["median_volatility_pct"] - idx["median_volatility_pct"], 1),
+        }
     return out or None
 
 
@@ -338,7 +367,9 @@ def _walk_forward(close: pd.DataFrame, us: list[str], india: list[str]) -> dict 
     bars = 504 + 126 * 7
     prices = {s: close[s].dropna().values[-bars:] for s in us + india if s in close.columns}
     prices = {s: p for s, p in prices.items() if len(p) == bars}
-    costs = {s: ((IN_COSTS if s in india else US_COSTS).buy, (IN_COSTS if s in india else US_COSTS).sell) for s in prices}
+    costs = {
+        s: ((IN_COSTS if s in india else US_COSTS).buy, (IN_COSTS if s in india else US_COSTS).sell) for s in prices
+    }
     return across_stocks(prices, costs)
 
 
@@ -370,10 +401,15 @@ def build_report(period: str = "1y", with_stocks: bool = False, long_period: str
         "global_cues": global_cues(rets, us, india),
         "index_cues": index_cues(close),
         "lag_study": _lag(close, period),
-        "benchmarks_pct": {b: round(float((close[b].dropna().iloc[-1] / close[b].dropna().iloc[0] - 1) * 100), 1)
-                           for b in ("SPY", "^NSEI") if b in close.columns},
-        "real_returns_pct": {"FD 7% at 30% slab": real_return(0.07, 0.30, 0.05),
-                             "PPF 7.1% tax-free": real_return(0.071, 0.0, 0.05)},
+        "benchmarks_pct": {
+            b: round(float((close[b].dropna().iloc[-1] / close[b].dropna().iloc[0] - 1) * 100), 1)
+            for b in ("SPY", "^NSEI")
+            if b in close.columns
+        },
+        "real_returns_pct": {
+            "FD 7% at 30% slab": real_return(0.07, 0.30, 0.05),
+            "PPF 7.1% tax-free": real_return(0.071, 0.0, 0.05),
+        },
         "direct_vs_regular": asyncio.run(fund_gaps()),
     }
     report["selection_check"] = selection_check(period, {"US": report["US"], "IN": report["IN"]})
@@ -388,17 +424,25 @@ def print_long(report: dict) -> None:
     ro = report.get("rolling")
     if ro:
         pts = {p["end"]: p for p in ro["points"]}
-        print(f"\n{ro['windows']} one-year windows since {ro['points'][0]['end']}: US median ahead in {ro['us_ahead_pct']}% "
-              f"({ro['us_ahead_usd_pct']}% with India in dollars; SPY ahead of Nifty in {ro['us_index_ahead_pct']}%), "
-              f"US more volatile in {ro['us_more_volatile_pct']}%")
-        print("separate years (US, India, SPY, Nifty): "
-              + "; ".join(f"{e} {pts[e]['us']} {pts[e]['in']} {pts[e].get('spy')} {pts[e].get('nifty')}" for e in ro["yearly"]))
+        print(
+            f"\n{ro['windows']} one-year windows since {ro['points'][0]['end']}: US median ahead in {ro['us_ahead_pct']}% "
+            f"({ro['us_ahead_usd_pct']}% with India in dollars; SPY ahead of Nifty in {ro['us_index_ahead_pct']}%), "
+            f"US more volatile in {ro['us_more_volatile_pct']}%"
+        )
+        print(
+            "separate years (US, India, SPY, Nifty): "
+            + "; ".join(
+                f"{e} {pts[e]['us']} {pts[e]['in']} {pts[e].get('spy')} {pts[e].get('nifty')}" for e in ro["yearly"]
+            )
+        )
         print(f"widest leads: US {pts[ro['widest_us_lead']]}, India {pts[ro['widest_india_lead']]}")
     lt = report.get("link_tests")
     if lt:
         rng = lambda t: f"{t['corr']} [{t['lo']}, {t['hi']}] n={t['sessions']}"  # noqa: E731
-        print(f"link: year {rng(lt['year'])}; since {lt['from']} {rng(lt['all'])}; "
-              f"without {lt['without_strongest_quarter']}; above zero in {lt['rolling_above_zero_pct']}% of {len(lt['rolling'])} windows")
+        print(
+            f"link: year {rng(lt['year'])}; since {lt['from']} {rng(lt['all'])}; "
+            f"without {lt['without_strongest_quarter']}; above zero in {lt['rolling_above_zero_pct']}% of {len(lt['rolling'])} windows"
+        )
         for s in lt["sectors"]:
             print(f"  {s['sector']} ({s['stocks']}): year {rng(s['year'])}; all {rng(s['all'])}")
     for w in (report.get("walk_forward") or {}).get("strategies", []):
@@ -412,8 +456,11 @@ def main() -> None:
     ap.add_argument("--period", default="1y", help="yfinance period, e.g. 6mo, 1y, 2y")
     ap.add_argument("--long", default="10y", help="history for the rolling checks; empty to skip them")
     ap.add_argument("--json", action="store_true", help="print JSON instead of a summary")
-    ap.add_argument("--store", action="store_true",
-                    help="write the full report (with per-stock rows) to Redis for the Market Study page")
+    ap.add_argument(
+        "--store",
+        action="store_true",
+        help="write the full report (with per-stock rows) to Redis for the Market Study page",
+    )
     args = ap.parse_args()
 
     report = build_report(args.period, with_stocks=args.store or args.json, long_period=args.long)
@@ -436,24 +483,32 @@ def main() -> None:
     print(f"Window: {w[0]} to {w[1]} ({w[2]} trading days)\n")
     for m in ("US", "IN"):
         st = report[m]
-        print(f"{m}: {st['stocks']} stocks, median return {st['median_return_pct']}%, "
-              f"{st['share_rose_pct']}% rose, median vol {st['median_volatility_pct']}%, "
-              f"median max drawdown {st['median_max_drawdown_pct']}%, avg correlation {st['avg_pairwise_correlation']}")
+        print(
+            f"{m}: {st['stocks']} stocks, median return {st['median_return_pct']}%, "
+            f"{st['share_rose_pct']}% rose, median vol {st['median_volatility_pct']}%, "
+            f"median max drawdown {st['median_max_drawdown_pct']}%, avg correlation {st['avg_pairwise_correlation']}"
+        )
     gc = report["global_cues"]
-    print(f"US vs India correlation: same day {gc['same_day_corr']}, US day vs next Indian session {gc['next_day_corr']}; "
-          f"on the {gc['big_us_days']} biggest US days India moved the same way next session "
-          f"{gc['big_day_same_direction_pct']}% of the time")
+    print(
+        f"US vs India correlation: same day {gc['same_day_corr']}, US day vs next Indian session {gc['next_day_corr']}; "
+        f"on the {gc['big_us_days']} biggest US days India moved the same way next session "
+        f"{gc['big_day_same_direction_pct']}% of the time"
+    )
     ls = report.get("lag_study")
     if ls:
-        print(f"S&P 500 day vs next Nifty session ({ls['sessions']} sessions): corr {ls['next_day_corr']}, "
-              f"explains {ls['r_squared_pct']}%, beta {ls['beta']}; opening gap corr {ls['gap_corr']} vs "
-              f"rest of day {ls['intraday_corr']} ({ls['gap_share_pct']}% of the link is in the gap); "
-              f"by quarter {[(q['quarter'], q['corr']) for q in ls['quarters']]}")
+        print(
+            f"S&P 500 day vs next Nifty session ({ls['sessions']} sessions): corr {ls['next_day_corr']}, "
+            f"explains {ls['r_squared_pct']}%, beta {ls['beta']}; opening gap corr {ls['gap_corr']} vs "
+            f"rest of day {ls['intraday_corr']} ({ls['gap_share_pct']}% of the link is in the gap); "
+            f"by quarter {[(q['quarter'], q['corr']) for q in ls['quarters']]}"
+        )
     for m, sc in (report.get("selection_check") or {}).items():
-        print(f"{m} tracked list vs {sc['index']} members ({sc['members']['stocks']}): median return "
-              f"{sc['tracked']['median_return_pct']}% vs {sc['members']['median_return_pct']}%, median vol "
-              f"{sc['tracked']['median_volatility_pct']}% vs {sc['members']['median_volatility_pct']}%, "
-              f"share rose {sc['tracked']['share_rose_pct']}% vs {sc['members']['share_rose_pct']}%")
+        print(
+            f"{m} tracked list vs {sc['index']} members ({sc['members']['stocks']}): median return "
+            f"{sc['tracked']['median_return_pct']}% vs {sc['members']['median_return_pct']}%, median vol "
+            f"{sc['tracked']['median_volatility_pct']}% vs {sc['members']['median_volatility_pct']}%, "
+            f"share rose {sc['tracked']['share_rose_pct']}% vs {sc['members']['share_rose_pct']}%"
+        )
     print_long(report)
     print(f"Benchmarks: {report['benchmarks_pct']}")
     print(f"Real returns (5% inflation): {report['real_returns_pct']}")

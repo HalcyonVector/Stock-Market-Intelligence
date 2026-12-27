@@ -4,6 +4,7 @@ Central application configuration.
 All settings are read from environment variables (12-factor). A `.env` file is
 loaded automatically in development. Nothing secret is ever hard-coded.
 """
+
 import json
 from functools import lru_cache
 from typing import Literal
@@ -13,9 +14,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(
-        env_file=".env", env_file_encoding="utf-8", extra="ignore"
-    )
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     # --- App ---
     ENV: Literal["dev", "staging", "prod"] = "dev"
@@ -49,10 +48,10 @@ class Settings(BaseSettings):
     # Tuned for free-tier hosting (Upstash 500K cmds/mo).
     # yfinance data is 15min delayed anyway; RSS updates 2-3x/hr;
     # sentiment doesn't shift meaningfully in under an hour.
-    REFRESH_MARKET: int = 1800      # 30 min in-session; backs off off-hours/weekends
-    REFRESH_NEWS: int = 1800        # 30 min
-    REFRESH_SENTIMENT: int = 3600   # 60 min
-    REFRESH_SCORES: int = 10800     # 3 h (derived from quotes + sentiment) -- was
+    REFRESH_MARKET: int = 1800  # 30 min in-session; backs off off-hours/weekends
+    REFRESH_NEWS: int = 1800  # 30 min
+    REFRESH_SENTIMENT: int = 3600  # 60 min
+    REFRESH_SCORES: int = 10800  # 3 h (derived from quotes + sentiment) -- was
     # 60 min; discovery.scan is a full ~115-symbol quote+candle sweep, one of
     # three (with sector/heatmap) hitting Redis per symbol every cycle, and
     # hourly was most of the Upstash command budget.
@@ -63,8 +62,8 @@ class Settings(BaseSettings):
     # provider rate limits refreshing data that isn't moving. Set both to 1 to
     # disable and refresh at a constant cadence around the clock.
     SCHEDULE_MARKET_AWARE: bool = True
-    OFFHOURS_BACKOFF: float = 4.0    # weekday, outside 09:30–16:00 ET
-    WEEKEND_BACKOFF: float = 12.0    # Saturday / Sunday
+    OFFHOURS_BACKOFF: float = 4.0  # weekday, outside 09:30–16:00 ET
+    WEEKEND_BACKOFF: float = 12.0  # Saturday / Sunday
 
     # --- In-process refresh loop (main.py) ---
     # `_periodic_market_refresh` keeps the LiveFeed, movers cache and price

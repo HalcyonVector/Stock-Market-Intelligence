@@ -24,7 +24,12 @@ class BacktestRequest(BaseModel):
 @router.post("")
 async def run_backtest(body: BacktestRequest):
     """Run a strategy backtest on a symbol."""
-    return {"data": await backtest_strategy(
-        body.symbol, body.strategy, body.params,
-        body.initial_capital, body.lookback,
-    )}
+    return {
+        "data": await backtest_strategy(
+            body.symbol,
+            body.strategy,
+            body.params,
+            body.initial_capital,
+            body.lookback,
+        )
+    }

@@ -21,6 +21,7 @@ alongside a freshness timestamp:
 The request path therefore never blocks on a universe scan. The scan only ever
 runs in the background (startup warm, the keep-alive cron or the refresh loop).
 """
+
 from __future__ import annotations
 
 import asyncio

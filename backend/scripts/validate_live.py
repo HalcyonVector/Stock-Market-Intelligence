@@ -8,6 +8,7 @@ plus an RSS news count and (if keys present) Reddit/Trends sentiment.
 This exists because the build sandbox blocks outbound calls to Yahoo/CNBC; run it
 locally or in your deployment to confirm coverage for your universe.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -26,8 +27,7 @@ async def main() -> None:
     for sym in TICKERS:
         q = await providers.market.quote(sym)
         # Mock prices are seeded 20..500; a real fetch usually differs + has currency.
-        print(f"{sym:<10}{q.price:>12}{q.change_pct:>9}{q.currency:>5}  "
-              f"(mock-fallback if values look synthetic)")
+        print(f"{sym:<10}{q.price:>12}{q.change_pct:>9}{q.currency:>5}  (mock-fallback if values look synthetic)")
 
     news = await providers.news.latest("AAPL", limit=5)
     print(f"\nRSS news for AAPL: {len(news)} items")

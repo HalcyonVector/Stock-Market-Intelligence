@@ -3,7 +3,13 @@ from pydantic import BaseModel
 from typing import Optional
 
 from app.services.safe_invest import (
-    RATES_AS_OF, RATES_VALID_UNTIL, RISK_PROFILES, sip_calculator, goal_planner, ai_advise, allocation_calc,
+    RATES_AS_OF,
+    RATES_VALID_UNTIL,
+    RISK_PROFILES,
+    sip_calculator,
+    goal_planner,
+    ai_advise,
+    allocation_calc,
     get_instruments,
 )
 
@@ -73,6 +79,7 @@ class AllocationItem(BaseModel):
     instrument_id: str
     pct: float
 
+
 class AllocationRequest(BaseModel):
     total_monthly: float = 1000
     allocations: list[AllocationItem]
@@ -80,16 +87,19 @@ class AllocationRequest(BaseModel):
     country: str = "IN"
     lump_sum: float = 0
 
+
 @router.post("/allocate")
 async def allocate(body: AllocationRequest):
     """Calculate combined returns from a multi-instrument allocation."""
-    return {"data": allocation_calc(
-        body.total_monthly,
-        [a.model_dump() for a in body.allocations],
-        body.years,
-        body.country,
-        lump_sum=body.lump_sum,
-    )}
+    return {
+        "data": allocation_calc(
+            body.total_monthly,
+            [a.model_dump() for a in body.allocations],
+            body.years,
+            body.country,
+            lump_sum=body.lump_sum,
+        )
+    }
 
 
 class AdvisorRequest(BaseModel):
@@ -103,10 +113,13 @@ class AdvisorRequest(BaseModel):
 @router.post("/advise")
 async def advise(body: AdvisorRequest):
     """AI-powered investment advice for beginners."""
-    response = await ai_advise(body.question, {
-        "risk_profile": body.risk_profile,
-        "monthly_amount": body.monthly_amount,
-        "country": body.country,
-        "age": body.age,
-    })
+    response = await ai_advise(
+        body.question,
+        {
+            "risk_profile": body.risk_profile,
+            "monthly_amount": body.monthly_amount,
+            "country": body.country,
+            "age": body.age,
+        },
+    )
     return {"data": {"answer": response}}

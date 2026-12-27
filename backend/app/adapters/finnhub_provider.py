@@ -4,6 +4,7 @@ Finnhub.io provider — free tier: 60 calls/min.
 Covers: quotes, company profiles, market news, basic financials.
 Requires FINNHUB_API_KEY in env.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -12,7 +13,12 @@ from datetime import datetime, timedelta, timezone
 import httpx
 
 from app.adapters.base import (
-    Candle, CompanyProfile, MarketDataProvider, NewsItem, NewsProvider, Quote,
+    Candle,
+    CompanyProfile,
+    MarketDataProvider,
+    NewsItem,
+    NewsProvider,
+    Quote,
 )
 from app.adapters.mock import _UNIVERSE
 from app.core.config import settings
@@ -43,7 +49,8 @@ class FinnhubMarketProvider(MarketDataProvider):
         prev = d.get("pc") or price
         market = next((m for m, s in _UNIVERSE.items() if symbol in s), "US")
         return Quote(
-            symbol=symbol, price=round(price, 2),
+            symbol=symbol,
+            price=round(price, 2),
             change=round(d.get("d") or (price - prev), 2),
             change_pct=round(d.get("dp") or ((price - prev) / prev * 100 if prev else 0), 2),
             volume=0,  # Finnhub quote endpoint doesn't return volume
@@ -70,9 +77,7 @@ class FinnhubMarketProvider(MarketDataProvider):
         # returns HTTP 403 for free keys (see logs). Don't waste a request or
         # pollute logs with 403s — skip immediately so the chain moves on to the
         # next provider (Stooq / Alpha Vantage).
-        raise NotImplementedError(
-            "Finnhub /stock/candle requires a paid plan; skipped in fallback chain"
-        )
+        raise NotImplementedError("Finnhub /stock/candle requires a paid plan; skipped in fallback chain")
 
     async def profile(self, symbol: str) -> CompanyProfile:
         async with httpx.AsyncClient(timeout=10) as client:
@@ -126,14 +131,16 @@ class FinnhubNewsProvider(NewsProvider):
 
         items = []
         for d in data[:limit]:
-            items.append(NewsItem(
-                symbol=symbol,
-                headline=d.get("headline", ""),
-                url=d.get("url", ""),
-                source=d.get("source", "Finnhub"),
-                published_at=datetime.fromtimestamp(d.get("datetime", 0), tz=timezone.utc),
-                summary=d.get("summary", "")[:300],
-            ))
+            items.append(
+                NewsItem(
+                    symbol=symbol,
+                    headline=d.get("headline", ""),
+                    url=d.get("url", ""),
+                    source=d.get("source", "Finnhub"),
+                    published_at=datetime.fromtimestamp(d.get("datetime", 0), tz=timezone.utc),
+                    summary=d.get("summary", "")[:300],
+                )
+            )
         return items
 
 

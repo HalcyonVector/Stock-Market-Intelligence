@@ -6,6 +6,7 @@ goal planner, and AI-powered personalized advice.
 
 Supports India (default) and US instruments.
 """
+
 from __future__ import annotations
 
 import json
@@ -811,6 +812,7 @@ INSTRUMENTS = {
     },
 }
 
+
 async def get_instruments(country: str = "IN") -> dict:
     """Static instrument table for ``country``, with live-rate overlays applied
     wherever a free public feed exists (see ``app.services.live_rates``).
@@ -837,8 +839,12 @@ async def get_instruments(country: str = "IN") -> dict:
             inst.setdefault("rate_as_of", None)
         out.append(inst)
 
-    return {"currency": base["currency"], "instruments": out,
-            "rates_as_of": RATES_AS_OF, "rates_valid_until": RATES_VALID_UNTIL}
+    return {
+        "currency": base["currency"],
+        "instruments": out,
+        "rates_as_of": RATES_AS_OF,
+        "rates_valid_until": RATES_VALID_UNTIL,
+    }
 
 
 RISK_PROFILES = [
@@ -847,7 +853,22 @@ RISK_PROFILES = [
         "name": "Ultra Safe (Zero Loss)",
         "description": "You cannot afford to lose even ₹1. Only government-backed instruments.",
         "max_risk": "zero",
-        "instruments_in": ["ppf", "fd", "rd", "nsc", "kvp", "pomis", "potd", "scss", "ssy", "epf", "post_office_savings", "tax_saver_fd", "post_office_rd", "mssc"],
+        "instruments_in": [
+            "ppf",
+            "fd",
+            "rd",
+            "nsc",
+            "kvp",
+            "pomis",
+            "potd",
+            "scss",
+            "ssy",
+            "epf",
+            "post_office_savings",
+            "tax_saver_fd",
+            "post_office_rd",
+            "mssc",
+        ],
         "instruments_us": ["hysa", "treasury", "cd", "ibond", "eebond", "brokered_cd"],
         "suggested_split": {"guaranteed": 100},
     },
@@ -856,7 +877,22 @@ RISK_PROFILES = [
         "name": "Conservative (Minimal Risk)",
         "description": "Okay with tiny fluctuations but want 95%+ safety. Liquid/debt funds acceptable.",
         "max_risk": "very_low",
-        "instruments_in": ["ppf", "fd", "rd", "nsc", "kvp", "pomis", "potd", "liquid_fund", "debt_fund", "sgb", "sfb_fd", "overnight_fund", "ultra_short_fund", "arbitrage_fund"],
+        "instruments_in": [
+            "ppf",
+            "fd",
+            "rd",
+            "nsc",
+            "kvp",
+            "pomis",
+            "potd",
+            "liquid_fund",
+            "debt_fund",
+            "sgb",
+            "sfb_fd",
+            "overnight_fund",
+            "ultra_short_fund",
+            "arbitrage_fund",
+        ],
         "instruments_us": ["hysa", "treasury", "money_market", "cd", "bond_etf", "tips"],
         "suggested_split": {"guaranteed": 70, "low_risk": 30},
     },
@@ -865,7 +901,22 @@ RISK_PROFILES = [
         "name": "Balanced Safe (Small Risk for Better Returns)",
         "description": "Can tolerate small short-term dips for better long-term growth. 3+ year horizon.",
         "max_risk": "low",
-        "instruments_in": ["ppf", "fd", "nsc", "kvp", "liquid_fund", "debt_fund", "sgb", "nps", "elss", "gilt_fund", "banking_psu_fund", "corporate_bond_fund", "hybrid_conservative", "corporate_fd"],
+        "instruments_in": [
+            "ppf",
+            "fd",
+            "nsc",
+            "kvp",
+            "liquid_fund",
+            "debt_fund",
+            "sgb",
+            "nps",
+            "elss",
+            "gilt_fund",
+            "banking_psu_fund",
+            "corporate_bond_fund",
+            "hybrid_conservative",
+            "corporate_fd",
+        ],
         "instruments_us": ["hysa", "treasury", "money_market", "bond_etf", "cd", "municipal_bond"],
         "suggested_split": {"guaranteed": 50, "low_risk": 30, "moderate": 20},
     },
@@ -874,7 +925,17 @@ RISK_PROFILES = [
         "name": "Growth (Long-Term Wealth Building)",
         "description": "5+ year horizon. Can handle market ups and downs for higher returns.",
         "max_risk": "medium",
-        "instruments_in": ["ppf", "nsc", "liquid_fund", "debt_fund", "elss", "index_fund", "sgb", "nps", "multi_asset_fund"],
+        "instruments_in": [
+            "ppf",
+            "nsc",
+            "liquid_fund",
+            "debt_fund",
+            "elss",
+            "index_fund",
+            "sgb",
+            "nps",
+            "multi_asset_fund",
+        ],
         "instruments_us": ["hysa", "treasury", "bond_etf", "sp500_etf", "corporate_bond_etf"],
         "suggested_split": {"guaranteed": 20, "low_risk": 30, "moderate": 50},
     },
@@ -883,12 +944,13 @@ RISK_PROFILES = [
 
 # ── SIP Calculator ───────────────────────────────────────────────────────────
 
+
 def sip_calculator(
     monthly_amount: float,
     annual_rate: float,
     years: int,
     step_up_pct: float = 0,  # annual increase in SIP amount
-    lump_sum: float = 0,     # one-time amount invested upfront
+    lump_sum: float = 0,  # one-time amount invested upfront
 ) -> dict:
     """Calculate returns for a one-time lump sum plus a monthly SIP.
 
@@ -908,19 +970,23 @@ def sip_calculator(
     for month in range(1, months + 1):
         # Annual step-up
         if step_up_pct > 0 and month > 1 and (month - 1) % 12 == 0:
-            current_sip *= (1 + step_up_pct / 100)
+            current_sip *= 1 + step_up_pct / 100
 
         total_invested += current_sip
         current_value = (current_value + current_sip) * (1 + monthly_rate)
 
         if month % 12 == 0:
-            yearly_data.append({
-                "year": month // 12,
-                "invested": round(total_invested),
-                "value": round(current_value),
-                "gains": round(current_value - total_invested),
-                "gains_pct": round((current_value - total_invested) / total_invested * 100, 1) if total_invested > 0 else 0,
-            })
+            yearly_data.append(
+                {
+                    "year": month // 12,
+                    "invested": round(total_invested),
+                    "value": round(current_value),
+                    "gains": round(current_value - total_invested),
+                    "gains_pct": round((current_value - total_invested) / total_invested * 100, 1)
+                    if total_invested > 0
+                    else 0,
+                }
+            )
 
     return {
         "monthly_sip": round(monthly_amount),
@@ -963,12 +1029,13 @@ def goal_planner(
 
 # ── Allocation Calculator ────────────────────────────────────────────────────
 
+
 def allocation_calc(
     total_monthly: float,
     allocations: list[dict],  # [{"instrument_id": "ppf", "pct": 50}, ...]
     years: int,
     country: str = "IN",
-    lump_sum: float = 0,      # one-time amount invested upfront, split by the same pcts
+    lump_sum: float = 0,  # one-time amount invested upfront, split by the same pcts
 ) -> dict:
     """Calculate combined returns from a multi-instrument allocation.
 
@@ -1015,21 +1082,23 @@ def allocation_calc(
             combined_yearly[y]["invested"] += yd["invested"]
             combined_yearly[y]["value"] += yd["value"]
 
-        results.append({
-            "instrument_id": alloc["instrument_id"],
-            "name": inst["name"],
-            "risk": inst["risk"],
-            "rate": rate,
-            "pct": pct,
-            "monthly": round(monthly),
-            "lump_sum": round(inst_lump),
-            "invested": sip["total_invested"],
-            "final_value": sip["final_value"],
-            "gains": sip["total_gains"],
-            # Withdrawal / access info
-            "lock_in": inst.get("lock_in", "—"),
-            "liquidity": inst.get("liquidity", "medium"),
-        })
+        results.append(
+            {
+                "instrument_id": alloc["instrument_id"],
+                "name": inst["name"],
+                "risk": inst["risk"],
+                "rate": rate,
+                "pct": pct,
+                "monthly": round(monthly),
+                "lump_sum": round(inst_lump),
+                "invested": sip["total_invested"],
+                "final_value": sip["final_value"],
+                "gains": sip["total_gains"],
+                # Withdrawal / access info
+                "lock_in": inst.get("lock_in", "—"),
+                "liquidity": inst.get("liquidity", "medium"),
+            }
+        )
 
     yearly = sorted(combined_yearly.values(), key=lambda x: x["year"])
     for yd in yearly:
@@ -1107,18 +1176,28 @@ async def ai_advise(question: str, context: dict) -> str:
 - Country: {country}
 - Age/Status: {age}
 - Monthly budget: {currency}{monthly}
-- Risk profile: {profile_info['name']} — {profile_info['description']}
-- Suitable instruments: {', '.join(profile_info.get(f'instruments_{country.lower()}', profile_info.get('instruments_in', [])))}
+- Risk profile: {profile_info["name"]} — {profile_info["description"]}
+- Suitable instruments: {
+        ", ".join(profile_info.get(f"instruments_{country.lower()}", profile_info.get("instruments_in", [])))
+    }
 
 Available instruments in their country:
-{json.dumps([{
-    'name': i['name'],
-    'risk': i['risk'],
-    'current_rate': i['current_rate'],
-    'where_to_invest': i['where_to_invest'],
-    'ideal_for': i['ideal_for'],
-    'tax_benefit': i['tax_benefit'],
-} for i in instruments['instruments']], indent=2)}
+{
+        json.dumps(
+            [
+                {
+                    "name": i["name"],
+                    "risk": i["risk"],
+                    "current_rate": i["current_rate"],
+                    "where_to_invest": i["where_to_invest"],
+                    "ideal_for": i["ideal_for"],
+                    "tax_benefit": i["tax_benefit"],
+                }
+                for i in instruments["instruments"]
+            ],
+            indent=2,
+        )
+    }
 
 User's question: {question}
 

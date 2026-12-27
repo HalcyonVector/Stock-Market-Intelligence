@@ -5,6 +5,7 @@
 2. YFinanceMarketProvider returned mock data on failure, so the fallback chain
    treated it as a success and never tried Stooq/Finnhub/Alpha Vantage.
 """
+
 import asyncio
 from datetime import datetime, timezone
 from types import SimpleNamespace
@@ -73,7 +74,7 @@ def test_groq_switches_off_retired_model(monkeypatch):
     client = _Client(retired={"llama-3.3-70b-versatile"}, available=["openai/gpt-oss-120b", "whisper-large-v3"])
     p = _groq(monkeypatch, client)
     out = _run(p.explain("sys", "prompt"))
-    assert out == "Real AI answer."                              # <think> stripped
+    assert out == "Real AI answer."  # <think> stripped
     models = [m for m, _ in client.chat.completions.calls]
     assert models == ["llama-3.3-70b-versatile", "openai/gpt-oss-120b"]
     assert client.chat.completions.calls[1][1] == {"reasoning_effort": "low"}
@@ -84,8 +85,10 @@ def test_groq_switches_off_retired_model(monkeypatch):
 
 
 def test_groq_falls_back_to_mock_and_reports_degraded(monkeypatch):
-    client = _Client(retired={"llama-3.3-70b-versatile", "openai/gpt-oss-120b", "qwen/qwen3.6-27b",
-                              "openai/gpt-oss-20b"}, available=[])
+    client = _Client(
+        retired={"llama-3.3-70b-versatile", "openai/gpt-oss-120b", "qwen/qwen3.6-27b", "openai/gpt-oss-20b"},
+        available=[],
+    )
     p = _groq(monkeypatch, client)
     out = _run(p.explain("sys", "prompt"))
     assert "Mock mode" in out
@@ -95,8 +98,18 @@ def test_groq_falls_back_to_mock_and_reports_degraded(monkeypatch):
 
 # --------------------------------------------------------------- market chain
 def _quote(sym, price):
-    return Quote(symbol=sym, price=price, change=0, change_pct=0.5, volume=1, avg_volume=1,
-                 market_cap=None, currency="USD", market="US", ts=datetime.now(timezone.utc))
+    return Quote(
+        symbol=sym,
+        price=price,
+        change=0,
+        change_pct=0.5,
+        volume=1,
+        avg_volume=1,
+        market_cap=None,
+        currency="USD",
+        market="US",
+        ts=datetime.now(timezone.utc),
+    )
 
 
 def test_yfinance_raises_inside_chain_instead_of_returning_mock(monkeypatch):

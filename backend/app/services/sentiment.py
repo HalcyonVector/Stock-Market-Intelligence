@@ -2,6 +2,7 @@
 
 Pre-computed in the background and cached in Redis for instant API response.
 """
+
 from __future__ import annotations
 
 import asyncio

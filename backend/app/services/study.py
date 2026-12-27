@@ -3,6 +3,7 @@ Market Study: the README's findings, recomputed weekly by GitHub Actions
 (`scripts/market_findings.py --store`) and stored as one Redis key. The API
 only reads it (at most one Redis GET an hour per server).
 """
+
 from __future__ import annotations
 
 import asyncio

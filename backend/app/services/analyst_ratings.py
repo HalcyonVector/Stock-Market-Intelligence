@@ -7,6 +7,7 @@ These are real published analyst ratings, unlike the app's own discovery
 scores. They change monthly, so the whole set refreshes at most once a day:
 one Finnhub call per US stock a day, paced under the free 60/minute limit.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -33,12 +34,24 @@ def consensus(row: dict) -> dict | None:
     if n < MIN_ANALYSTS:
         return None
     score = (2 * counts["strongBuy"] + counts["buy"] - counts["sell"] - 2 * counts["strongSell"]) / n
-    label = ("Strong Buy" if score >= 1.5 else "Buy" if score >= 0.5
-             else "Hold" if score > -0.5 else "Sell" if score > -1.5 else "Strong Sell")
+    label = (
+        "Strong Buy"
+        if score >= 1.5
+        else "Buy"
+        if score >= 0.5
+        else "Hold"
+        if score > -0.5
+        else "Sell"
+        if score > -1.5
+        else "Strong Sell"
+    )
     return {
         "analysts": n,
-        "strong_buy": counts["strongBuy"], "buy": counts["buy"], "hold": counts["hold"],
-        "sell": counts["sell"], "strong_sell": counts["strongSell"],
+        "strong_buy": counts["strongBuy"],
+        "buy": counts["buy"],
+        "hold": counts["hold"],
+        "sell": counts["sell"],
+        "strong_sell": counts["strongSell"],
         "buy_pct": round((counts["strongBuy"] + counts["buy"]) / n * 100),
         "sell_pct": round((counts["sell"] + counts["strongSell"]) / n * 100),
         "score": round(score, 2),
@@ -56,8 +69,11 @@ def with_change(latest: dict, previous: dict | None) -> dict:
 
 async def _fetch(client: httpx.AsyncClient, symbol: str) -> dict | None:
     try:
-        r = await client.get(f"{BASE}/stock/recommendation", params={"symbol": symbol},
-                             headers={"X-Finnhub-Token": settings.FINNHUB_API_KEY})
+        r = await client.get(
+            f"{BASE}/stock/recommendation",
+            params={"symbol": symbol},
+            headers={"X-Finnhub-Token": settings.FINNHUB_API_KEY},
+        )
         r.raise_for_status()
         periods = sorted(r.json() or [], key=lambda p: p.get("period", ""), reverse=True)
     except Exception as e:  # noqa: BLE001
@@ -90,11 +106,13 @@ async def compute() -> list[dict]:
         return []
     sem = asyncio.Semaphore(2)
     async with httpx.AsyncClient(timeout=10) as client:
+
         async def one(s):
             async with sem:
                 row = await _fetch(client, s)
                 await asyncio.sleep(2.2)  # two workers: ~50 calls/minute, under the free 60
                 return row
+
         rows = await asyncio.gather(*(one(s) for s in _UNIVERSE["US"]))
     return [r for r in rows if r]
 

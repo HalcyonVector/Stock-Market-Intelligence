@@ -7,6 +7,7 @@ quantities and average costs arrive here, and nothing is stored. Prices come
 from the normal quote chain (one batched call), so this costs the same free
 quota as opening a watchlist.
 """
+
 from __future__ import annotations
 
 import re
@@ -59,16 +60,23 @@ async def value(holdings: list[dict], market: str) -> dict:
         price = q.price if q and q.price and not sample else None
         value_now = price * m["quantity"] if price else None
         avg = m["cost"] / m["quantity"] if m["quantity"] else 0
-        rows.append({
-            "symbol": sym, "currency": cur, "quantity": round(m["quantity"], 4),
-            "avg_cost": round(avg, 4), "price": price,
-            "price_source": q.source if q and price else None,
-            "value": round(value_now, 2) if value_now is not None else None,
-            "invested": round(m["cost"], 2),
-            "pnl": round(value_now - m["cost"], 2) if value_now is not None and m["cost"] else None,
-            "pnl_pct": round((value_now - m["cost"]) / m["cost"] * 100, 2) if value_now is not None and m["cost"] else None,
-            "day_change_pct": q.change_pct if price else None,
-        })
+        rows.append(
+            {
+                "symbol": sym,
+                "currency": cur,
+                "quantity": round(m["quantity"], 4),
+                "avg_cost": round(avg, 4),
+                "price": price,
+                "price_source": q.source if q and price else None,
+                "value": round(value_now, 2) if value_now is not None else None,
+                "invested": round(m["cost"], 2),
+                "pnl": round(value_now - m["cost"], 2) if value_now is not None and m["cost"] else None,
+                "pnl_pct": round((value_now - m["cost"]) / m["cost"] * 100, 2)
+                if value_now is not None and m["cost"]
+                else None,
+                "day_change_pct": q.change_pct if price else None,
+            }
+        )
         t = totals.setdefault(cur, {"value": 0.0, "invested": 0.0, "priced": 0, "unpriced": 0})
         if value_now is not None:
             t["value"] += value_now

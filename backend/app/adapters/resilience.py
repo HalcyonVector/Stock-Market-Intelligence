@@ -23,6 +23,7 @@ Everything degrades gracefully: a tripped breaker simply raises
 ``ProviderUnavailable`` so the caller falls through to the next provider in the
 chain (and ultimately to mock data), exactly as a network error would.
 """
+
 from __future__ import annotations
 
 import threading
@@ -51,7 +52,7 @@ class CircuitBreaker:
 
     name: str
     fail_threshold: int = 3
-    cooldown: float = 120.0           # seconds a provider stays "open"
+    cooldown: float = 120.0  # seconds a provider stays "open"
     _failures: int = field(default=0, init=False)
     _opened_at: float | None = field(default=None, init=False)
     _lock: threading.Lock = field(default_factory=threading.Lock, init=False)
@@ -79,8 +80,10 @@ class CircuitBreaker:
             if self._failures >= self.fail_threshold and self._opened_at is None:
                 self._opened_at = time.monotonic()
                 log.warning(
-                    "circuit.open", provider=self.name,
-                    failures=self._failures, cooldown=self.cooldown,
+                    "circuit.open",
+                    provider=self.name,
+                    failures=self._failures,
+                    cooldown=self.cooldown,
                 )
 
     def trip(self, cooldown: float | None = None) -> None:
@@ -156,17 +159,19 @@ def get_yf_session(pool_size: int = 20):
                     return super().send(request, **kwargs)
 
             s = requests.Session()
-            s.headers.update({
-                "User-Agent": (
-                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                    "AppleWebKit/537.36 (KHTML, like Gecko) "
-                    "Chrome/124.0 Safari/537.36"
-                )
-            })
+            s.headers.update(
+                {
+                    "User-Agent": (
+                        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                        "AppleWebKit/537.36 (KHTML, like Gecko) "
+                        "Chrome/124.0 Safari/537.36"
+                    )
+                }
+            )
             adapter = _TimeoutHTTPAdapter(
                 pool_connections=pool_size,
                 pool_maxsize=pool_size,
-                max_retries=0,           # we do our own backoff
+                max_retries=0,  # we do our own backoff
             )
             s.mount("https://", adapter)
             s.mount("http://", adapter)

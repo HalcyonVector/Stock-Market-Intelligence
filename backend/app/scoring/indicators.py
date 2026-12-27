@@ -1,4 +1,5 @@
 """Lightweight technical indicators used to derive ScoreInputs from candles."""
+
 from __future__ import annotations
 
 from statistics import pstdev
@@ -11,7 +12,7 @@ def rsi(closes: list[float], period: int = 14) -> float:
     if len(closes) < period + 1:
         return 50.0
     gains, losses = [], []
-    for a, b in zip(closes[-period - 1:], closes[-period:]):
+    for a, b in zip(closes[-period - 1 :], closes[-period:]):
         diff = b - a
         gains.append(max(diff, 0))
         losses.append(max(-diff, 0))
@@ -25,7 +26,7 @@ def annualised_vol(closes: list[float]) -> float:
     if len(closes) < 2:
         return 0.0
     rets = [(b - a) / a for a, b in zip(closes, closes[1:]) if a]
-    return round(pstdev(rets) * (252 ** 0.5) * 100, 1) if rets else 0.0
+    return round(pstdev(rets) * (252**0.5) * 100, 1) if rets else 0.0
 
 
 def max_drawdown(closes: list[float]) -> float:

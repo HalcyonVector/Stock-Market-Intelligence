@@ -7,6 +7,7 @@ bands. If statsmodels is unavailable or the fit fails to converge, it falls back
 to a lightweight ensemble of a log-linear regression trend and Holt's double
 exponential smoothing so the endpoint always returns a usable forecast.
 """
+
 from __future__ import annotations
 
 import json
@@ -37,7 +38,7 @@ def _linear_forecast(closes: np.ndarray, days_ahead: int) -> dict:
     # Residual standard error
     y_pred = slope * x + intercept
     residuals = y - y_pred
-    se = np.sqrt(np.sum(residuals ** 2) / (n - 2))
+    se = np.sqrt(np.sum(residuals**2) / (n - 2))
 
     # Forecast
     future_x = np.arange(n, n + days_ahead)
@@ -62,7 +63,7 @@ def _linear_forecast(closes: np.ndarray, days_ahead: int) -> dict:
         "upper_80": upper_80.tolist(),
         "lower_80": lower_80.tolist(),
         "trend_annual_pct": round(annual_return, 2),
-        "r_squared": round(1 - np.sum(residuals ** 2) / np.sum((y - y_mean) ** 2), 4),
+        "r_squared": round(1 - np.sum(residuals**2) / np.sum((y - y_mean) ** 2), 4),
     }
 
 
@@ -190,10 +191,7 @@ async def forecast_price(symbol: str, days_ahead: int = 30) -> dict:
         fc_u95, fc_l95 = sarima["upper_95"], sarima["lower_95"]
         fc_u80, fc_l80 = sarima["upper_80"], sarima["lower_80"]
         so = sarima["seasonal_order"]
-        method = (
-            f"SARIMA{tuple(sarima['order'])}{tuple(so[:3])}[{so[3]}] "
-            "seasonal time-series model"
-        )
+        method = f"SARIMA{tuple(sarima['order'])}{tuple(so[:3])}[{so[3]}] seasonal time-series model"
         models = {
             "linear": {
                 "r_squared": linear["r_squared"],
@@ -210,25 +208,14 @@ async def forecast_price(symbol: str, days_ahead: int = 30) -> dict:
     else:
         exp_smooth = _exp_smoothing_forecast(closes, days_ahead)
         # Ensemble: weighted average (linear weights trend, exp weights level).
-        fc_mid = [
-            0.4 * linear["forecast"][i] + 0.6 * exp_smooth["forecast"][i]
-            for i in range(days_ahead)
-        ]
-        fc_u95 = [
-            0.4 * linear["upper_95"][i] + 0.6 * exp_smooth["upper_95"][i]
-            for i in range(days_ahead)
-        ]
-        fc_l95 = [
-            0.4 * linear["lower_95"][i] + 0.6 * exp_smooth["lower_95"][i]
-            for i in range(days_ahead)
-        ]
+        fc_mid = [0.4 * linear["forecast"][i] + 0.6 * exp_smooth["forecast"][i] for i in range(days_ahead)]
+        fc_u95 = [0.4 * linear["upper_95"][i] + 0.6 * exp_smooth["upper_95"][i] for i in range(days_ahead)]
+        fc_l95 = [0.4 * linear["lower_95"][i] + 0.6 * exp_smooth["lower_95"][i] for i in range(days_ahead)]
         fc_u80 = [
-            0.4 * linear["upper_80"][i] + 0.6 * (fc_mid[i] + (fc_u95[i] - fc_mid[i]) * 0.65)
-            for i in range(days_ahead)
+            0.4 * linear["upper_80"][i] + 0.6 * (fc_mid[i] + (fc_u95[i] - fc_mid[i]) * 0.65) for i in range(days_ahead)
         ]
         fc_l80 = [
-            0.4 * linear["lower_80"][i] + 0.6 * (fc_mid[i] - (fc_mid[i] - fc_l95[i]) * 0.65)
-            for i in range(days_ahead)
+            0.4 * linear["lower_80"][i] + 0.6 * (fc_mid[i] - (fc_mid[i] - fc_l95[i]) * 0.65) for i in range(days_ahead)
         ]
         method = "Linear Regression + Holt Exponential Smoothing Ensemble (SARIMA fallback)"
         models = {
@@ -254,21 +241,25 @@ async def forecast_price(symbol: str, days_ahead: int = 30) -> dict:
     hist_start = max(0, len(closes) - 90)
     chart_data = []
     for i in range(hist_start, len(closes)):
-        chart_data.append({
-            "t": timestamps[i][5:],
-            "actual": round(closes[i], 2),
-        })
+        chart_data.append(
+            {
+                "t": timestamps[i][5:],
+                "actual": round(closes[i], 2),
+            }
+        )
 
     # Forecast
     for i in range(days_ahead):
-        chart_data.append({
-            "t": future_dates[i][5:],
-            "forecast": round(fc_mid[i], 2),
-            "upper_95": round(fc_u95[i], 2),
-            "lower_95": round(fc_l95[i], 2),
-            "upper_80": round(fc_u80[i], 2),
-            "lower_80": round(fc_l80[i], 2),
-        })
+        chart_data.append(
+            {
+                "t": future_dates[i][5:],
+                "forecast": round(fc_mid[i], 2),
+                "upper_95": round(fc_u95[i], 2),
+                "lower_95": round(fc_l95[i], 2),
+                "upper_80": round(fc_u80[i], 2),
+                "lower_80": round(fc_l80[i], 2),
+            }
+        )
 
     current_price = float(closes[-1])
     forecast_end = fc_mid[-1]

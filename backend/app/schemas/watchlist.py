@@ -1,4 +1,5 @@
 """Pydantic models for the watchlist API."""
+
 from __future__ import annotations
 
 from pydantic import BaseModel, Field

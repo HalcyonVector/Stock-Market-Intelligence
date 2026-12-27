@@ -6,6 +6,7 @@ dashboard caches and runs the periodic market refresh (all in this process:
 there is no separate worker). Read endpoints work without a database (mock mode),
 which keeps the bar to "running locally" extremely low for a solo engineer.
 """
+
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
@@ -16,8 +17,22 @@ from fastapi.middleware.gzip import GZipMiddleware
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.api.routes import (
-    alerts, auth, backtest, discovery, health, insights, invest, market, paper,
-    portfolio, realtime, screener, sectors, sentiment, stocks, watchlists,
+    alerts,
+    auth,
+    backtest,
+    discovery,
+    health,
+    insights,
+    invest,
+    market,
+    paper,
+    portfolio,
+    realtime,
+    screener,
+    sectors,
+    sentiment,
+    stocks,
+    watchlists,
 )
 from app.core.config import settings
 from app.core.logging import configure_logging, get_logger
@@ -31,8 +46,7 @@ if settings.SENTRY_DSN:
     # quota goes to real crashes.
     import sentry_sdk
 
-    sentry_sdk.init(dsn=settings.SENTRY_DSN, environment=settings.ENV,
-                    traces_sample_rate=0.0, send_default_pii=False)
+    sentry_sdk.init(dsn=settings.SENTRY_DSN, environment=settings.ENV, traces_sample_rate=0.0, send_default_pii=False)
 
 
 async def _warm_caches() -> None:
@@ -98,24 +112,31 @@ async def _seed_livefeed_from_movers(movers: dict | None) -> None:
             change = q.get("change_pct", 0)
 
             # Price tick — always publish so the feed shows something
-            await publish_event(CH_PRICE_TICKS, {
-                "symbol": sym, "price": q.get("price"),
-                "change_pct": change,
-                "ts": datetime.now(timezone.utc).isoformat(),
-            })
+            await publish_event(
+                CH_PRICE_TICKS,
+                {
+                    "symbol": sym,
+                    "price": q.get("price"),
+                    "change_pct": change,
+                    "ts": datetime.now(timezone.utc).isoformat(),
+                },
+            )
 
             # Unusual activity — only for big moves / volume spikes
             vol_ratio = q.get("volume", 0) / q.get("avg_volume", 1) if q.get("avg_volume") else 1.0
             if abs(change) >= 5 or vol_ratio >= 3:
                 events += 1
-                await publish_event(CH_MARKET_EVENTS, {
-                    "type": "unusual_activity",
-                    "symbol": sym,
-                    "change_pct": change,
-                    "volume_ratio": round(vol_ratio, 2),
-                    "severity": "high" if abs(change) >= 8 else "medium",
-                    "ts": datetime.now(timezone.utc).isoformat(),
-                })
+                await publish_event(
+                    CH_MARKET_EVENTS,
+                    {
+                        "type": "unusual_activity",
+                        "symbol": sym,
+                        "change_pct": change,
+                        "volume_ratio": round(vol_ratio, 2),
+                        "severity": "high" if abs(change) >= 8 else "medium",
+                        "ts": datetime.now(timezone.utc).isoformat(),
+                    },
+                )
     log.info("livefeed.seed", ticks=len(seen), events=events)
 
 
@@ -141,21 +162,29 @@ async def _publish_market_events() -> list:
     has_listeners = bool(manager._sockets)
     for q in quotes:
         if has_listeners:
-            await publish_event(CH_PRICE_TICKS, {
-                "symbol": q.symbol, "price": q.price, "change_pct": q.change_pct,
-                "ts": datetime.now(timezone.utc).isoformat(),
-            })
+            await publish_event(
+                CH_PRICE_TICKS,
+                {
+                    "symbol": q.symbol,
+                    "price": q.price,
+                    "change_pct": q.change_pct,
+                    "ts": datetime.now(timezone.utc).isoformat(),
+                },
+            )
         vol_ratio = q.volume / q.avg_volume if q.avg_volume else 1.0
         if abs(q.change_pct) >= 5 or vol_ratio >= 3:
             events += 1
-            await publish_event(CH_MARKET_EVENTS, {
-                "type": "unusual_activity",
-                "symbol": q.symbol,
-                "change_pct": q.change_pct,
-                "volume_ratio": round(vol_ratio, 2),
-                "severity": "high" if abs(q.change_pct) >= 8 else "medium",
-                "ts": datetime.now(timezone.utc).isoformat(),
-            })
+            await publish_event(
+                CH_MARKET_EVENTS,
+                {
+                    "type": "unusual_activity",
+                    "symbol": q.symbol,
+                    "change_pct": q.change_pct,
+                    "volume_ratio": round(vol_ratio, 2),
+                    "severity": "high" if abs(q.change_pct) >= 8 else "medium",
+                    "ts": datetime.now(timezone.utc).isoformat(),
+                },
+            )
     log.info("livefeed.publish", symbols=len(syms), events=events)
     return quotes
 
@@ -187,12 +216,14 @@ async def _periodic_market_refresh() -> None:
             # Re-warm the movers cache from the quotes just fetched above,
             # instead of compute_movers() re-fetching the whole universe again.
             from app.services import market as market_svc
+
             await market_svc.write_movers_from_quotes(quotes, settings.DEFAULT_MARKET)
         except Exception as e:
             log.warning("periodic.refresh.failed", error=str(e))
         try:
             # Fire any price alerts that crossed their threshold.
             from app.services.alerts import check_all_users
+
             await check_all_users()
         except Exception as e:
             log.warning("periodic.alerts.failed", error=str(e))
@@ -208,6 +239,7 @@ async def lifespan(app: FastAPI):
         try:
             from app.db.session import engine
             from app.models.entities import Base
+
             async with engine.begin() as conn:
                 await conn.run_sync(Base.metadata.create_all)
             log.info("tables.ready")
@@ -218,6 +250,7 @@ async def lifespan(app: FastAPI):
     # Pre-warm all dashboard caches so the first browser visit sees data
     # immediately.
     import asyncio
+
     asyncio.create_task(_warm_caches())
 
     # Periodic market refresh loop — keeps the LiveFeed WebSocket card alive
@@ -276,9 +309,7 @@ class CacheControlMiddleware(BaseHTTPMiddleware):
             # Matches the frontend's 2 min refetch interval; stale-while-
             # revalidate lets the edge keep serving instantly while it
             # refreshes in the background instead of blocking on Render.
-            response.headers["Cache-Control"] = (
-                "public, max-age=120, stale-while-revalidate=600"
-            )
+            response.headers["Cache-Control"] = "public, max-age=120, stale-while-revalidate=600"
         return response
 
 
@@ -293,7 +324,22 @@ app.add_middleware(
 )
 
 api = settings.API_V1_PREFIX
-for r in (market, discovery, stocks, sentiment, sectors, insights, portfolio, auth, watchlists, screener, backtest, alerts, invest, paper):
+for r in (
+    market,
+    discovery,
+    stocks,
+    sentiment,
+    sectors,
+    insights,
+    portfolio,
+    auth,
+    watchlists,
+    screener,
+    backtest,
+    alerts,
+    invest,
+    paper,
+):
     app.include_router(r.router, prefix=api)
 app.include_router(realtime.router, prefix=api)
 app.include_router(health.router)

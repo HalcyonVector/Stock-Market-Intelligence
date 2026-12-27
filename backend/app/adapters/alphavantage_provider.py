@@ -4,6 +4,7 @@ Alpha Vantage provider — free tier: 25 calls/day (500 with premium key).
 Last-resort fallback. Only used when yfinance AND Finnhub fail.
 Requires ALPHAVANTAGE_API_KEY in env.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -12,7 +13,10 @@ from datetime import datetime, timezone
 import httpx
 
 from app.adapters.base import (
-    Candle, CompanyProfile, MarketDataProvider, Quote,
+    Candle,
+    CompanyProfile,
+    MarketDataProvider,
+    Quote,
 )
 from app.adapters.mock import _UNIVERSE
 from app.adapters.resilience import get_async_client, get_breaker
@@ -38,8 +42,7 @@ def _check_quota(data: dict) -> None:
     if not isinstance(data, dict):
         return
     msg = data.get("Note") or data.get("Information") or data.get("Error Message")
-    if msg and any(k in msg.lower() for k in
-                   ("frequency", "thank you", "25 requests", "premium", "rate limit")):
+    if msg and any(k in msg.lower() for k in ("frequency", "thank you", "25 requests", "premium", "rate limit")):
         _av_breaker().trip(cooldown=_AV_QUOTA_COOLDOWN)
         raise ValueError(f"Alpha Vantage quota hit: {msg[:80]}")
 
@@ -50,11 +53,14 @@ class AlphaVantageMarketProvider(MarketDataProvider):
     async def quote(self, symbol: str) -> Quote:
         _av_breaker().guard()
         client = get_async_client("alphavantage", timeout=15)
-        r = await client.get(BASE, params={
-            "function": "GLOBAL_QUOTE",
-            "symbol": symbol,
-            "apikey": settings.ALPHAVANTAGE_API_KEY,
-        })
+        r = await client.get(
+            BASE,
+            params={
+                "function": "GLOBAL_QUOTE",
+                "symbol": symbol,
+                "apikey": settings.ALPHAVANTAGE_API_KEY,
+            },
+        )
         r.raise_for_status()
         data = r.json()
         _check_quota(data)
@@ -68,7 +74,8 @@ class AlphaVantageMarketProvider(MarketDataProvider):
         market = next((m for m, s in _UNIVERSE.items() if symbol in s), "US")
 
         return Quote(
-            symbol=symbol, price=round(price, 2),
+            symbol=symbol,
+            price=round(price, 2),
             change=round(float(gq.get("09. change", 0) or 0), 2),
             change_pct=round(float(gq.get("10. change percent", "0").replace("%", "") or 0), 2),
             volume=int(gq.get("06. volume", 0) or 0),
@@ -115,25 +122,30 @@ class AlphaVantageMarketProvider(MarketDataProvider):
 
         candles = []
         for date_str, ohlcv in list(data[ts_key].items())[:lookback]:
-            candles.append(Candle(
-                ts=datetime.fromisoformat(date_str).replace(tzinfo=timezone.utc),
-                open=round(float(ohlcv.get("1. open", 0)), 2),
-                high=round(float(ohlcv.get("2. high", 0)), 2),
-                low=round(float(ohlcv.get("3. low", 0)), 2),
-                close=round(float(ohlcv.get("4. close", 0)), 2),
-                volume=int(float(ohlcv.get("5. volume", 0))),
-            ))
+            candles.append(
+                Candle(
+                    ts=datetime.fromisoformat(date_str).replace(tzinfo=timezone.utc),
+                    open=round(float(ohlcv.get("1. open", 0)), 2),
+                    high=round(float(ohlcv.get("2. high", 0)), 2),
+                    low=round(float(ohlcv.get("3. low", 0)), 2),
+                    close=round(float(ohlcv.get("4. close", 0)), 2),
+                    volume=int(float(ohlcv.get("5. volume", 0))),
+                )
+            )
         candles.reverse()  # AV returns newest first
         return candles
 
     async def profile(self, symbol: str) -> CompanyProfile:
         _av_breaker().guard()
         client = get_async_client("alphavantage", timeout=15)
-        r = await client.get(BASE, params={
-            "function": "OVERVIEW",
-            "symbol": symbol,
-            "apikey": settings.ALPHAVANTAGE_API_KEY,
-        })
+        r = await client.get(
+            BASE,
+            params={
+                "function": "OVERVIEW",
+                "symbol": symbol,
+                "apikey": settings.ALPHAVANTAGE_API_KEY,
+            },
+        )
         r.raise_for_status()
         d = r.json()
         _check_quota(d)

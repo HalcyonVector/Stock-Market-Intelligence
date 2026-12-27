@@ -11,6 +11,7 @@ which is why this lives here.
 
 Free-tier cost: 1 Upstash command per run.
 """
+
 from __future__ import annotations
 
 import json
@@ -67,9 +68,16 @@ def main() -> int:
     if not events:
         print("no events fetched; keeping the previous data", file=sys.stderr)
         return 1
-    r.set(KEY, json.dumps({
-        "updated": datetime.now(timezone.utc).isoformat(), "events": events,
-    }, separators=(",", ":")))
+    r.set(
+        KEY,
+        json.dumps(
+            {
+                "updated": datetime.now(timezone.utc).isoformat(),
+                "events": events,
+            },
+            separators=(",", ":"),
+        ),
+    )
     print(f"stored events for {len(events)}/{len(syms)} symbols")
     return 0
 

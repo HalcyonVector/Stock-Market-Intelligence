@@ -9,6 +9,7 @@ breakdowns directly — nothing is a black box.
 All scores are normalised to 0..100 (except sentiment which is signed -100..100)
 so they can be combined and compared across symbols and markets.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -22,7 +23,7 @@ def _clamp(x: float, lo: float = 0.0, hi: float = 100.0) -> float:
 class ScoreResult:
     name: str
     value: float
-    confidence: float                       # 0..1
+    confidence: float  # 0..1
     weights: dict[str, float]
     contributions: dict[str, float]
     inputs: dict[str, float]
@@ -33,22 +34,23 @@ class ScoreResult:
 @dataclass
 class ScoreInputs:
     change_pct: float = 0.0
-    volume_ratio: float = 1.0               # volume / avg_volume
+    volume_ratio: float = 1.0  # volume / avg_volume
     rsi: float = 50.0
-    return_20d: float = 0.0                  # pct
-    rel_strength: float = 0.0                # vs sector/index, pct
-    sentiment_score: float = 0.0            # -1..1
-    sentiment_growth: float = 0.0           # pct
+    return_20d: float = 0.0  # pct
+    rel_strength: float = 0.0  # vs sector/index, pct
+    sentiment_score: float = 0.0  # -1..1
+    sentiment_growth: float = 0.0  # pct
     mention_volume: int = 0
-    attention: float = 0.0                   # 0..100
-    inst_flow: float = 0.0                   # net institutional flow, normalised -1..1
+    attention: float = 0.0  # 0..100
+    inst_flow: float = 0.0  # net institutional flow, normalised -1..1
     beta: float = 1.0
-    volatility: float = 0.0                  # annualised pct
-    drawdown: float = 0.0                    # pct (positive number)
-    data_completeness: float = 1.0          # 0..1, fraction of inputs present
+    volatility: float = 0.0  # annualised pct
+    drawdown: float = 0.0  # pct (positive number)
+    data_completeness: float = 1.0  # 0..1, fraction of inputs present
 
 
 # --- Individual scorers -----------------------------------------------------
+
 
 def momentum_score(i: ScoreInputs) -> ScoreResult:
     weights = {"change_pct": 0.30, "return_20d": 0.30, "volume_ratio": 0.20, "rsi": 0.20}
@@ -64,14 +66,14 @@ def momentum_score(i: ScoreInputs) -> ScoreResult:
         f"Momentum {val:.0f}/100 driven by a {i.change_pct:+.1f}% move, "
         f"{i.return_20d:+.1f}% 20-day return and {i.volume_ratio:.1f}x average volume."
     )
-    return ScoreResult("momentum", round(val, 1), i.data_completeness, weights, c,
-                       i.__dict__.copy(), expl, formula)
+    return ScoreResult("momentum", round(val, 1), i.data_completeness, weights, c, i.__dict__.copy(), expl, formula)
 
 
 def sentiment_score(i: ScoreInputs) -> ScoreResult:
     weights = {"sentiment_score": 0.5, "sentiment_growth": 0.3, "attention": 0.2}
     formula = "100*(0.5*sentiment + 0.3*tanh(growth) + 0.2*attention_norm)"
     import math
+
     c = {
         "sentiment_score": i.sentiment_score * 100 * weights["sentiment_score"],
         "sentiment_growth": math.tanh(i.sentiment_growth / 100) * 100 * weights["sentiment_growth"],
@@ -83,8 +85,7 @@ def sentiment_score(i: ScoreInputs) -> ScoreResult:
         f"Retail sentiment is {mood} ({val:+.0f}). Net tone {i.sentiment_score:+.2f}, "
         f"mention growth {i.sentiment_growth:+.0f}%, attention {i.attention:.0f}/100."
     )
-    return ScoreResult("sentiment", round(val, 1), i.data_completeness, weights, c,
-                       i.__dict__.copy(), expl, formula)
+    return ScoreResult("sentiment", round(val, 1), i.data_completeness, weights, c, i.__dict__.copy(), expl, formula)
 
 
 def risk_score(i: ScoreInputs) -> ScoreResult:
@@ -103,26 +104,22 @@ def risk_score(i: ScoreInputs) -> ScoreResult:
         f"Risk {val:.0f}/100 ({band}). Volatility {i.volatility:.0f}%, beta {i.beta:.2f}, "
         f"max drawdown {i.drawdown:.0f}%."
     )
-    return ScoreResult("risk", round(val, 1), i.data_completeness, weights, c,
-                       i.__dict__.copy(), expl, formula)
+    return ScoreResult("risk", round(val, 1), i.data_completeness, weights, c, i.__dict__.copy(), expl, formula)
 
 
 def attention_score(i: ScoreInputs) -> ScoreResult:
     weights = {"mention_volume": 0.4, "sentiment_growth": 0.4, "attention": 0.2}
     formula = "0.4*log_mentions + 0.4*growth_norm + 0.2*attention"
     import math
+
     c = {
         "mention_volume": _clamp(math.log10(max(i.mention_volume, 1)) * 25) * weights["mention_volume"],
         "sentiment_growth": _clamp(50 + i.sentiment_growth / 6) * weights["sentiment_growth"],
         "attention": _clamp(i.attention) * weights["attention"],
     }
     val = _clamp(sum(c.values()))
-    expl = (
-        f"Market attention {val:.0f}/100 from {i.mention_volume:,} mentions "
-        f"growing {i.sentiment_growth:+.0f}%."
-    )
-    return ScoreResult("attention", round(val, 1), i.data_completeness, weights, c,
-                       i.__dict__.copy(), expl, formula)
+    expl = f"Market attention {val:.0f}/100 from {i.mention_volume:,} mentions growing {i.sentiment_growth:+.0f}%."
+    return ScoreResult("attention", round(val, 1), i.data_completeness, weights, c, i.__dict__.copy(), expl, formula)
 
 
 def opportunity_score(i: ScoreInputs) -> ScoreResult:
@@ -132,20 +129,21 @@ def opportunity_score(i: ScoreInputs) -> ScoreResult:
     Opportunity Radar and homepage rankings.
     """
     mom = momentum_score(i).value
-    sen = (sentiment_score(i).value + 100) / 2          # to 0..100
+    sen = (sentiment_score(i).value + 100) / 2  # to 0..100
     att = attention_score(i).value
     risk = risk_score(i).value
     inst = _clamp(50 + i.inst_flow * 50)
     rel = _clamp(50 + i.rel_strength * 2)
 
     weights = {
-        "momentum": 0.25, "sentiment": 0.15, "attention": 0.10,
-        "institutional": 0.20, "relative_strength": 0.15, "risk_penalty": 0.15,
+        "momentum": 0.25,
+        "sentiment": 0.15,
+        "attention": 0.10,
+        "institutional": 0.20,
+        "relative_strength": 0.15,
+        "risk_penalty": 0.15,
     }
-    formula = (
-        "0.25*momentum + 0.15*sentiment + 0.10*attention + 0.20*institutional "
-        "+ 0.15*rel_strength - 0.15*risk"
-    )
+    formula = "0.25*momentum + 0.15*sentiment + 0.10*attention + 0.20*institutional + 0.15*rel_strength - 0.15*risk"
     c = {
         "momentum": mom * weights["momentum"],
         "sentiment": sen * weights["sentiment"],
@@ -159,8 +157,7 @@ def opportunity_score(i: ScoreInputs) -> ScoreResult:
         f"Opportunity {val:.0f}/100: momentum {mom:.0f}, institutional flow {inst:.0f}, "
         f"relative strength {rel:.0f}, tempered by risk {risk:.0f}."
     )
-    return ScoreResult("opportunity", round(val, 1), i.data_completeness, weights, c,
-                       i.__dict__.copy(), expl, formula)
+    return ScoreResult("opportunity", round(val, 1), i.data_completeness, weights, c, i.__dict__.copy(), expl, formula)
 
 
 def all_scores(i: ScoreInputs) -> dict[str, ScoreResult]:

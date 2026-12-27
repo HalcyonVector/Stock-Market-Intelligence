@@ -1,4 +1,5 @@
 """Market data service — quotes, candles, movers, heatmap. Cached via Redis."""
+
 from __future__ import annotations
 
 import asyncio
@@ -58,6 +59,7 @@ async def get_quote(symbol: str) -> dict:
     async def _p():
         q = await providers.market.quote(symbol)
         return q.__dict__
+
     return await _cached(f"quote:{symbol}", settings.REFRESH_MARKET, _p)
 
 
@@ -67,8 +69,7 @@ def _rank_movers(quotes: list) -> dict:
     return {
         "gainers": [q.__dict__ for q in ranked],
         "losers": [q.__dict__ for q in ranked[::-1]],
-        "most_active": [q.__dict__ for q in sorted(
-            quotes, key=lambda q: q.volume, reverse=True)],
+        "most_active": [q.__dict__ for q in sorted(quotes, key=lambda q: q.volume, reverse=True)],
     }
 
 

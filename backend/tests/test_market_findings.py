@@ -1,4 +1,5 @@
 """The Market Study's lag analysis, on synthetic prices (no network)."""
+
 import numpy as np
 import pandas as pd
 

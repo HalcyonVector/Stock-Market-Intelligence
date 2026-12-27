@@ -10,6 +10,7 @@ Free-tier notes: the database is written only when a user places an order or
 resets, and the trade log is capped per account, so Neon storage stays tiny
 and the compute can scale to zero between visits.
 """
+
 from __future__ import annotations
 
 import re
@@ -60,7 +61,9 @@ async def _get_or_create(db: AsyncSession, user_id: str) -> PaperAccount:
     acct = await _load(db, user_id)
     if acct is None:
         acct = PaperAccount(
-            user_id=user_id, cash_usd=STARTING_CASH["USD"], cash_inr=STARTING_CASH["INR"],
+            user_id=user_id,
+            cash_usd=STARTING_CASH["USD"],
+            cash_inr=STARTING_CASH["INR"],
         )
         db.add(acct)
         await db.flush()
@@ -70,8 +73,7 @@ async def _get_or_create(db: AsyncSession, user_id: str) -> PaperAccount:
 
 async def _recent_trades(db: AsyncSession, account_id: int, limit: int = 50) -> list[PaperTrade]:
     res = await db.execute(
-        select(PaperTrade).where(PaperTrade.account_id == account_id)
-        .order_by(PaperTrade.id.desc()).limit(limit)
+        select(PaperTrade).where(PaperTrade.account_id == account_id).order_by(PaperTrade.id.desc()).limit(limit)
     )
     return list(res.scalars().all())
 
@@ -112,19 +114,21 @@ async def summary(db: AsyncSession, user_id: str) -> dict:
         cost = p.avg_cost * p.quantity
         totals[cur]["market_value"] += mv
         totals[cur]["cost_basis"] += cost
-        rows.append({
-            "symbol": p.symbol,
-            "currency": cur,
-            "quantity": round(p.quantity, 4),
-            "avg_cost": round(p.avg_cost, 4),
-            "price": round(price, 4),
-            "price_is_live": q is not None,
-            "price_source": q.source if q else "cost",
-            "day_change_pct": q.change_pct if q else None,
-            "market_value": round(mv, 2),
-            "unrealized_pnl": round(mv - cost, 2),
-            "unrealized_pnl_pct": round((mv - cost) / cost * 100, 2) if cost else 0.0,
-        })
+        rows.append(
+            {
+                "symbol": p.symbol,
+                "currency": cur,
+                "quantity": round(p.quantity, 4),
+                "avg_cost": round(p.avg_cost, 4),
+                "price": round(price, 4),
+                "price_is_live": q is not None,
+                "price_source": q.source if q else "cost",
+                "day_change_pct": q.change_pct if q else None,
+                "market_value": round(mv, 2),
+                "unrealized_pnl": round(mv - cost, 2),
+                "unrealized_pnl_pct": round((mv - cost) / cost * 100, 2) if cost else 0.0,
+            }
+        )
 
     accounts = {}
     for cur, t in totals.items():
@@ -143,9 +147,14 @@ async def summary(db: AsyncSession, user_id: str) -> dict:
         "positions": rows,
         "trades": [
             {
-                "id": t.id, "symbol": t.symbol, "side": t.side, "quantity": round(t.quantity, 4),
-                "price": round(t.price, 4), "realized_pnl": round(t.realized_pnl or 0, 2),
-                "currency": currency_of(t.symbol), "ts": t.ts.isoformat() if t.ts else None,
+                "id": t.id,
+                "symbol": t.symbol,
+                "side": t.side,
+                "quantity": round(t.quantity, 4),
+                "price": round(t.price, 4),
+                "realized_pnl": round(t.realized_pnl or 0, 2),
+                "currency": currency_of(t.symbol),
+                "ts": t.ts.isoformat() if t.ts else None,
             }
             for t in trades
         ],
@@ -167,12 +176,12 @@ async def place_order(db: AsyncSession, user_id: str, symbol: str, side: str, qu
         quote = await providers.market.quote(symbol)
     except Exception:  # noqa: BLE001
         quote = None
-    if (quote is None or not quote.price or quote.price <= 0
-            or _is_sample(quote)):
+    if quote is None or not quote.price or quote.price <= 0 or _is_sample(quote):
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, f"No real price available for {symbol} right now")
     price = float(quote.price)
 
     from app.services.symbols import register_extra
+
     await register_extra(symbol)
 
     acct = await _get_or_create(db, user_id)
@@ -200,7 +209,8 @@ async def place_order(db: AsyncSession, user_id: str, symbol: str, side: str, qu
         held = pos.quantity if pos else 0.0
         if pos is None or quantity > held + 1e-9:
             raise HTTPException(
-                status.HTTP_400_BAD_REQUEST, f"You hold {held:g} {symbol}; can't sell {quantity:g}",
+                status.HTTP_400_BAD_REQUEST,
+                f"You hold {held:g} {symbol}; can't sell {quantity:g}",
             )
         realized = (price - pos.avg_cost) * quantity
         setattr(acct, cash_attr, getattr(acct, cash_attr) + price * quantity)
@@ -208,38 +218,49 @@ async def place_order(db: AsyncSession, user_id: str, symbol: str, side: str, qu
         if pos.quantity <= 1e-9:
             acct.positions.remove(pos)
 
-    db.add(PaperTrade(
-        account_id=acct.id, symbol=symbol, side=side, quantity=quantity,
-        price=price, realized_pnl=realized,
-    ))
+    db.add(
+        PaperTrade(
+            account_id=acct.id,
+            symbol=symbol,
+            side=side,
+            quantity=quantity,
+            price=price,
+            realized_pnl=realized,
+        )
+    )
     await db.flush()
 
     # Keep the trade log bounded so storage stays flat on the free tier.
-    count = (await db.execute(
-        select(func.count()).select_from(PaperTrade).where(PaperTrade.account_id == acct.id)
-    )).scalar_one()
+    count = (
+        await db.execute(select(func.count()).select_from(PaperTrade).where(PaperTrade.account_id == acct.id))
+    ).scalar_one()
     if count > MAX_TRADES_KEPT:
-        cutoff = (await db.execute(
-            select(PaperTrade.id).where(PaperTrade.account_id == acct.id)
-            .order_by(PaperTrade.id.desc()).offset(MAX_TRADES_KEPT - 1).limit(1)
-        )).scalar_one()
-        await db.execute(
-            delete(PaperTrade).where(PaperTrade.account_id == acct.id, PaperTrade.id < cutoff)
-        )
+        cutoff = (
+            await db.execute(
+                select(PaperTrade.id)
+                .where(PaperTrade.account_id == acct.id)
+                .order_by(PaperTrade.id.desc())
+                .offset(MAX_TRADES_KEPT - 1)
+                .limit(1)
+            )
+        ).scalar_one()
+        await db.execute(delete(PaperTrade).where(PaperTrade.account_id == acct.id, PaperTrade.id < cutoff))
 
     await db.commit()
     return {
-        "symbol": symbol, "side": side, "quantity": quantity, "price": price,
-        "currency": cur, "realized_pnl": round(realized, 2),
+        "symbol": symbol,
+        "side": side,
+        "quantity": quantity,
+        "price": price,
+        "currency": cur,
+        "realized_pnl": round(realized, 2),
     }
 
 
 async def reset(db: AsyncSession, user_id: str) -> None:
     # Explicit deletes (rather than ORM cascades) so nothing lazy-loads under
     # asyncio and it works the same on SQLite (tests) and Postgres.
-    acct_id = (await db.execute(
-        select(PaperAccount.id).where(PaperAccount.user_id == user_id)
-    )).scalar_one_or_none()
+    acct_id = (await db.execute(select(PaperAccount.id).where(PaperAccount.user_id == user_id))).scalar_one_or_none()
     if acct_id is None:
         return
     await db.execute(delete(PaperTrade).where(PaperTrade.account_id == acct_id))
@@ -266,9 +287,11 @@ async def history(db: AsyncSession, user_id: str, today=None) -> dict:
     acct = await _load(db, user_id)
     if acct is None:
         return {"curves": {}}
-    trades = list((await db.execute(
-        select(PaperTrade).where(PaperTrade.account_id == acct.id).order_by(PaperTrade.id.desc())
-    )).scalars().all())
+    trades = list(
+        (await db.execute(select(PaperTrade).where(PaperTrade.account_id == acct.id).order_by(PaperTrade.id.desc())))
+        .scalars()
+        .all()
+    )
     if not trades:
         return {"curves": {}}
 
@@ -282,7 +305,9 @@ async def history(db: AsyncSession, user_id: str, today=None) -> dict:
         start = max(first_day - timedelta(days=1), today - timedelta(days=HISTORY_MAX_DAYS))
         lookback = (today - start).days + 7
 
-        symbols = sorted({t.symbol for t in cur_trades} | {p.symbol for p in acct.positions if currency_of(p.symbol) == cur})
+        symbols = sorted(
+            {t.symbol for t in cur_trades} | {p.symbol for p in acct.positions if currency_of(p.symbol) == cur}
+        )
         bench_sym, bench_name = BENCHMARKS[cur]
         closes: dict[str, dict] = {}
         for s in symbols + [bench_sym]:

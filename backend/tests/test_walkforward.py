@@ -1,4 +1,5 @@
 """Walk-forward testing, on synthetic prices (no network)."""
+
 import numpy as np
 
 from app.services import walkforward as wf

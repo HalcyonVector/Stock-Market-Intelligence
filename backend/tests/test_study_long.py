@@ -1,4 +1,5 @@
 """Long-history study checks, on synthetic prices (no network)."""
+
 import numpy as np
 import pandas as pd
 
@@ -72,9 +73,18 @@ def test_outliers_tell_a_bad_price_from_a_long_climb():
     spike.iloc[100] = 180.0
     step = pd.Series(np.where(np.arange(250) < 120, 100.0, 400.0), index=idx)
     calm = pd.Series(100 + np.arange(250) * 0.01, index=idx)
-    rows = {o["symbol"]: o["check"] for o in
-            sl.outliers(pd.DataFrame({"CLIMB": climb, "SPIKE": spike, "STEP": step, "CALM": calm}), ["CLIMB", "SPIKE", "STEP", "CALM"])}
-    assert rows == {"CLIMB": "built over many days", "SPIKE": "jump reversed within days", "STEP": "one-day jump that held"}
+    rows = {
+        o["symbol"]: o["check"]
+        for o in sl.outliers(
+            pd.DataFrame({"CLIMB": climb, "SPIKE": spike, "STEP": step, "CALM": calm}),
+            ["CLIMB", "SPIKE", "STEP", "CALM"],
+        )
+    }
+    assert rows == {
+        "CLIMB": "built over many days",
+        "SPIKE": "jump reversed within days",
+        "STEP": "one-day jump that held",
+    }
 
 
 def test_weekly_paths_start_at_zero_and_end_at_the_return():
@@ -87,7 +97,13 @@ def test_weekly_paths_start_at_zero_and_end_at_the_return():
 
 def test_history_keeps_old_weeks_and_replaces_a_rerun():
     def rep(end, v):
-        m = {"stocks": 1, "median_return_pct": v, "share_rose_pct": 1, "median_volatility_pct": 1, "median_max_drawdown_pct": -1}
+        m = {
+            "stocks": 1,
+            "median_return_pct": v,
+            "share_rose_pct": 1,
+            "median_volatility_pct": 1,
+            "median_max_drawdown_pct": -1,
+        }
         return {"window": ["2025-01-01", end, 250], "US": m, "IN": m, "lag_study": {"next_day_corr": 0.2}}
 
     first = sl.append_history(rep("2026-12-11", 5), rep("2026-12-18", 6))

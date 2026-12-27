@@ -10,6 +10,7 @@ This is the plain holdings-based split: it assumes every stock should move one
 for one with its market, so a high-beta stock's extra market risk shows up
 under "sector" or "stock".
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -49,6 +50,7 @@ async def _index_closes(symbol: str) -> dict[str, float]:
 def change(series: dict[str, float], first: str, last: str) -> float | None:
     """% change of an index between two dates, using the nearest earlier
     close (or the first one, if the index starts a few days late)."""
+
     def at(day: str) -> float | None:
         near = [d for d in series if d <= day]
         d = max(near) if near else (min(series) if series else None)
@@ -71,9 +73,12 @@ def split(closes: dict[str, float], bench: dict[str, float], sector: dict[str, f
         return None
     total = (closes[last] / closes[first] - 1) * 100
     sec = change(sector, first, last) if sector else None
-    out = {"return_pct": total, "market_pct": market,
-           "sector_pct": None if sec is None else sec - market,
-           "stock_pct": total - (market if sec is None else sec)}
+    out = {
+        "return_pct": total,
+        "market_pct": market,
+        "sector_pct": None if sec is None else sec - market,
+        "stock_pct": total - (market if sec is None else sec),
+    }
     return {"from": first, "to": last, **{k: None if v is None else round(v, 2) for k, v in out.items()}}
 
 
@@ -95,6 +100,13 @@ async def attribute(symbols: list[str]) -> dict:
         if part is None or date.fromisoformat(part["from"]) > date.today() - timedelta(days=WINDOW_DAYS - 30):
             skipped.append(s)  # listed part-way through: not comparable
             continue
-        rows.append({"symbol": s, "market": markets[s], "sector": SECTOR_MAP.get(s.removesuffix(".NS")),
-                     "sector_index": ref[1] if ref else None, **part})
+        rows.append(
+            {
+                "symbol": s,
+                "market": markets[s],
+                "sector": SECTOR_MAP.get(s.removesuffix(".NS")),
+                "sector_index": ref[1] if ref else None,
+                **part,
+            }
+        )
     return {"rows": rows, "skipped": skipped, "benchmarks": {m: BENCH[m][1] for m in need}}

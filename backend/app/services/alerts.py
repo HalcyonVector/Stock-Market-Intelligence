@@ -9,6 +9,7 @@ Alerts are checked two ways:
 The browser polls its own alert list and raises a notification when an alert
 flips to ``triggered``, so no email/SMS service (and no paid tier) is needed.
 """
+
 from __future__ import annotations
 
 import json
@@ -80,6 +81,7 @@ async def create_alert(
     await _save(r, user_id, alerts)
 
     from app.services.symbols import register_extra
+
     await register_extra(alert["symbol"])
     return alert
 

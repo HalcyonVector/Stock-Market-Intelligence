@@ -1,4 +1,5 @@
 """Splitting a return into market, sector and stock (no network)."""
+
 from datetime import date, timedelta
 
 from app.adapters.mock import _UNIVERSE
@@ -14,8 +15,8 @@ def _series(daily_pct, days=DAYS):
 
 def test_the_three_parts_add_up():
     out = split(_series(0.5), _series(0.1), _series(0.2))
-    assert abs(out["market_pct"] - (1.001 ** 100 - 1) * 100) < 0.01
-    assert abs(out["sector_pct"] - (1.002 ** 100 - 1.001 ** 100) * 100) < 0.01
+    assert abs(out["market_pct"] - (1.001**100 - 1) * 100) < 0.01
+    assert abs(out["sector_pct"] - (1.002**100 - 1.001**100) * 100) < 0.01
     assert abs(out["market_pct"] + out["sector_pct"] + out["stock_pct"] - out["return_pct"]) < 0.03
 
 

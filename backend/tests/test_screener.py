@@ -1,4 +1,5 @@
 """Screener: filtering, missing data, and nothing invented in live mode."""
+
 import asyncio
 from datetime import date, datetime, timedelta, timezone
 
@@ -9,9 +10,36 @@ from app.services import fundamentals, screener
 from scripts.sync_fundamentals import entry, merge
 
 ROWS = [
-    {"symbol": "A", "market": "US", "sector": "Technology", "change_pct": 5.6, "rsi": 55, "volume_ratio": 0.8, "pe": 30, "market_cap": 300e9},
-    {"symbol": "B", "market": "US", "sector": "Energy", "change_pct": 2.1, "rsi": 28, "volume_ratio": 2.4, "pe": 11, "market_cap": 90e9},
-    {"symbol": "C", "market": "IN", "sector": "Energy", "change_pct": -4.0, "rsi": None, "volume_ratio": None, "pe": None, "market_cap": None},
+    {
+        "symbol": "A",
+        "market": "US",
+        "sector": "Technology",
+        "change_pct": 5.6,
+        "rsi": 55,
+        "volume_ratio": 0.8,
+        "pe": 30,
+        "market_cap": 300e9,
+    },
+    {
+        "symbol": "B",
+        "market": "US",
+        "sector": "Energy",
+        "change_pct": 2.1,
+        "rsi": 28,
+        "volume_ratio": 2.4,
+        "pe": 11,
+        "market_cap": 90e9,
+    },
+    {
+        "symbol": "C",
+        "market": "IN",
+        "sector": "Energy",
+        "change_pct": -4.0,
+        "rsi": None,
+        "volume_ratio": None,
+        "pe": None,
+        "market_cap": None,
+    },
 ]
 
 
@@ -37,8 +65,10 @@ def test_stocks_without_the_figure_are_counted():
 
 def test_screen_joins_the_table_with_fundamentals(monkeypatch):
     async def serve(*_a, **_k):
-        return {"as_of": datetime.now(timezone.utc).isoformat(),
-                "rows": [{k: v for k, v in r.items() if k not in ("pe", "market_cap")} for r in ROWS]}
+        return {
+            "as_of": datetime.now(timezone.utc).isoformat(),
+            "rows": [{k: v for k, v in r.items() if k not in ("pe", "market_cap")} for r in ROWS],
+        }
 
     async def basics():
         return {"A": {"name": "Alpha Inc", "pe": 30, "market_cap": 300e9}}
@@ -113,8 +143,19 @@ def test_rate_limited_prices_are_retried_and_dated(monkeypatch):
         async def quote(self, s):
             calls.append(s)
             late = s == "OLD" or (s == "SLOW" and calls.count(s) == 1)
-            return Quote(s, 10, 1, 5.0, 10, 10, None, "USD", "US",
-                         datetime(2026, 12, 16, tzinfo=timezone.utc), "eod" if late else "live")
+            return Quote(
+                s,
+                10,
+                1,
+                5.0,
+                10,
+                10,
+                None,
+                "USD",
+                "US",
+                datetime(2026, 12, 16, tzinfo=timezone.utc),
+                "eod" if late else "live",
+            )
 
         async def daily_rsi(self, _s):
             return 50.0
@@ -136,8 +177,10 @@ def test_rss_invents_nothing_when_no_headline_matches(monkeypatch):
 
     from app.adapters.live import RSSNewsProvider
 
-    feed = (b"<rss version='2.0'><channel><item><title>Citi and Cisco climb</title><link>http://a</link></item>"
-            b"<item><title>Why C shares rose</title><link>http://b</link></item></channel></rss>")
+    feed = (
+        b"<rss version='2.0'><channel><item><title>Citi and Cisco climb</title><link>http://a</link></item>"
+        b"<item><title>Why C shares rose</title><link>http://b</link></item></channel></rss>"
+    )
 
     async def get(self, url, **_k):
         return httpx.Response(200, content=feed, request=httpx.Request("GET", url))

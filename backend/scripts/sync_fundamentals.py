@@ -12,6 +12,7 @@ KEEP_DAYS, after which it is left out rather than shown stale.
 
 Free-tier cost: 2 Upstash commands per run.
 """
+
 from __future__ import annotations
 
 import json
@@ -100,9 +101,16 @@ def main() -> int:
     raw = r.get(KEY)
     old = (json.loads(raw).get("stocks") or {}) if raw else {}
     stocks = merge(old, new, today)
-    r.set(KEY, json.dumps({
-        "updated": datetime.now(timezone.utc).isoformat(), "stocks": stocks,
-    }, separators=(",", ":")))
+    r.set(
+        KEY,
+        json.dumps(
+            {
+                "updated": datetime.now(timezone.utc).isoformat(),
+                "stocks": stocks,
+            },
+            separators=(",", ":"),
+        ),
+    )
     caps = sum(1 for e in stocks.values() if e["market_cap"])
     pes = sum(1 for e in stocks.values() if e["pe"])
     print(f"fetched {len(new)}/{len(syms)}; stored {len(stocks)} ({caps} market caps, {pes} P/E ratios)")

@@ -5,6 +5,7 @@ Supports: RSI crossover, MACD crossover, SMA crossover, price threshold.
 Returns: trade log, P&L curve, win rate, Sharpe, max drawdown, both before
 and after trading costs (and, for NSE stocks, Indian capital-gains tax).
 """
+
 from __future__ import annotations
 
 import json
@@ -42,11 +43,11 @@ STRATEGIES = {
 }
 
 
-
 @dataclass(frozen=True)
 class Costs:
     """Per-side costs as a fraction of trade value, and whether Indian
     capital-gains tax applies."""
+
     market: str
     currency: str
     buy: float
@@ -64,7 +65,8 @@ _SLIP = 0.0005
 # buys, and 18% GST on transaction charge plus SEBI fee.
 _NSE_TXN, _SEBI, _STT, _STAMP, _GST = 0.0000307, 0.000001, 0.001, 0.00015, 0.18
 IN_COSTS = Costs(
-    market="IN", currency="INR",
+    market="IN",
+    currency="INR",
     buy=_STT + _NSE_TXN + _SEBI + _STAMP + _GST * (_NSE_TXN + _SEBI) + _SLIP,
     sell=_STT + _NSE_TXN + _SEBI + _GST * (_NSE_TXN + _SEBI) + _SLIP,
     india_tax=True,
@@ -81,9 +83,12 @@ IN_COSTS = Costs(
 # fraction of a cent, so slippage is the cost that matters. Tax depends on
 # where the investor lives, so none is deducted.
 US_COSTS = Costs(
-    market="US", currency="USD", buy=_SLIP, sell=_SLIP, india_tax=False,
-    notes=("Zero commission", "0.05% slippage each side",
-           "No tax deducted: it depends on where you live"),
+    market="US",
+    currency="USD",
+    buy=_SLIP,
+    sell=_SLIP,
+    india_tax=False,
+    notes=("Zero commission", "0.05% slippage each side", "No tax deducted: it depends on where you live"),
 )
 
 STCG_RATE, LTCG_RATE, LTCG_EXEMPT, CESS = 0.20, 0.125, 125_000.0, 0.04
@@ -145,12 +150,19 @@ async def backtest_strategy(
     costs = costs_for(symbol)
     gross = _simulate(closes, timestamps, signals, initial_capital)
     result = _simulate(closes, timestamps, signals, initial_capital, costs)
-    result["gross"] = {k: gross[k] for k in
-                       ("final_value", "total_return_pct", "benchmark_return_pct", "alpha", "win_rate", "sharpe_ratio")}
+    result["gross"] = {
+        k: gross[k]
+        for k in ("final_value", "total_return_pct", "benchmark_return_pct", "alpha", "win_rate", "sharpe_ratio")
+    }
     for pt, g in zip(result["equity_curve"], gross["equity_curve"]):
         pt["gross"] = g["value"]
-    result["costs"] = {"market": costs.market, "currency": costs.currency, "notes": list(costs.notes),
-                       "buy_pct": round(costs.buy * 100, 4), "sell_pct": round(costs.sell * 100, 4)}
+    result["costs"] = {
+        "market": costs.market,
+        "currency": costs.currency,
+        "notes": list(costs.notes),
+        "buy_pct": round(costs.buy * 100, 4),
+        "sell_pct": round(costs.sell * 100, 4),
+    }
 
     result["walk_forward"] = _walk_forward(strategy, closes, highs, lows, timestamps, strat_info["params"], costs)
 
@@ -183,16 +195,27 @@ def _walk_forward(strategy, closes, highs, lows, timestamps, defaults, costs: Co
     if wf is None:
         return None
     return {
-        "from": timestamps[wf["from"]], "to": timestamps[-1], "sessions": wf["sessions"],
+        "from": timestamps[wf["from"]],
+        "to": timestamps[-1],
+        "sessions": wf["sessions"],
         "settings_tried": wf["settings_tried"],
         "results_pct": {k: round(v, 2) for k, v in wf["results_pct"].items()},
-        "folds": [{"train": [timestamps[i] for i in f["train"]], "test": [timestamps[i] for i in f["test"]],
-                   "params": f["params"], "is_default": f["params"] == defaults,
-                   **{k: round(f[k], 2) for k in ("train_pct", "test_pct", "hold_pct")}} for f in wf["folds"]],
+        "folds": [
+            {
+                "train": [timestamps[i] for i in f["train"]],
+                "test": [timestamps[i] for i in f["test"]],
+                "params": f["params"],
+                "is_default": f["params"] == defaults,
+                **{k: round(f[k], 2) for k in ("train_pct", "test_pct", "hold_pct")},
+            }
+            for f in wf["folds"]
+        ],
     }
 
 
-def _generate_signals(strategy: str, closes: np.ndarray, highs: np.ndarray, lows: np.ndarray, params: dict) -> list[int]:
+def _generate_signals(
+    strategy: str, closes: np.ndarray, highs: np.ndarray, lows: np.ndarray, params: dict
+) -> list[int]:
     """Generate signals: 1=buy, -1=sell, 0=hold."""
     n = len(closes)
     signals = [0] * n
@@ -230,7 +253,7 @@ def _generate_signals(strategy: str, closes: np.ndarray, highs: np.ndarray, lows
     elif strategy == "bollinger_bounce":
         sma = _sma(closes, params["period"])
         for i in range(params["period"] - 1, n):
-            std = np.std(closes[i - params["period"] + 1:i + 1])
+            std = np.std(closes[i - params["period"] + 1 : i + 1])
             upper = sma[i] + params["std_dev"] * std
             lower = sma[i] - params["std_dev"] * std
             if closes[i] <= lower:
@@ -248,8 +271,9 @@ def _days(a: str, b: str) -> int:
         return 0
 
 
-def _simulate(closes: np.ndarray, timestamps: list, signals: list, initial_capital: float,
-              costs: Costs | None = None) -> dict:
+def _simulate(
+    closes: np.ndarray, timestamps: list, signals: list, initial_capital: float, costs: Costs | None = None
+) -> dict:
     """All-in, all-out simulation. With ``costs``, every buy and sell pays the
     per-side costs, and the final figures assume everything is sold on the
     last day (for the strategy and for buy-and-hold alike), with Indian tax on
@@ -263,7 +287,7 @@ def _simulate(closes: np.ndarray, timestamps: list, signals: list, initial_capit
     equity_curve = []
     daily_values = []
     entry_price = 0.0
-    entry_cost = 0.0       # cash spent on the open position, costs included
+    entry_cost = 0.0  # cash spent on the open position, costs included
     entry_date = ""
     realised: list[tuple[float, int]] = []
     costs_paid = 0.0
@@ -275,28 +299,32 @@ def _simulate(closes: np.ndarray, timestamps: list, signals: list, initial_capit
             entry_price, entry_cost, entry_date = closes[i], capital, timestamps[i]
             capital = 0.0
             position = True
-            trades.append({
-                "date": timestamps[i],
-                "action": "BUY",
-                "price": round(closes[i], 2),
-                "shares": round(shares, 4),
-                "value": round(shares * closes[i], 2),
-            })
+            trades.append(
+                {
+                    "date": timestamps[i],
+                    "action": "BUY",
+                    "price": round(closes[i], 2),
+                    "shares": round(shares, 4),
+                    "value": round(shares * closes[i], 2),
+                }
+            )
 
         elif signals[i] == -1 and position:
             gross_value = shares * closes[i]
             capital = gross_value * (1 - sell_c)
             costs_paid += gross_value - capital
             realised.append((capital - entry_cost, _days(entry_date, timestamps[i])))
-            trades.append({
-                "date": timestamps[i],
-                "action": "SELL",
-                "price": round(closes[i], 2),
-                "shares": round(shares, 4),
-                "value": round(capital, 2),
-                # Return on the cash put in, so costs show up in each trade.
-                "pnl_pct": round((capital - entry_cost) / entry_cost * 100, 2),
-            })
+            trades.append(
+                {
+                    "date": timestamps[i],
+                    "action": "SELL",
+                    "price": round(closes[i], 2),
+                    "shares": round(shares, 4),
+                    "value": round(capital, 2),
+                    # Return on the cash put in, so costs show up in each trade.
+                    "pnl_pct": round((capital - entry_cost) / entry_cost * 100, 2),
+                }
+            )
             shares = 0.0
             position = False
 
@@ -304,11 +332,13 @@ def _simulate(closes: np.ndarray, timestamps: list, signals: list, initial_capit
         daily_values.append(portfolio_value)
         # Downsample equity curve
         if i % 3 == 0 or i == len(closes) - 1:
-            equity_curve.append({
-                "t": timestamps[i],
-                "value": round(portfolio_value, 2),
-                "benchmark": round(initial_capital / (1 + buy_c) * closes[i] / closes[0], 2),
-            })
+            equity_curve.append(
+                {
+                    "t": timestamps[i],
+                    "value": round(portfolio_value, 2),
+                    "benchmark": round(initial_capital / (1 + buy_c) * closes[i] / closes[0], 2),
+                }
+            )
 
     final_value = capital + shares * closes[-1]
     tax_paid = 0.0

@@ -6,6 +6,7 @@ In dev (AUTH_SECRET blank) the dependency falls back to an X-User-Id header or a
 "demo" user so the frontend works with zero setup. Swap the token endpoint for
 Supabase Auth / magic links later — the get_current_user seam stays identical.
 """
+
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone

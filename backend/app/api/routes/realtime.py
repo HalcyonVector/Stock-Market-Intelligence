@@ -1,4 +1,5 @@
 """WebSocket + Server-Sent Events endpoints for the live feed."""
+
 from __future__ import annotations
 
 import asyncio
@@ -27,6 +28,7 @@ async def ws_live(ws: WebSocket):
 @router.get("/sse/live")
 async def sse_live(request: Request):
     """SSE fallback for environments where WebSockets are blocked."""
+
     async def event_gen():
         pubsub = get_redis().pubsub()
         await pubsub.subscribe(CH_MARKET_EVENTS, CH_PRICE_TICKS)

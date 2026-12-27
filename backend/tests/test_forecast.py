@@ -6,6 +6,7 @@ Pure model helpers are tested directly. ``forecast_price`` is driven via
 and the linear+Holt fallback path are exercised; the SARIMA assertions are
 skipped automatically if statsmodels is not installed.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -39,8 +40,7 @@ def _candles(prices):
     out = []
     for i, p in enumerate(prices):
         ts = (d0 + timedelta(days=i)).strftime("%Y-%m-%d")
-        out.append(SimpleNamespace(ts=ts, open=p, high=p * 1.01, low=p * 0.99,
-                                   close=float(p), volume=1_000_000))
+        out.append(SimpleNamespace(ts=ts, open=p, high=p * 1.01, low=p * 0.99, close=float(p), volume=1_000_000))
     return out
 
 
@@ -93,8 +93,7 @@ def test_sarima_forecast_optional():
     assert len(out["forecast"]) == 30
     assert out["order"] == [1, 1, 1]
     # 95% band is at least as wide as the 80% band at every step.
-    for u95, u80, l80, l95 in zip(out["upper_95"], out["upper_80"],
-                                  out["lower_80"], out["lower_95"]):
+    for u95, u80, l80, l95 in zip(out["upper_95"], out["upper_80"], out["lower_80"], out["lower_95"]):
         assert u95 >= u80 >= l80 >= l95
 
 

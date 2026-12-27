@@ -6,6 +6,7 @@ mints a random user id and returns a signed JWT for it, which the SPA keeps in
 localStorage. Because the id is generated server-side, a caller cannot choose
 (and so cannot impersonate) someone else's id — they can only obtain a fresh one.
 """
+
 from __future__ import annotations
 
 import uuid
@@ -82,7 +83,8 @@ async def redeem_transfer_code(body: RedeemIn, request: Request):
     code = _norm_code(body.code)
     r = get_redis()
     client = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (
-        request.client.host if request.client else "unknown")
+        request.client.host if request.client else "unknown"
+    )
     tries_key = f"xfer:tries:{client}"
     try:
         tries = await r.incr(tries_key)

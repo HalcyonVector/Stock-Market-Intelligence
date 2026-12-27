@@ -6,6 +6,7 @@ Uses the daily history the sync job stores (no extra API calls): the stock,
 SPY or the Nifty 50 as benchmark, and the weekly Market Study's per-stock
 rows for the sector median.
 """
+
 from __future__ import annotations
 
 import math

@@ -9,6 +9,7 @@ Goes beyond "why moving" to produce a full research report:
 - Risk factors
 - Competitive positioning
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -20,8 +21,8 @@ from app.core.logging import get_logger
 log = get_logger("services.deep_research")
 
 # How long to wait on each phase before returning a graceful partial report.
-DATA_TIMEOUT = 25.0   # gathering quote/news/technicals/fundamentals/sentiment
-AI_TIMEOUT = 90.0     # local model synthesis
+DATA_TIMEOUT = 25.0  # gathering quote/news/technicals/fundamentals/sentiment
+AI_TIMEOUT = 90.0  # local model synthesis
 
 from app.adapters.ai import ai_cache_ttl
 from app.adapters.registry import providers
@@ -122,9 +123,7 @@ async def analyze(symbol: str) -> dict:
     # Call AI, bounded so a slow local model returns a graceful message
     # instead of hanging until the client/proxy kills the request.
     try:
-        analysis = await asyncio.wait_for(
-            providers.ai.explain(SYSTEM_PROMPT, prompt), timeout=AI_TIMEOUT
-        )
+        analysis = await asyncio.wait_for(providers.ai.explain(SYSTEM_PROMPT, prompt), timeout=AI_TIMEOUT)
     except asyncio.TimeoutError:
         log.warning("deep_research.ai_timeout", symbol=symbol)
         analysis = (

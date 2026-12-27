@@ -1,4 +1,5 @@
 """AI provider implementations (Anthropic / OpenAI / Groq / Ollama) with mock fallback."""
+
 from __future__ import annotations
 
 import re
@@ -100,9 +101,7 @@ _THINK_RE = re.compile(r"<think>.*?</think>", re.DOTALL | re.IGNORECASE)
 # sometimes decorate headings and bullets with them; the UI uses line icons.
 # Each emoji run takes one following space with it, so "📈 Markets" becomes
 # "Markets" and "rose 🚀 today" becomes "rose today".
-_EMOJI_RE = re.compile(
-    "[\U0001F000-\U0001FAFF☀-➿⬀-⯿⌀-⏿️‍⃣]+[ \t]?"
-)
+_EMOJI_RE = re.compile("[\U0001f000-\U0001faff☀-➿⬀-⯿⌀-⏿️‍⃣]+[ \t]?")
 _TRAILING_RE = re.compile(r"[ \t]+$", re.MULTILINE)
 
 

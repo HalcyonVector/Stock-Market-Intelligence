@@ -64,11 +64,13 @@ async def push_status(user: str = Depends(get_current_user)):
     devices this browser identity has subscribed."""
     from app.services import push
 
-    return {"data": {
-        "enabled": push.enabled(),
-        "public_key": settings.VAPID_PUBLIC_KEY or None,
-        "devices": await push.device_count(user) if push.enabled() else 0,
-    }}
+    return {
+        "data": {
+            "enabled": push.enabled(),
+            "public_key": settings.VAPID_PUBLIC_KEY or None,
+            "devices": await push.device_count(user) if push.enabled() else 0,
+        }
+    }
 
 
 @router.post("/push")

@@ -14,6 +14,7 @@ rather than counted as buys or sells.
 Free-tier budget: one Finnhub call per symbol per refresh, refreshed at most
 hourly in the background, over US symbols only (Form 4 is a US filing).
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -49,8 +50,28 @@ _CODES = {
 }
 
 
-_ENTITY = {"INC", "LLC", "LP", "LLP", "TRUST", "FUND", "CORP", "CORPORATION", "LTD", "PARTNERS",
-           "CAPITAL", "HOLDINGS", "GROUP", "FOUNDATION", "MANAGEMENT", "&", "CO", "PLC", "NV", "SA"}
+_ENTITY = {
+    "INC",
+    "LLC",
+    "LP",
+    "LLP",
+    "TRUST",
+    "FUND",
+    "CORP",
+    "CORPORATION",
+    "LTD",
+    "PARTNERS",
+    "CAPITAL",
+    "HOLDINGS",
+    "GROUP",
+    "FOUNDATION",
+    "MANAGEMENT",
+    "&",
+    "CO",
+    "PLC",
+    "NV",
+    "SA",
+}
 
 
 _ABBREV = {"LLC", "LP", "LLP", "PLC", "NV", "SA", "II", "III", "IV", "JR", "SR"}
@@ -87,7 +108,7 @@ def classify(t: dict) -> dict | None:
     return {
         "symbol": t.get("symbol", ""),
         "name": display_name(t.get("name") or ""),
-        "kind": kind,                      # Buy | Sell | Grant | Exercise | Tax | ...
+        "kind": kind,  # Buy | Sell | Grant | Exercise | Tax | ...
         "label": label,
         "code": code,
         # Kept for older clients: only real open-market trades are Buy/Sell.
@@ -166,14 +187,22 @@ def _mock_rows(limit: int) -> list[dict]:
         buy = r.random() < 0.3
         shares = r.randint(1000, 50000)
         price = round(20 + r.random() * 300, 2)
-        rows.append({
-            "symbol": s, "name": "Sample Insider", "kind": "Buy" if buy else "Sell",
-            "label": "Open-market purchase" if buy else "Open-market sale", "code": "P" if buy else "S",
-            "transaction_type": "Buy" if buy else "Sell", "shares": shares, "price": price,
-            "value": round(shares * price, 2),
-            "date": (date.today() - timedelta(days=r.randint(1, 30))).isoformat(), "filing_date": "",
-            "sample": True,
-        })
+        rows.append(
+            {
+                "symbol": s,
+                "name": "Sample Insider",
+                "kind": "Buy" if buy else "Sell",
+                "label": "Open-market purchase" if buy else "Open-market sale",
+                "code": "P" if buy else "S",
+                "transaction_type": "Buy" if buy else "Sell",
+                "shares": shares,
+                "price": price,
+                "value": round(shares * price, 2),
+                "date": (date.today() - timedelta(days=r.randint(1, 30))).isoformat(),
+                "filing_date": "",
+                "sample": True,
+            }
+        )
     return rows
 
 
@@ -197,11 +226,13 @@ async def compute_insider_activity(market: str = "GLOBAL", limit: int = 15) -> l
     sem = asyncio.Semaphore(3)
 
     async with httpx.AsyncClient(timeout=10) as client:
+
         async def one(s: str) -> list[dict]:
             async with sem:
                 rows = await _fetch_finnhub(client, s, since)
                 await asyncio.sleep(0.15)  # stay well under 60 calls/min
                 return rows
+
         batches = await asyncio.gather(*(one(s) for s in sample))
 
     fresh = [t for b in batches for t in b]
@@ -214,8 +245,9 @@ async def compute_insider_activity(market: str = "GLOBAL", limit: int = 15) -> l
         previous = []
     checked = set(sample)
     cutoff = since.isoformat()
-    kept = [t for t in previous if t.get("symbol") not in checked and t.get("date", "") >= cutoff
-            and not t.get("sample")]
+    kept = [
+        t for t in previous if t.get("symbol") not in checked and t.get("date", "") >= cutoff and not t.get("sample")
+    ]
     return rank(merge_same_day(fresh + kept), max(limit, 30))
 
 

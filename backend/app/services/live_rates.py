@@ -32,6 +32,7 @@ Every overridden instrument also carries ``rate_source`` and ``rate_as_of`` so
 the UI can be honest about which numbers are live vs. static, instead of
 presenting a hardcoded guess as if it were current.
 """
+
 from __future__ import annotations
 
 from datetime import datetime, timedelta
@@ -71,10 +72,7 @@ US_TREASURY_SECURITY_DESC = "Treasury Bills"
 
 MFAPI_SEARCH_URL = "https://api.mfapi.in/mf/search"
 MFAPI_SCHEME_URL = "https://api.mfapi.in/mf/{code}"
-TREASURY_URL = (
-    "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/"
-    "v2/accounting/od/avg_interest_rates"
-)
+TREASURY_URL = "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/avg_interest_rates"
 
 
 def _parse_date(s: str) -> datetime:

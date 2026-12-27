@@ -11,6 +11,7 @@ Sentiment of free text is scored with a tiny built-in lexicon (no heavy NLP
 dependency, no API cost). It is intentionally simple and transparent; swap in a
 finBERT model later behind the same interface if desired.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -29,10 +30,41 @@ from app.core.logging import get_logger
 log = get_logger("adapters.sentiment")
 
 # Minimal finance-flavoured polarity lexicon (-1..1 contribution per hit).
-_POS = {"beat", "beats", "bullish", "buy", "moon", "surge", "soar", "rally",
-        "upgrade", "growth", "profit", "record", "strong", "gain", "outperform"}
-_NEG = {"miss", "misses", "bearish", "sell", "crash", "plunge", "drop", "downgrade",
-        "loss", "weak", "lawsuit", "fraud", "cut", "warn", "underperform", "dump"}
+_POS = {
+    "beat",
+    "beats",
+    "bullish",
+    "buy",
+    "moon",
+    "surge",
+    "soar",
+    "rally",
+    "upgrade",
+    "growth",
+    "profit",
+    "record",
+    "strong",
+    "gain",
+    "outperform",
+}
+_NEG = {
+    "miss",
+    "misses",
+    "bearish",
+    "sell",
+    "crash",
+    "plunge",
+    "drop",
+    "downgrade",
+    "loss",
+    "weak",
+    "lawsuit",
+    "fraud",
+    "cut",
+    "warn",
+    "underperform",
+    "dump",
+}
 _TOKEN = re.compile(r"[a-zA-Z']+")
 
 
@@ -50,6 +82,7 @@ def _now() -> datetime:
 
 class StockTwitsSentimentProvider(SentimentProvider):
     """Free social sentiment from StockTwits — no API key needed."""
+
     name = "stocktwits"
 
     async def snapshot(self, symbol: str) -> list[SentimentSnapshot]:
@@ -106,16 +139,18 @@ class StockTwitsSentimentProvider(SentimentProvider):
             samples = [(m.get("body") or "")[:150] for m in messages[:3]]
 
             log.info("stocktwits.ok", symbol=symbol, messages=total_msgs, bullish=bullish, bearish=bearish)
-            return [SentimentSnapshot(
-                symbol=symbol,
-                source="twitter",  # maps to "twitter" slot in the UI
-                mention_volume=total_msgs,
-                sentiment_score=round(polarity, 2),
-                attention_score=round(min(100.0, math.log10(total_msgs + 1) * 33), 1),
-                growth_rate=0.0,
-                ts=_now(),
-                samples=samples,
-            )]
+            return [
+                SentimentSnapshot(
+                    symbol=symbol,
+                    source="twitter",  # maps to "twitter" slot in the UI
+                    mention_volume=total_msgs,
+                    sentiment_score=round(polarity, 2),
+                    attention_score=round(min(100.0, math.log10(total_msgs + 1) * 33), 1),
+                    growth_rate=0.0,
+                    ts=_now(),
+                    samples=samples,
+                )
+            ]
         except Exception as e:
             if is_rate_limit_error(e):
                 breaker.record_failure()
@@ -153,13 +188,18 @@ class RedditSentimentProvider(SentimentProvider):
                 mentions += 1
                 texts.append(f"{post.title} {getattr(post, 'selftext', '')[:200]}")
         polarity = sum(score_text(t) for t in texts) / len(texts) if texts else 0.0
-        return [SentimentSnapshot(
-            symbol=symbol, source="reddit", mention_volume=mentions,
-            sentiment_score=round(polarity, 2),
-            attention_score=round(min(100.0, math.log10(mentions + 1) * 33), 1),
-            growth_rate=0.0,  # requires prior-window store; filled by ETL diffing
-            ts=_now(), samples=texts[:3],
-        )]
+        return [
+            SentimentSnapshot(
+                symbol=symbol,
+                source="reddit",
+                mention_volume=mentions,
+                sentiment_score=round(polarity, 2),
+                attention_score=round(min(100.0, math.log10(mentions + 1) * 33), 1),
+                growth_rate=0.0,  # requires prior-window store; filled by ETL diffing
+                ts=_now(),
+                samples=texts[:3],
+            )
+        ]
 
 
 class GoogleTrendsProvider(SentimentProvider):
@@ -196,18 +236,23 @@ class GoogleTrendsProvider(SentimentProvider):
         latest = float(series.iloc[-1])
         prior = float(series.iloc[0]) or 1.0
         growth = (latest - prior) / prior * 100
-        return [SentimentSnapshot(
-            symbol=symbol, source="trends",
-            mention_volume=int(latest),                 # 0..100 interest index
-            sentiment_score=0.0,                        # trends is attention, not tone
-            attention_score=round(latest, 1),
-            growth_rate=round(growth, 1),
-            ts=_now(), samples=[],
-        )]
+        return [
+            SentimentSnapshot(
+                symbol=symbol,
+                source="trends",
+                mention_volume=int(latest),  # 0..100 interest index
+                sentiment_score=0.0,  # trends is attention, not tone
+                attention_score=round(latest, 1),
+                growth_rate=round(growth, 1),
+                ts=_now(),
+                samples=[],
+            )
+        ]
 
 
 class CompositeSentimentProvider(SentimentProvider):
     """Merge live sources; fill missing sources from mock for a complete view."""
+
     name = "composite"
 
     def __init__(self) -> None:

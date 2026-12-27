@@ -1,4 +1,5 @@
 """AI market briefings & weekly reports built from movers + sectors + discovery."""
+
 from __future__ import annotations
 
 import asyncio
@@ -95,9 +96,14 @@ async def compute_daily(market_code: str = "GLOBAL") -> dict:
     top_g = ", ".join(f"{m['symbol']} {m['change_pct']:+.1f}%" for m in movers["gainers"][:5])
     top_l = ", ".join(f"{m['symbol']} {m['change_pct']:+.1f}%" for m in movers["losers"][:5])
     lead_sec = sectors[0]["sector"] if sectors else "n/a"
-    sec_summary = ", ".join(
-        f"{s['sector']} (average {s['avg_change']:+.1f}%, {s['advancers']} of {s['constituents']} rose)" for s in sectors[:4]
-    ) if sectors else "n/a"
+    sec_summary = (
+        ", ".join(
+            f"{s['sector']} (average {s['avg_change']:+.1f}%, {s['advancers']} of {s['constituents']} rose)"
+            for s in sectors[:4]
+        )
+        if sectors
+        else "n/a"
+    )
     opp_names = ", ".join(
         f"{t['symbol']} {t['opportunity']:.0f}/100 ({t['change_pct']:+.1f}% today, volume {t['volume_ratio']:.1f}x average)"
         for t in top[:4]

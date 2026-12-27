@@ -8,6 +8,7 @@ mode returns deterministic synthetic values for offline development.
 ``basics()`` is the small daily table (name, P/E, market cap in USD) that
 scripts/sync_fundamentals.py writes; it also fills gaps here.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -88,7 +89,6 @@ def _mock_fundamentals(symbol: str) -> dict:
         "currency": "USD",
         "website": f"https://{symbol.lower()}.com",
         "description": f"{symbol} is a publicly listed company. Mock data for offline development.",
-
         # Valuation
         "market_cap": mcap,
         "enterprise_value": round(mcap * r.uniform(0.9, 1.2)),
@@ -99,7 +99,6 @@ def _mock_fundamentals(symbol: str) -> dict:
         "price_to_sales": round(mcap / revenue, 2) if revenue > 0 else None,
         "ev_to_revenue": round(mcap * 1.05 / revenue, 2) if revenue > 0 else None,
         "ev_to_ebitda": round(r.uniform(8, 30), 2),
-
         # Financials
         "revenue": revenue,
         "revenue_per_share": round(revenue / shares, 2) if shares > 0 else None,
@@ -109,25 +108,21 @@ def _mock_fundamentals(symbol: str) -> dict:
         "ebitda_margins": round(gross_margin * r.uniform(0.4, 0.7), 4),
         "operating_margins": round(gross_margin * r.uniform(0.3, 0.6), 4),
         "profit_margins": profit_margin,
-
         # Per share
         "eps_trailing": eps,
         "eps_forward": round(eps * r.uniform(1.0, 1.15), 2),
         "book_value": bv,
-
         # Balance sheet
         "total_cash": round(r.uniform(5e9, 80e9)),
         "total_debt": round(r.uniform(2e9, 60e9)),
         "debt_to_equity": de_ratio,
         "current_ratio": round(r.uniform(1.0, 3.5), 2),
         "quick_ratio": round(r.uniform(0.8, 2.5), 2),
-
         # Dividends
         "dividend_yield": div_yield,
         "dividend_rate": round(div_yield * price, 2) if div_yield else None,
         "payout_ratio": round(r.uniform(0.15, 0.60), 4) if div_yield else None,
         "ex_dividend_date": "",
-
         # Targets & Recommendations
         "target_high": round(target_mean * r.uniform(1.1, 1.4), 2),
         "target_low": round(target_mean * r.uniform(0.6, 0.9), 2),
@@ -135,7 +130,6 @@ def _mock_fundamentals(symbol: str) -> dict:
         "target_median": round(target_mean * r.uniform(0.97, 1.03), 2),
         "recommendation": rec,
         "num_analysts": int(r.uniform(8, 40)),
-
         # Trading info
         "beta": beta,
         "fifty_two_week_high": round(price * r.uniform(1.05, 1.40), 2),
@@ -146,7 +140,6 @@ def _mock_fundamentals(symbol: str) -> dict:
         "float_shares": int(shares * r.uniform(0.7, 0.95)),
         "short_ratio": round(r.uniform(1, 8), 2),
         "short_percent_of_float": round(r.uniform(0.01, 0.15), 4),
-
         "fetched_at": datetime.now(timezone.utc).isoformat(),
     }
 
@@ -186,6 +179,7 @@ async def get_fundamentals(symbol: str) -> dict:
     # 1. Try yfinance
     try:
         import yfinance as yf
+
         ticker = await asyncio.to_thread(lambda: yf.Ticker(yahoo))
         raw = await asyncio.to_thread(lambda: ticker.info or {})
         # Only keep if it has real data (marketCap or trailingPE)
@@ -198,6 +192,7 @@ async def get_fundamentals(symbol: str) -> dict:
     fh_data: dict = {}
     try:
         from app.adapters.finnhub_provider import finnhub_fundamentals
+
         fh = None if indian else await finnhub_fundamentals(symbol)
         if fh:
             # Map Finnhub keys → yfinance-compatible keys
@@ -229,8 +224,14 @@ async def get_fundamentals(symbol: str) -> dict:
                 "num_analysts": "numberOfAnalystOpinions",
             }
             # Keys where Finnhub gives percentage (45.5) but yfinance gives decimal (0.455)
-            pct_keys = {"gross_margins", "operating_margins", "profit_margins",
-                        "revenue_growth", "earnings_growth", "dividend_yield"}
+            pct_keys = {
+                "gross_margins",
+                "operating_margins",
+                "profit_margins",
+                "revenue_growth",
+                "earnings_growth",
+                "dividend_yield",
+            }
             for fh_key, yf_key in fh_map.items():
                 val = fh.get(fh_key)
                 if val is not None:
@@ -252,16 +253,15 @@ async def get_fundamentals(symbol: str) -> dict:
     # 3. The daily table fills what's left
     daily = (await basics()).get(symbol) or {}
     for key, value in (
-        ("longName", daily.get("name")), ("trailingPE", daily.get("pe")),
-        ("marketCap", daily.get("market_cap")), ("sector", SECTOR_MAP.get(symbol)),
+        ("longName", daily.get("name")),
+        ("trailingPE", daily.get("pe")),
+        ("marketCap", daily.get("market_cap")),
+        ("sector", SECTOR_MAP.get(symbol)),
     ):
         if info.get(key) is None and value is not None:
             info[key] = value
 
-    has_data = any(
-        info.get(k) is not None
-        for k in ("marketCap", "trailingPE", "trailingEps", "beta", "grossMargins")
-    )
+    has_data = any(info.get(k) is not None for k in ("marketCap", "trailingPE", "trailingEps", "beta", "grossMargins"))
     if not has_data:
         return {"symbol": symbol, "error": f"No fundamentals available for {symbol} right now."}
 
@@ -275,7 +275,6 @@ async def get_fundamentals(symbol: str) -> dict:
         "currency": _safe(info, "currency", "USD"),
         "website": _safe(info, "website"),
         "description": _safe(info, "longBusinessSummary", ""),
-
         # Valuation
         "market_cap": _safe(info, "marketCap"),
         "enterprise_value": _safe(info, "enterpriseValue"),
@@ -286,7 +285,6 @@ async def get_fundamentals(symbol: str) -> dict:
         "price_to_sales": _safe(info, "priceToSalesTrailing12Months"),
         "ev_to_revenue": _safe(info, "enterpriseToRevenue"),
         "ev_to_ebitda": _safe(info, "enterpriseToEbitda"),
-
         # Financials
         "revenue": _safe(info, "totalRevenue"),
         "revenue_per_share": _safe(info, "revenuePerShare"),
@@ -296,25 +294,21 @@ async def get_fundamentals(symbol: str) -> dict:
         "ebitda_margins": _safe(info, "ebitdaMargins"),
         "operating_margins": _safe(info, "operatingMargins"),
         "profit_margins": _safe(info, "profitMargins"),
-
         # Per share
         "eps_trailing": _safe(info, "trailingEps"),
         "eps_forward": _safe(info, "forwardEps"),
         "book_value": _safe(info, "bookValue"),
-
         # Balance sheet
         "total_cash": _safe(info, "totalCash"),
         "total_debt": _safe(info, "totalDebt"),
         "debt_to_equity": _safe(info, "debtToEquity"),
         "current_ratio": _safe(info, "currentRatio"),
         "quick_ratio": _safe(info, "quickRatio"),
-
         # Dividends
         "dividend_yield": _safe(info, "dividendYield"),
         "dividend_rate": _safe(info, "dividendRate"),
         "payout_ratio": _safe(info, "payoutRatio"),
         "ex_dividend_date": str(_safe(info, "exDividendDate", "")),
-
         # Targets & Recommendations
         "target_high": _safe(info, "targetHighPrice"),
         "target_low": _safe(info, "targetLowPrice"),
@@ -322,7 +316,6 @@ async def get_fundamentals(symbol: str) -> dict:
         "target_median": _safe(info, "targetMedianPrice"),
         "recommendation": _safe(info, "recommendationKey"),
         "num_analysts": _safe(info, "numberOfAnalystOpinions"),
-
         # Trading info
         "beta": _safe(info, "beta"),
         "fifty_two_week_high": _safe(info, "fiftyTwoWeekHigh"),
@@ -333,7 +326,6 @@ async def get_fundamentals(symbol: str) -> dict:
         "float_shares": _safe(info, "floatShares"),
         "short_ratio": _safe(info, "shortRatio"),
         "short_percent_of_float": _safe(info, "shortPercentOfFloat"),
-
         "fetched_at": datetime.now(timezone.utc).isoformat(),
     }
 
