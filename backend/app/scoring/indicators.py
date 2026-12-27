@@ -6,6 +6,7 @@ from statistics import pstdev
 
 from app.adapters.base import Candle, Quote, SentimentSnapshot
 from app.scoring.engine import ScoreInputs
+from app.scoring.sentiment import aggregate
 
 
 def rsi(closes: list[float], period: int = 14) -> float:
@@ -48,11 +49,7 @@ def build_inputs(
 ) -> ScoreInputs:
     closes = [c.close for c in candles] or [quote.price]
     ret20 = ((closes[-1] - closes[-20]) / closes[-20] * 100) if len(closes) >= 20 else 0.0
-    sent = sentiment or []
-    avg_sent = sum(s.sentiment_score for s in sent) / len(sent) if sent else 0.0
-    avg_growth = sum(s.growth_rate for s in sent) / len(sent) if sent else 0.0
-    mentions = sum(s.mention_volume for s in sent)
-    attention = max((s.attention_score for s in sent), default=0.0)
+    sent = aggregate(sentiment or [])
     completeness = sum([bool(candles), bool(sent), inst_flow != 0]) / 3 or 0.34
     return ScoreInputs(
         change_pct=quote.change_pct,
@@ -60,10 +57,11 @@ def build_inputs(
         rsi=rsi(closes),
         return_20d=round(ret20, 2),
         rel_strength=rel_strength,
-        sentiment_score=round(avg_sent, 2),
-        sentiment_growth=round(avg_growth, 1),
-        mention_volume=mentions,
-        attention=attention,
+        sentiment_score=sent.get("sentiment_score", 0.0),
+        sentiment_growth=sent.get("growth_rate") or 0.0,
+        mention_volume=sent.get("mention_volume", 0),
+        attention=sent.get("attention_score", 50.0),
+        has_sentiment=bool(sent),
         inst_flow=inst_flow,
         beta=beta,
         volatility=annualised_vol(closes),

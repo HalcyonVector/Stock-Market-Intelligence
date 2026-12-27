@@ -27,6 +27,7 @@ AI_TIMEOUT = 90.0  # local model synthesis
 from app.adapters.ai import ai_cache_ttl
 from app.adapters.registry import providers
 from app.core.redis import get_redis
+from app.scoring.sentiment import describe
 from app.services import fundamentals, technicals
 from app.services.currency import amount
 
@@ -68,7 +69,7 @@ Rules:
 
 
 async def analyze(symbol: str) -> dict:
-    cache_key = f"deep_research:{symbol}"
+    cache_key = f"deep_research:v2:{symbol}"
     r = get_redis()
     try:
         hit = await r.get(cache_key)
@@ -220,9 +221,7 @@ def _build_research_prompt(symbol, quote, tech, fund, news, sentiment) -> str:
         f"Price Targets: Low {price('target_low')} / Mean {price('target_mean')} / High {price('target_high')}",
         "",
         "--- SENTIMENT ---",
-        f"Mention Volume: {agg.get('mention_volume', 0)}",
-        f"Sentiment Trend: {agg.get('sentiment_label', '?')}",
-        f"Growth Rate: {agg.get('growth_rate', 0)}%",
+        describe(agg),
         "",
         "--- RECENT NEWS ---",
         headlines,

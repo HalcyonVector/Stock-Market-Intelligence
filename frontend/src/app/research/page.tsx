@@ -97,6 +97,12 @@ function SentimentRadar() {
       ) : (
         <div className="flex flex-col">
           <div className="space-y-2 min-h-[420px]">
+            {all.length === 0 && (
+              <p className="text-xs text-ink-500">
+                No sentiment data right now. Nothing is estimated: this fills in when the sources
+                answer.
+              </p>
+            )}
             {slice.map((r: any) => {
               const sentColor =
                 r.sentiment_score > 0.15
@@ -129,10 +135,11 @@ function SentimentRadar() {
                       </div>
                     </div>
                     <span className="text-[10px] text-ink-500">
-                      {r.mention_volume?.toLocaleString()} mentions
+                      {r.mention_volume?.toLocaleString("en-US")}{" "}
+                      {r.mention_volume === 1 ? "post" : "posts"} a day
                     </span>
                   </div>
-                  {r.growth_rate !== undefined && (
+                  {typeof r.growth_rate === "number" && (
                     <p className="mt-1 text-[10px] text-ink-500">
                       Growth:{" "}
                       <span

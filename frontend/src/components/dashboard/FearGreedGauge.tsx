@@ -49,7 +49,7 @@ export function FearGreedGauge() {
   let score = 50;
   let breadthScore = 50;
   let momentumScore = 50;
-  let sentimentScore = 50;
+  let sentimentScore: number | null = null; // stays empty without real posts
 
   if (movers) {
     const gainers = movers.gainers?.length ?? 0;
@@ -65,10 +65,9 @@ export function FearGreedGauge() {
     momentumScore = gainerAvg > loserAvg ? 60 : 40;
     score = Math.round(breadthScore * 0.5 + momentumScore * 0.3 + 50 * 0.2);
   }
-  if (sentiment && Array.isArray(sentiment)) {
+  if (Array.isArray(sentiment) && sentiment.length > 0) {
     const avgSent =
-      sentiment.reduce((s: number, t: any) => s + (t.sentiment_score ?? 0), 0) /
-      (sentiment.length || 1);
+      sentiment.reduce((s: number, t: any) => s + (t.sentiment_score ?? 0), 0) / sentiment.length;
     sentimentScore = Math.round(50 + avgSent * 50);
     score = Math.round(score * 0.7 + sentimentScore * 0.3);
   }
@@ -236,16 +235,20 @@ export function FearGreedGauge() {
                   <stat.icon size={12} className="text-ink-500" aria-hidden />
                   {stat.label}
                 </span>
-                <span className="font-mono font-semibold text-ink-100">{stat.value}</span>
+                <span className="font-mono font-semibold text-ink-100">
+                  {stat.value ?? "no data"}
+                </span>
               </div>
               <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
-                <div
-                  className="h-full rounded-full"
-                  style={{
-                    width: `${Math.max(2, Math.min(100, stat.value))}%`,
-                    background: label(stat.value).color,
-                  }}
-                />
+                {stat.value !== null && (
+                  <div
+                    className="h-full rounded-full"
+                    style={{
+                      width: `${Math.max(2, Math.min(100, stat.value))}%`,
+                      background: label(stat.value).color,
+                    }}
+                  />
+                )}
               </div>
             </motion.li>
           ))}

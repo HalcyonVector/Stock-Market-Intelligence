@@ -42,6 +42,7 @@ class ScoreInputs:
     sentiment_growth: float = 0.0  # pct
     mention_volume: int = 0
     attention: float = 0.0  # 0..100
+    has_sentiment: bool = True  # False: no real posts, so the values above are neutral
     inst_flow: float = 0.0  # net institutional flow, normalised -1..1
     beta: float = 1.0
     volatility: float = 0.0  # annualised pct
@@ -83,8 +84,10 @@ def sentiment_score(i: ScoreInputs) -> ScoreResult:
     mood = "bullish" if val > 15 else "bearish" if val < -15 else "neutral"
     expl = (
         f"Retail sentiment is {mood} ({val:+.0f}). Net tone {i.sentiment_score:+.2f}, "
-        f"mention growth {i.sentiment_growth:+.0f}%, attention {i.attention:.0f}/100."
+        f"attention growth {i.sentiment_growth:+.0f}%, attention {i.attention:.0f}/100."
     )
+    if not i.has_sentiment:
+        expl = "No retail sentiment data for this stock right now, so it counts as neutral."
     return ScoreResult("sentiment", round(val, 1), i.data_completeness, weights, c, i.__dict__.copy(), expl, formula)
 
 
@@ -118,7 +121,9 @@ def attention_score(i: ScoreInputs) -> ScoreResult:
         "attention": _clamp(i.attention) * weights["attention"],
     }
     val = _clamp(sum(c.values()))
-    expl = f"Market attention {val:.0f}/100 from {i.mention_volume:,} mentions growing {i.sentiment_growth:+.0f}%."
+    expl = f"Market attention {val:.0f}/100 from {i.mention_volume:,} posts a day, attention growing {i.sentiment_growth:+.0f}%."
+    if not i.has_sentiment:
+        expl = "No posts found about this stock right now, so attention counts as average."
     return ScoreResult("attention", round(val, 1), i.data_completeness, weights, c, i.__dict__.copy(), expl, formula)
 
 

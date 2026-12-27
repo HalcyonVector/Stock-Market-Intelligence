@@ -6,31 +6,22 @@ Pre-computed in the background and cached in Redis for instant API response.
 from __future__ import annotations
 
 import asyncio
+import time
 
 from app.adapters.registry import providers
 from app.core import snapshot
 from app.core.logging import get_logger
+from app.scoring.sentiment import aggregate
 
 log = get_logger("services.sentiment")
 
-TRENDING_CACHE_KEY = "sentiment:trending:{market}"
+TRENDING_CACHE_KEY = "sentiment:trending:v2:{market}"
+KEEP_OLD_FOR = 24 * 3600  # when every source refuses, yesterday's list is the oldest we show
 
 
 async def for_symbol(symbol: str) -> dict:
     snaps = await providers.sentiment.snapshot(symbol)
-    if not snaps:
-        return {"symbol": symbol, "sources": [], "aggregate": {}}
-    agg = {
-        "mention_volume": sum(s.mention_volume for s in snaps),
-        "sentiment_score": round(sum(s.sentiment_score for s in snaps) / len(snaps), 2),
-        "attention_score": round(max(s.attention_score for s in snaps), 1),
-        "growth_rate": round(sum(s.growth_rate for s in snaps) / len(snaps), 1),
-    }
-    return {
-        "symbol": symbol,
-        "sources": [s.__dict__ for s in snaps],
-        "aggregate": agg,
-    }
+    return {"symbol": symbol, "sources": [s.__dict__ for s in snaps], "aggregate": aggregate(snaps)}
 
 
 async def _fetch_one(s: str, sem: asyncio.Semaphore) -> dict | None:
@@ -59,7 +50,7 @@ async def compute_trending(market: str = "GLOBAL", limit: int = 10) -> list[dict
         # with emptiness -- that would poison the durable cache for a full
         # TRENDING_MAX_AGE (1h) even though the old data is still good.
         existing = await snapshot.read(key)
-        if existing is not None and existing[0]:
+        if existing is not None and existing[0] and time.time() - existing[1] < KEEP_OLD_FOR:
             log.warning("sentiment.compute_empty_kept_stale", market=market)
             return existing[0]
 

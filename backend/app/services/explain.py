@@ -18,6 +18,7 @@ from app.adapters.registry import providers
 from app.core.redis import get_redis
 from app.scoring.engine import all_scores
 from app.scoring.indicators import build_inputs
+from app.scoring.sentiment import describe
 
 SYSTEM = (
     "You are a market intelligence analyst for an EDUCATIONAL research platform. "
@@ -47,7 +48,7 @@ CACHE_TTL = 1800  # 30 min
 
 async def why_moving(symbol: str) -> dict:
     symbol = symbol.upper()
-    cache_key = f"why_moving:{symbol}"
+    cache_key = f"why_moving:v2:{symbol}"
     r = get_redis()
     try:
         hit = await r.get(cache_key)
@@ -112,8 +113,7 @@ def _build_prompt(symbol: str, s: dict) -> str:
         f"Price move today: {s['quote']['change_pct']:+.2f}% to {s['quote']['price']}\n"
         f"Volume vs average: {s['volume_ratio']}x\n"
         f"Momentum score: {s['scores']['momentum']}/100\n"
-        f"Sentiment score: {s['scores']['sentiment']} (mentions {agg.get('mention_volume', 0)}, "
-        f"growth {agg.get('growth_rate', 0)}%)\n"
+        f"Retail sentiment: {describe(agg)}\n"
         f"Recent headlines:\n{headlines}\n\n"
         f"Explain the move using these signals."
     )

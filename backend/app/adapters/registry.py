@@ -44,8 +44,8 @@ class ProviderRegistry:
     @cached_property
     def sentiment(self) -> SentimentProvider:
         if settings.DATA_MODE == "live":
-            # Composite merges Reddit + Google Trends and fills gaps from mock,
-            # so a missing key degrades that one source, not the whole snapshot.
+            # Composite merges Reddit + Google Trends and leaves
+            # out sources without real data, so a missing key costs only that source.
             from app.adapters.sentiment_live import CompositeSentimentProvider
 
             return CompositeSentimentProvider()

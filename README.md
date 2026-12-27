@@ -80,7 +80,7 @@ Numbers below are from 18 Dec 2025 to 18 Dec 2026 (260 trading days) unless stat
 ### Market Analysis
 
 - **Market Study:** the Findings as an interactive article, recomputed weekly: every stock's year on one chart, 1-year windows over the past decade, the US-to-India link with 95% ranges by sector, one dot per stock in each sector, tuned strategies against holding, the savers' comparisons, a sample check and the weekly history.
-- **Dashboard:** AI market briefing generated from the day's movers, sector rotation and discovery scores; fear and greed gauge built from breadth, momentum and retail sentiment; movers by gain, loss and volume; opportunity radar; news from seven financial feeds sorted by publish time.
+- **Dashboard:** AI market briefing generated from the day's movers, sector rotation and discovery scores; fear and greed gauge built from breadth, momentum and, when there are real posts to read, retail sentiment; movers by gain, loss and volume; opportunity radar; news from seven financial feeds sorted by publish time.
 - **Heatmap:** sectors and stocks sized by market cap and coloured by daily change.
 - **Screener:** filter all 198 stocks by price change, RSI, volume ratio, P/E, market cap and sector, with preset strategies. Stocks missing a figure are counted, not hidden.
 - **Search any stock:** any US, NSE or BSE listing, not only the tracked 198; untracked stocks join the daily history sync once someone adds them to a watchlist.
@@ -142,7 +142,7 @@ Dark "terminal" layout with glass cards, a grouped sidebar, a US / India / Globa
 | [US Treasury FiscalData](https://fiscaldata.treasury.gov) | REST | No | Treasury bill rates |
 | India Ministry of Finance notifications | Curated quarterly | No | Small-savings rates (PPF, SCSS, SSY, NSC, KVP, POMIS and others) |
 | WSJ, CNBC, Economic Times, Mint, Business Standard, Moneycontrol | RSS | No | Market headlines with publish times |
-| Reddit, StockTwits, Google Trends | REST | Reddit: yes | Retail attention and sentiment |
+| Reddit, StockTwits, Google Trends | REST | Reddit: yes | Tone and posts a day (StockTwits, Reddit), growth in searches (Trends) |
 | [Groq](https://groq.com) (gpt-oss-120b) | LLM API | Yes | Briefings, "why is it moving" explanations, research summaries, watchlist recaps |
 
 **Cleaning and joining:** daily bars are stored per symbol and rejected when older than five days; quotes from all sources are normalised to one schema with a source tag; NSE symbols are stored without the `.NS` suffix for tracked stocks and with it for others, so the two never collide; renamed tickers are remapped; Indian and US prices are kept in their own currency and never converted. Mutual fund returns use Growth-option NAVs (IDCW NAVs drop at each payout and would understate returns).
@@ -302,7 +302,7 @@ cd frontend && npx playwright test   # with the API and `npm start` running
 - **Same-day correlations across time zones understate the link** between US and Indian markets (see Findings).
 - **Tax maths is simplified:** India's new regime only, interest taxed yearly, no surcharge or cess, one LTCG exemption per redemption. Treat it as a comparison tool, not a tax calculation.
 - **Models are deliberately simple.** The SARIMA forecast, discovery scores and fear and greed gauge are illustrations, not predictions; backtest costs use one discount broker's published NSE delivery charges and a flat 0.05% slippage, and US results deduct no tax because it depends on where the investor lives.
-- **Some cards depend on rate-limited or unofficial sources** (Google Trends, Reddit, StockTwits) and fall back to sample data when they fail; anything sample is labelled.
+- **Some cards depend on rate-limited or unofficial sources** (Google Trends, Reddit, StockTwits). When they fail, the sentiment cards, scores and AI text say there is no sentiment data; nothing is estimated.
 - **Holdings and goals in Safe Invest live in the browser**, so they don't follow a linked device, and anonymous identities are lost if browser storage is cleared without linking another device first.
 
 ---

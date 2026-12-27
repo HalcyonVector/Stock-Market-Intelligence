@@ -80,7 +80,8 @@ export function SentimentTrends() {
                     />
                   </div>
                   <span className="mt-0.5 block truncate text-[10px] tabular-nums text-ink-500">
-                    {(r.mention_volume ?? 0).toLocaleString()} mentions
+                    {(r.mention_volume ?? 0).toLocaleString("en-US")}{" "}
+                    {r.mention_volume === 1 ? "post" : "posts"} a day
                     {typeof r.growth_rate === "number" && r.growth_rate !== 0 && (
                       <span
                         title="Change in attention vs its usual level"
@@ -108,7 +109,10 @@ export function SentimentTrends() {
           );
         })}
         {sorted.length === 0 && (
-          <p className="px-2 py-4 text-xs text-ink-500">Gathering sentiment data...</p>
+          <p className="px-2 py-4 text-xs text-ink-500">
+            No sentiment data right now. Nothing is estimated: this fills in when the sources
+            answer.
+          </p>
         )}
       </ul>
       {sorted.length > 0 && <ToneSummary rows={sorted} />}
@@ -123,7 +127,9 @@ function ToneSummary({ rows }: { rows: any[] }) {
   const bear = rows.filter((r) => r.sentiment_score < -0.15).length;
   const neutral = rows.length - bull - bear;
   const total = rows.reduce((a, r) => a + (r.mention_volume ?? 0), 0);
-  const rising = [...rows].sort((a, b) => (b.growth_rate ?? 0) - (a.growth_rate ?? 0))[0];
+  const rising = rows
+    .filter((r) => (r.growth_rate ?? 0) > 0)
+    .sort((a, b) => b.growth_rate - a.growth_rate)[0];
   const avg = rows.reduce((a, r) => a + (r.sentiment_score ?? 0), 0) / rows.length;
   const pctOf = (n: number) => `${(n / rows.length) * 100}%`;
   const mood = avg > 0.15 ? "leaning bullish" : avg < -0.15 ? "leaning bearish" : "mixed";
@@ -157,8 +163,8 @@ function ToneSummary({ rows }: { rows: any[] }) {
       </div>
       <dl className="grid grid-cols-2 gap-2 text-[11px]">
         <div className="rounded-lg bg-white/[0.03] px-2.5 py-2">
-          <dt className="text-ink-500">Total mentions</dt>
-          <dd className="font-mono text-sm text-ink-100">{total.toLocaleString()}</dd>
+          <dt className="text-ink-500">Posts a day, together</dt>
+          <dd className="font-mono text-sm text-ink-100">{total.toLocaleString("en-US")}</dd>
         </div>
         {rising && (
           <div className="rounded-lg bg-white/[0.03] px-2.5 py-2">
@@ -166,15 +172,15 @@ function ToneSummary({ rows }: { rows: any[] }) {
             <dd className="font-mono text-sm text-ink-100">
               {rising.symbol}{" "}
               <span className="text-[11px] text-amber-300/80">
-                +{Math.round(rising.growth_rate ?? 0)}%
+                +{Math.round(rising.growth_rate)}%
               </span>
             </dd>
           </div>
         )}
       </dl>
       <p className="text-[10px] leading-relaxed text-ink-500">
-        From StockTwits, Reddit and Google Trends. Only stocks with enough chatter to score are
-        listed; attention often spikes after a big move, not before it.
+        Tone and posts from StockTwits, growth from Google Trends when it answers. Only stocks
+        people are posting about are listed; attention often spikes after a big move, not before it.
       </p>
     </div>
   );

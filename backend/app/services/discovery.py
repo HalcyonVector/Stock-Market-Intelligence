@@ -23,7 +23,7 @@ _SCAN_CONCURRENCY = 8
 
 
 def _key(market: str) -> str:
-    return f"discovery:{market}"
+    return f"discovery:v2:{market}"
 
 
 async def compute_scan(market: str | None = None) -> list[dict]:
@@ -52,6 +52,7 @@ async def compute_scan(market: str | None = None) -> list[dict]:
                     "volume_ratio": round(inputs.volume_ratio, 2),
                     "scores": {k: v.value for k, v in scores.items()},
                     "opportunity": scores["opportunity"].value,
+                    "has_sentiment": inputs.has_sentiment,
                 }
             except Exception as e:  # noqa: BLE001
                 log.warning("discovery.symbol_failed", symbol=sym, error=str(e))
@@ -86,6 +87,8 @@ async def buckets(market: str | None = None) -> dict:
     return {
         "momentum_leaders": sorted(rows, key=lambda r: r["scores"]["momentum"], reverse=True)[:6],
         "volume_breakouts": sorted(rows, key=lambda r: r["volume_ratio"], reverse=True)[:6],
-        "sentiment_surges": sorted(rows, key=lambda r: r["scores"]["attention"], reverse=True)[:6],
+        "sentiment_surges": sorted(
+            (r for r in rows if r.get("has_sentiment")), key=lambda r: r["scores"]["attention"], reverse=True
+        )[:6],
         "top_opportunities": rows[:6],
     }

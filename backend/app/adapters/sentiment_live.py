@@ -4,8 +4,8 @@ Live retail-sentiment adapters (all free).
   * StockTwitsSentimentProvider — free, no API key needed.
   * RedditSentimentProvider    — praw, free Reddit app credentials.
   * GoogleTrendsProvider       — pytrends, free (unofficial).
-  * CompositeSentimentProvider — merges whatever sources are configured and
-    fills the rest from mock, so the API always returns a full snapshot set.
+  * CompositeSentimentProvider — merges whichever sources answered. A source
+    without real data is left out, never replaced with sample numbers.
 
 Sentiment of free text is scored with a tiny built-in lexicon (no heavy NLP
 dependency, no API cost). It is intentionally simple and transparent; swap in a
@@ -20,7 +20,7 @@ import re
 from datetime import UTC, datetime
 
 from app.adapters.base import SentimentProvider, SentimentSnapshot
-from app.adapters.mock import MockSentimentProvider
+from app.adapters.history_store import is_indian
 from app.adapters.resilience import get_async_client, get_breaker, is_rate_limit_error
 from app.core.config import settings
 from app.core.logging import get_logger
@@ -78,6 +78,26 @@ def _now() -> datetime:
     return datetime.now(UTC)
 
 
+def _stocktwits_symbol(symbol: str) -> str:
+    """NSE stocks need a suffix there: plain TCS is the Container Store, a US company."""
+    return f"{symbol.upper().removesuffix('.NS')}.NSE" if is_indian(symbol) else symbol
+
+
+def _posts_per_day(messages: list[dict]) -> int:
+    """StockTwits returns the latest 30 posts, so how far back they reach is the activity."""
+    try:
+        oldest = min(datetime.fromisoformat(m["created_at"].replace("Z", "+00:00")) for m in messages)
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return 0
+    days = max((_now() - oldest).total_seconds() / 86400, 1 / 24)
+    return round(len(messages) / days)
+
+
+def _attention(posts_per_day: int) -> float:
+    """0 to 100 on a log scale; about 1,000 posts a day is the top."""
+    return round(min(100.0, math.log10(posts_per_day + 1) * 33), 1)
+
+
 class StockTwitsSentimentProvider(SentimentProvider):
     """Free social sentiment from StockTwits — no API key needed."""
 
@@ -93,7 +113,7 @@ class StockTwitsSentimentProvider(SentimentProvider):
         try:
             client = get_async_client("stocktwits")
             r = await client.get(
-                f"https://api.stocktwits.com/api/2/streams/symbol/{symbol}.json",
+                f"https://api.stocktwits.com/api/2/streams/symbol/{_stocktwits_symbol(symbol)}.json",
                 headers={"User-Agent": "sdi-research/0.1"},
             )
             r.raise_for_status()
@@ -134,6 +154,7 @@ class StockTwitsSentimentProvider(SentimentProvider):
                 texts = [m.get("body") or "" for m in messages]
                 polarity = sum(score_text(t) for t in texts) / len(texts) if texts else 0.0
 
+            per_day = _posts_per_day(messages)
             samples = [(m.get("body") or "")[:150] for m in messages[:3]]
 
             log.info("stocktwits.ok", symbol=symbol, messages=total_msgs, bullish=bullish, bearish=bearish)
@@ -141,9 +162,9 @@ class StockTwitsSentimentProvider(SentimentProvider):
                 SentimentSnapshot(
                     symbol=symbol,
                     source="twitter",  # maps to "twitter" slot in the UI
-                    mention_volume=total_msgs,
+                    mention_volume=per_day,
                     sentiment_score=round(polarity, 2),
-                    attention_score=round(min(100.0, math.log10(total_msgs + 1) * 33), 1),
+                    attention_score=_attention(per_day),
                     growth_rate=0.0,
                     ts=_now(),
                     samples=samples,
@@ -159,17 +180,14 @@ class StockTwitsSentimentProvider(SentimentProvider):
 class RedditSentimentProvider(SentimentProvider):
     name = "reddit"
 
-    def __init__(self) -> None:
-        self._fallback = MockSentimentProvider()
-
     async def snapshot(self, symbol: str) -> list[SentimentSnapshot]:
         if not (settings.REDDIT_CLIENT_ID and settings.REDDIT_CLIENT_SECRET):
-            return [s for s in await self._fallback.snapshot(symbol) if s.source == "reddit"]
+            return []
         try:
             return await asyncio.to_thread(self._fetch, symbol)
         except Exception as e:  # noqa: BLE001
-            log.warning("reddit.fallback", symbol=symbol, error=str(e))
-            return [s for s in await self._fallback.snapshot(symbol) if s.source == "reddit"]
+            log.warning("reddit.error", symbol=symbol, error=str(e))
+            return []
 
     def _fetch(self, symbol: str) -> list[SentimentSnapshot]:
         import praw
@@ -185,14 +203,17 @@ class RedditSentimentProvider(SentimentProvider):
             for post in reddit.subreddit(sub).search(symbol, sort="new", limit=25, time_filter="week"):
                 mentions += 1
                 texts.append(f"{post.title} {getattr(post, 'selftext', '')[:200]}")
-        polarity = sum(score_text(t) for t in texts) / len(texts) if texts else 0.0
+        if not texts:
+            return []
+        polarity = sum(score_text(t) for t in texts) / len(texts)
+        per_day = round(mentions / 7)  # the search covers a week
         return [
             SentimentSnapshot(
                 symbol=symbol,
                 source="reddit",
-                mention_volume=mentions,
+                mention_volume=per_day,
                 sentiment_score=round(polarity, 2),
-                attention_score=round(min(100.0, math.log10(mentions + 1) * 33), 1),
+                attention_score=_attention(per_day),
                 growth_rate=0.0,  # requires prior-window store; filled by ETL diffing
                 ts=_now(),
                 samples=texts[:3],
@@ -203,15 +224,12 @@ class RedditSentimentProvider(SentimentProvider):
 class GoogleTrendsProvider(SentimentProvider):
     name = "trends"
 
-    def __init__(self) -> None:
-        self._fallback = MockSentimentProvider()
-
     async def snapshot(self, symbol: str) -> list[SentimentSnapshot]:
         # Google rate-limits the unofficial pytrends endpoint hard (429s in logs).
-        # Once it starts refusing, skip it for 10 min and serve mock trends.
+        # Once it starts refusing, skip it for 10 min.
         breaker = get_breaker("trends", fail_threshold=2, cooldown=600)
         if not breaker.allow():
-            return [s for s in await self._fallback.snapshot(symbol) if s.source == "trends"]
+            return []
         try:
             res = await asyncio.to_thread(self._fetch, symbol)
             breaker.record_success()
@@ -219,8 +237,8 @@ class GoogleTrendsProvider(SentimentProvider):
         except Exception as e:  # noqa: BLE001
             if is_rate_limit_error(e):
                 breaker.record_failure()
-            log.warning("trends.fallback", symbol=symbol, error=str(e))
-            return [s for s in await self._fallback.snapshot(symbol) if s.source == "trends"]
+            log.warning("trends.error", symbol=symbol, error=str(e))
+            return []
 
     def _fetch(self, symbol: str) -> list[SentimentSnapshot]:
         from pytrends.request import TrendReq
@@ -238,7 +256,7 @@ class GoogleTrendsProvider(SentimentProvider):
             SentimentSnapshot(
                 symbol=symbol,
                 source="trends",
-                mention_volume=int(latest),  # 0..100 interest index
+                mention_volume=0,  # a search index, not posts
                 sentiment_score=0.0,  # trends is attention, not tone
                 attention_score=round(latest, 1),
                 growth_rate=round(growth, 1),
@@ -249,19 +267,17 @@ class GoogleTrendsProvider(SentimentProvider):
 
 
 class CompositeSentimentProvider(SentimentProvider):
-    """Merge live sources; fill missing sources from mock for a complete view."""
+    """Merge the live sources that answered; empty when none did."""
 
     name = "composite"
 
     def __init__(self) -> None:
         # StockTwits — free, no key needed (fills the "twitter" slot)
         self._stocktwits = StockTwitsSentimentProvider()
-        # Reddit — needs API approval (pending); falls back to mock
+        # Reddit — needs API approval (pending); empty without a key
         self._reddit = RedditSentimentProvider()
         # Google Trends — free but rate-limited (429s common)
         self._trends = GoogleTrendsProvider()
-        # Mock fills any remaining gaps so the UI always has data
-        self._mock = MockSentimentProvider()
 
     async def snapshot(self, symbol: str) -> list[SentimentSnapshot]:
         results = await asyncio.gather(
@@ -274,9 +290,4 @@ class CompositeSentimentProvider(SentimentProvider):
         for r in results:
             if isinstance(r, list):
                 out.extend(r)
-        # Fill any missing sources from mock so UI always renders
-        have = {s.source for s in out}
-        for s in await self._mock.snapshot(symbol):
-            if s.source not in have:
-                out.append(s)
         return out
