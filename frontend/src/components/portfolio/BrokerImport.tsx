@@ -17,7 +17,11 @@ const fmt = (v: number | null | undefined, cur: string) =>
 export function BrokerImport({
   onAnalyze,
 }: {
-  onAnalyze: (symbols: string[], weights: Record<string, number>) => void;
+  onAnalyze: (
+    symbols: string[],
+    values: Record<string, number>,
+    shares: Record<string, number>,
+  ) => void;
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [market, setMarket] = useState<"IN" | "US">("IN");
@@ -41,7 +45,8 @@ export function BrokerImport({
   };
 
   const rows: any[] = result?.rows ?? [];
-  const priced = rows.filter((r) => r.value != null).map((r) => r.symbol);
+  const priced = rows.filter((r) => r.value != null);
+  const used = priced.slice(0, 30); // the optimizer takes at most 30
 
   return (
     <BentoCard
@@ -170,13 +175,9 @@ export function BrokerImport({
             <button
               onClick={() =>
                 onAnalyze(
-                  priced.slice(0, 30),
-                  Object.fromEntries(
-                    rows
-                      .filter((r) => r.value != null)
-                      .slice(0, 30)
-                      .map((r) => [r.symbol, r.value]),
-                  ),
+                  used.map((r) => r.symbol),
+                  Object.fromEntries(used.map((r) => [r.symbol, r.value])),
+                  Object.fromEntries(used.map((r) => [r.symbol, r.quantity])),
                 )
               }
               className="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-ink-200 hover:bg-white/5"

@@ -25,7 +25,9 @@ CACHE_TTL = 1800  # 30 minutes
 
 BASICS_KEY = "fundamentals:v1"
 _BASICS_TTL = 3600  # one Redis GET an hour, whatever the traffic
-_basics: dict = {"at": -1e9, "stocks": {}}
+_basics: dict = {"at": -1e9, "stocks": {}, "usd_inr": None}
+
+MOCK_USD_INR = 85.0  # offline development only
 
 
 async def basics() -> dict[str, dict]:
@@ -46,10 +48,20 @@ async def basics() -> dict[str, dict]:
     try:
         raw = await get_redis().get(BASICS_KEY)
         if raw:
-            _basics["stocks"] = json.loads(raw).get("stocks") or {}
+            stored = json.loads(raw)
+            _basics["stocks"] = stored.get("stocks") or {}
+            _basics["usd_inr"] = stored.get("usd_inr")
     except Exception:  # noqa: BLE001 -- keep whatever we had
         pass
     return _basics["stocks"]
+
+
+async def usd_inr_rate() -> float | None:
+    """Rupees per dollar from the daily sync, or None when there is none."""
+    if settings.DATA_MODE == "mock":
+        return MOCK_USD_INR
+    await basics()
+    return _basics["usd_inr"]
 
 
 def _safe(info: dict, key: str, default=None):

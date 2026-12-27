@@ -1,7 +1,8 @@
 import json
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.api.deps import get_current_user
 from app.core.redis import get_redis
@@ -84,13 +85,16 @@ async def delete_saved(name: str, user_id: str = Depends(get_current_user)):
 class RebalanceRequest(BaseModel):
     symbols: list[str]
     target_weights: dict[str, float]
-    portfolio_value: float = 100000
+    holdings: dict[str, Annotated[float, Field(ge=0)]] = {}
+    cash: float = Field(0, ge=0)
+    currency: Literal["INR", "USD"] | None = None
 
 
 @router.post("/rebalance")
 async def rebalance(body: RebalanceRequest):
-    """Analyze drift and suggest rebalancing trades."""
-    return {"data": await analyze_drift(body.symbols, body.target_weights, body.portfolio_value)}
+    """Analyze drift and suggest rebalancing trades. Holdings are not stored."""
+    result = await analyze_drift(body.symbols, body.target_weights, body.holdings, body.cash, body.currency)
+    return {"data": result}
 
 
 class HoldingIn(BaseModel):

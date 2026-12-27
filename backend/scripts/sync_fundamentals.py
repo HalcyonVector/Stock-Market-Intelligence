@@ -99,13 +99,15 @@ def main() -> int:
         print("no fundamentals fetched; keeping the previous data", file=sys.stderr)
         return 1
     raw = r.get(KEY)
-    old = (json.loads(raw).get("stocks") or {}) if raw else {}
+    previous = json.loads(raw) if raw else {}
+    old = previous.get("stocks") or {}
     stocks = merge(old, new, today)
     r.set(
         KEY,
         json.dumps(
             {
                 "updated": datetime.now(UTC).isoformat(),
+                "usd_inr": rate or previous.get("usd_inr"),
                 "stocks": stocks,
             },
             separators=(",", ":"),

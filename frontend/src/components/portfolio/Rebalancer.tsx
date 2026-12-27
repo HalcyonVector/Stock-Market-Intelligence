@@ -23,16 +23,21 @@ import {
   Loader2,
   AlertTriangle,
   CheckCircle2,
-  DollarSign,
+  Repeat,
 } from "lucide-react";
-import { amount, cn } from "@/lib/utils";
+import { amount, cn, currencySymbol, groupDigits } from "@/lib/utils";
+import { StockNumbers } from "./StockNumbers";
+import { SummaryCard } from "./SummaryCard";
 
 interface Props {
   symbols: string[];
+  currency: "INR" | "USD"; // what the cash and the totals are in
+  owned: Record<string, number> | null; // shares from an imported broker file
 }
 
-export function Rebalancer({ symbols }: Props) {
-  const [portfolioValue, setPortfolioValue] = useState(100000);
+export function Rebalancer({ symbols, currency, owned }: Props) {
+  const [cash, setCash] = useState(owned ? 0 : 100000);
+  const [shares, setShares] = useState<Record<string, number>>(owned ?? {});
   const [strategy, setStrategy] = useState<"equal" | "custom">("equal");
   const [customWeights, setCustomWeights] = useState<Record<string, number>>({});
 
@@ -55,10 +60,15 @@ export function Rebalancer({ symbols }: Props) {
   );
 
   const mutation = useMutation({
-    mutationFn: () => api.rebalance(symbols, targetWeights, portfolioValue),
+    mutationFn: () => api.rebalance(symbols, targetWeights, shares, cash, currency),
   });
 
   const data = mutation.data;
+  const whole = (value: number) =>
+    `${currencySymbol(data.currency)}${groupDigits(value, data.currency, 0)}`;
+  const problem = mutation.isError
+    ? "Couldn't reach the server. Try again in a moment."
+    : (data?.error as string | undefined);
 
   return (
     <BentoCard title="Portfolio Rebalancer" className="col-span-full">
@@ -66,13 +76,17 @@ export function Rebalancer({ symbols }: Props) {
         {/* Controls row */}
         <div className="flex flex-wrap items-end gap-4">
           <div>
-            <label className="text-[10px] text-ink-500 uppercase">Portfolio Value</label>
+            <label htmlFor="rebalance-cash" className="text-[10px] text-ink-500 uppercase">
+              Cash to invest
+            </label>
             <div className="mt-1 flex items-center gap-1 rounded-xl border border-white/10 bg-white/5 px-3 py-2">
-              <DollarSign size={14} className="text-ink-500" />
+              <span className="text-sm text-ink-500">{currencySymbol(currency)}</span>
               <input
+                id="rebalance-cash"
                 type="number"
-                value={portfolioValue}
-                onChange={(e) => setPortfolioValue(Number(e.target.value))}
+                min={0}
+                value={cash}
+                onChange={(e) => setCash(Math.max(0, Number(e.target.value)))}
                 className="w-28 bg-transparent text-sm text-ink-100 outline-none"
               />
             </div>
@@ -120,28 +134,21 @@ export function Rebalancer({ symbols }: Props) {
           </button>
         </div>
 
-        {/* Custom weights editor */}
+        <StockNumbers
+          label="Shares you own"
+          symbols={symbols}
+          values={shares}
+          onChange={setShares}
+        />
+
         {strategy === "custom" && (
-          <div className="grid grid-cols-3 gap-2 md:grid-cols-5 lg:grid-cols-8">
-            {symbols.map((sym) => (
-              <div key={sym} className="rounded-lg border border-white/10 bg-white/5 p-2">
-                <span className="text-[10px] text-ink-500">{sym}</span>
-                <div className="flex items-center gap-1">
-                  <input
-                    type="number"
-                    min={0}
-                    max={100}
-                    step={1}
-                    value={customWeights[sym] ?? 0}
-                    onChange={(e) =>
-                      setCustomWeights({ ...customWeights, [sym]: Number(e.target.value) })
-                    }
-                    className="w-full bg-transparent text-sm text-ink-100 outline-none"
-                  />
-                  <span className="text-[10px] text-ink-500">%</span>
-                </div>
-              </div>
-            ))}
+          <StockNumbers
+            label="Target weights"
+            symbols={symbols}
+            values={customWeights}
+            onChange={setCustomWeights}
+            suffix="%"
+          >
             <div
               className={cn(
                 "rounded-lg border p-2 flex flex-col items-center justify-center",
@@ -160,11 +167,21 @@ export function Rebalancer({ symbols }: Props) {
                 {totalCustom.toFixed(1)}%
               </span>
             </div>
-          </div>
+          </StockNumbers>
+        )}
+
+        <p className="text-[11px] text-ink-500">
+          Leave the shares empty to see what to buy with the cash alone. Nothing you type is saved.
+        </p>
+
+        {problem && (
+          <p role="alert" className="flex items-center gap-2 text-sm text-amber-300">
+            <AlertTriangle size={14} className="shrink-0" /> {problem}
+          </p>
         )}
 
         {/* Results */}
-        {data && (
+        {data && !data.error && (
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -193,10 +210,16 @@ export function Rebalancer({ symbols }: Props) {
               <SummaryCard
                 label="Turnover"
                 value={`${data.summary.turnover_pct.toFixed(1)}%`}
-                icon={DollarSign}
+                icon={Repeat}
                 color="purple"
               />
             </div>
+
+            <p className="text-xs text-ink-500">
+              Total {whole(data.portfolio_value)}, including cash.
+              {data.usd_inr &&
+                ` US and Indian prices are compared at ₹${data.usd_inr.toFixed(2)} per dollar.`}
+            </p>
 
             {/* Drift chart */}
             <div className="grid gap-4 lg:grid-cols-2">
@@ -281,9 +304,7 @@ export function Rebalancer({ symbols }: Props) {
                           <p className="text-sm font-medium text-ink-200">
                             {t.shares.toFixed(1)} shares
                           </p>
-                          <p className="text-[10px] text-ink-500">
-                            {amount(t.value, data.currency, 0)}
-                          </p>
+                          <p className="text-[10px] text-ink-500">{whole(t.value)}</p>
                         </div>
                       </div>
                     ))}
@@ -330,12 +351,8 @@ export function Rebalancer({ symbols }: Props) {
                           {a.drift_pct > 0 ? "+" : ""}
                           {a.drift_pct}%
                         </td>
-                        <td className="py-2 text-right text-ink-300">
-                          {amount(a.target_value, data.currency, 0)}
-                        </td>
-                        <td className="py-2 text-right text-ink-300">
-                          {amount(a.current_value, data.currency, 0)}
-                        </td>
+                        <td className="py-2 text-right text-ink-300">{whole(a.target_value)}</td>
+                        <td className="py-2 text-right text-ink-300">{whole(a.current_value)}</td>
                         <td className="py-2 text-center">
                           <span
                             className={cn(
@@ -360,33 +377,5 @@ export function Rebalancer({ symbols }: Props) {
         )}
       </div>
     </BentoCard>
-  );
-}
-
-function SummaryCard({
-  label,
-  value,
-  icon: Icon,
-  color,
-}: {
-  label: string;
-  value: string;
-  icon: any;
-  color: string;
-}) {
-  const colors: Record<string, string> = {
-    emerald: "text-emerald-400 bg-emerald-500/15",
-    amber: "text-amber-400 bg-amber-500/15",
-    red: "text-red-400 bg-red-500/15",
-    blue: "text-blue-400 bg-blue-500/15",
-    purple: "text-purple-400 bg-purple-500/15",
-  };
-  const [text, bg] = (colors[color] || colors.blue).split(" ");
-  return (
-    <div className="rounded-xl border border-white/10 bg-white/5 p-3 text-center">
-      <Icon size={18} className={cn("mx-auto", text)} />
-      <p className="mt-1.5 text-lg font-bold text-ink-100">{value}</p>
-      <p className="text-[10px] text-ink-500">{label}</p>
-    </div>
   );
 }

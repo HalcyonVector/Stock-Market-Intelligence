@@ -184,14 +184,18 @@ export const api = {
   rebalance: (
     symbols: string[],
     targetWeights: Record<string, number>,
-    portfolioValue: number = 100000,
+    holdings: Record<string, number>,
+    cash: number,
+    currency: string,
   ) =>
     req<any>("/portfolio/rebalance", {
       method: "POST",
       body: JSON.stringify({
         symbols,
         target_weights: targetWeights,
-        portfolio_value: portfolioValue,
+        holdings,
+        cash,
+        currency,
       }),
     }),
 

@@ -100,7 +100,7 @@ Numbers below are from 18 Dec 2025 to 18 Dec 2026 (260 trading days) unless stat
 ### Portfolio Analysis
 
 - **Import your holdings:** upload a broker CSV (Zerodha, Upstox, or any file with symbol, quantity and average cost). It is parsed in the browser; only tickers and quantities are sent to be priced, and nothing is stored.
-- **Optimizer:** mean-variance optimisation (SciPy SLSQP) with an efficient frontier, five allocation strategies, a 2,000-path Student-t Monte Carlo, a correlation matrix, six historical crash stress tests and a rebalancer.
+- **Optimizer:** mean-variance optimisation (SciPy SLSQP) with an efficient frontier, five allocation strategies, a 2,000-path Student-t Monte Carlo, a correlation matrix, six historical crash stress tests and a rebalancer that works from the shares you own.
 - **Return attribution:** splits the past year into what the market did, what the sectors added and what the stocks themselves added, for the whole portfolio and each holding, using imported weights or any of the optimised mixes.
 - **Strategy tester:** backtest RSI, MACD, moving-average and Bollinger rules with equity curves, Sharpe ratio, maximum drawdown and alpha against buy-and-hold. Results are shown after trading costs (STT, stamp duty, exchange and SEBI fees with GST for NSE stocks; slippage for both markets) and, for NSE stocks, Indian capital-gains tax, with the before-cost figures alongside. A walk-forward test then shows what the rule would have earned if its settings had only ever been chosen on past data.
 - **Paper trading:** virtual USD and INR accounts at real (delayed) prices, with a daily performance chart against the S&P 500 or Nifty 50 rebuilt from the trade log.

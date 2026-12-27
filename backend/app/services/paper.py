@@ -30,7 +30,7 @@ MAX_TRADES_KEPT = 200
 SYMBOL_RE = re.compile(r"^[A-Z0-9.^=&-]{1,20}$")
 
 
-def _is_sample(q) -> bool:
+def is_sample(q) -> bool:
     """Sample (mock) price served because every live source failed. In mock
     mode everything is sample data, so only refuse it when running live."""
     from app.core.config import settings
@@ -102,7 +102,7 @@ async def summary(db: AsyncSession, user_id: str) -> dict:
     for p in sorted(positions, key=lambda x: x.symbol):
         cur = currency_of(p.symbol)
         q = quotes.get(p.symbol.upper())
-        if q is not None and (not q.price or _is_sample(q)):
+        if q is not None and (not q.price or is_sample(q)):
             q = None  # never mark a position to sample data
         price = q.price if q else p.avg_cost
         mv = price * p.quantity
@@ -171,7 +171,7 @@ async def place_order(db: AsyncSession, user_id: str, symbol: str, side: str, qu
         quote = await providers.market.quote(symbol)
     except Exception:  # noqa: BLE001
         quote = None
-    if quote is None or not quote.price or quote.price <= 0 or _is_sample(quote):
+    if quote is None or not quote.price or quote.price <= 0 or is_sample(quote):
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, f"No real price available for {symbol} right now")
     price = float(quote.price)
 

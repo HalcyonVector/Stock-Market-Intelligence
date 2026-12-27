@@ -41,6 +41,7 @@ export default function PortfolioPage() {
   const [builderKey, setBuilderKey] = useState(0);
   // Current values of imported holdings, so attribution can use real weights.
   const [held, setHeld] = useState<Record<string, number> | null>(null);
+  const [owned, setOwned] = useState<Record<string, number> | null>(null); // shares, same import
 
   // Shared links (?s=AAPL,MSFT,...) open straight into that analysis.
   useEffect(() => {
@@ -63,8 +64,13 @@ export default function PortfolioPage() {
     enabled: analyzeSymbols !== null,
   });
 
-  const handleAnalyze = (syms: string[], values: Record<string, number> | null = null) => {
+  const handleAnalyze = (
+    syms: string[],
+    values: Record<string, number> | null = null,
+    shares: Record<string, number> | null = null,
+  ) => {
     setHeld(values);
+    setOwned(shares);
     setSelectedSymbols(syms);
     setAnalyzeSymbols(syms);
     const url = new URL(window.location.href);
@@ -95,8 +101,8 @@ export default function PortfolioPage() {
 
       <div className="bento">
         <BrokerImport
-          onAnalyze={(syms, values) => {
-            handleAnalyze(syms, values);
+          onAnalyze={(syms, values, shares) => {
+            handleAnalyze(syms, values, shares);
             setBuilderKey((k) => k + 1);
           }}
         />
@@ -166,7 +172,12 @@ export default function PortfolioPage() {
           </div>
 
           {/* Rebalancer */}
-          <Rebalancer symbols={selectedSymbols} />
+          <Rebalancer
+            key={JSON.stringify([selectedSymbols, owned])}
+            symbols={selectedSymbols}
+            currency={data.monte_carlo.currency ?? "INR"}
+            owned={owned}
+          />
         </>
       )}
 
