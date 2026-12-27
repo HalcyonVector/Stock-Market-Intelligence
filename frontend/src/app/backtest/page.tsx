@@ -18,7 +18,7 @@ import {
 } from "recharts";
 import { api } from "@/lib/api";
 import { BentoCard } from "@/components/ui/BentoCard";
-import { cn } from "@/lib/utils";
+import { cn, groupDigits } from "@/lib/utils";
 import { Term } from "@/components/ui/Term";
 import { WalkForward } from "@/components/backtest/WalkForward";
 
@@ -189,7 +189,7 @@ export default function BacktestPage() {
                 sold on the last day (buy and hold too). Costs paid{" "}
                 <span className="font-mono text-ink-100">
                   {cur}
-                  {result.costs_paid.toLocaleString()}
+                  {groupDigits(result.costs_paid, cur)}
                 </span>
                 {result.costs.market === "IN" && (
                   <>
@@ -197,7 +197,7 @@ export default function BacktestPage() {
                     · tax{" "}
                     <span className="font-mono text-ink-100">
                       {cur}
-                      {result.tax_paid.toLocaleString()}
+                      {groupDigits(result.tax_paid, cur)}
                     </span>
                   </>
                 )}
@@ -261,7 +261,7 @@ export default function BacktestPage() {
                 <Row k="Win Rate" v={`${result.win_rate}%`} />
                 <Row k="Avg Win" v={`+${result.avg_win}%`} />
                 <Row k="Avg Loss" v={`${result.avg_loss}%`} />
-                <Row k="Final Value" v={`${cur}${result.final_value.toLocaleString()}`} />
+                <Row k="Final Value" v={`${cur}${groupDigits(result.final_value, cur)}`} />
               </div>
             </BentoCard>
 

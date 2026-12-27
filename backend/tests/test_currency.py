@@ -7,7 +7,7 @@ import pytest
 from app.adapters import finnhub_provider
 from app.core.config import settings
 from app.services import alerts, fundamentals
-from app.services.currency import amount, currency_of
+from app.services.currency import amount, common_currency, currency_of
 from app.services.deep_research import _build_research_prompt
 
 
@@ -94,3 +94,9 @@ def test_alerts_reach_the_browser_with_a_currency(monkeypatch):
     monkeypatch.setattr(alerts, "_load", load)
     monkeypatch.setattr(alerts, "get_redis", lambda: None)
     assert [a["currency"] for a in asyncio.run(alerts.list_alerts("u"))] == ["INR", "USD"]
+
+
+def test_mixed_portfolio_has_no_common_currency():
+    assert common_currency(["TCS", "INFY"]) == "INR"
+    assert common_currency(["AAPL"]) == "USD"
+    assert common_currency(["TCS", "AAPL"]) is None

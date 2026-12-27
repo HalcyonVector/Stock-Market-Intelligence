@@ -13,7 +13,7 @@ import {
 } from "recharts";
 import { api } from "@/lib/api";
 import { BentoCard } from "@/components/ui/BentoCard";
-import { cn } from "@/lib/utils";
+import { cn, groupDigits } from "@/lib/utils";
 
 const sym = (cur: string) => (cur === "INR" ? "₹" : "$");
 const short = (v: number, cur: string) => {
@@ -115,9 +115,7 @@ export function EquityCurve({ version }: { version: number }) {
                   border: "1px solid rgba(255,255,255,0.1)",
                   borderRadius: 12,
                 }}
-                formatter={(v: number) =>
-                  `${sym(cur!)}${v.toLocaleString(undefined, { maximumFractionDigits: 0 })}`
-                }
+                formatter={(v: number) => `${sym(cur!)}${groupDigits(v, cur!, 0)}`}
               />
               <Legend wrapperStyle={{ fontSize: 12 }} />
               <Line

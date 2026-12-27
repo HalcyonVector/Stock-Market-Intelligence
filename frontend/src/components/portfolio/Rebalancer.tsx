@@ -25,7 +25,7 @@ import {
   CheckCircle2,
   DollarSign,
 } from "lucide-react";
-import { cn, money } from "@/lib/utils";
+import { amount, cn } from "@/lib/utils";
 
 interface Props {
   symbols: string[];
@@ -281,7 +281,9 @@ export function Rebalancer({ symbols }: Props) {
                           <p className="text-sm font-medium text-ink-200">
                             {t.shares.toFixed(1)} shares
                           </p>
-                          <p className="text-[10px] text-ink-500">${t.value.toFixed(0)}</p>
+                          <p className="text-[10px] text-ink-500">
+                            {amount(t.value, data.currency, 0)}
+                          </p>
                         </div>
                       </div>
                     ))}
@@ -301,8 +303,8 @@ export function Rebalancer({ symbols }: Props) {
                       <th className="pb-2 text-right">Target %</th>
                       <th className="pb-2 text-right">Current %</th>
                       <th className="pb-2 text-right">Drift</th>
-                      <th className="pb-2 text-right">Target $</th>
-                      <th className="pb-2 text-right">Current $</th>
+                      <th className="pb-2 text-right">Target value</th>
+                      <th className="pb-2 text-right">Current value</th>
                       <th className="pb-2 text-center">Action</th>
                     </tr>
                   </thead>
@@ -311,7 +313,7 @@ export function Rebalancer({ symbols }: Props) {
                       <tr key={a.symbol} className="border-b border-white/5">
                         <td className="py-2 font-medium text-ink-200">{a.symbol}</td>
                         <td className="py-2 text-right text-ink-300">
-                          {money(a.price, a.currency ?? a.symbol)}
+                          {amount(a.price, a.currency)}
                         </td>
                         <td className="py-2 text-right text-ink-300">{a.target_weight}%</td>
                         <td className="py-2 text-right text-ink-300">{a.current_weight}%</td>
@@ -329,10 +331,10 @@ export function Rebalancer({ symbols }: Props) {
                           {a.drift_pct}%
                         </td>
                         <td className="py-2 text-right text-ink-300">
-                          ${a.target_value?.toFixed(0)}
+                          {amount(a.target_value, data.currency, 0)}
                         </td>
                         <td className="py-2 text-right text-ink-300">
-                          ${a.current_value?.toFixed(0)}
+                          {amount(a.current_value, data.currency, 0)}
                         </td>
                         <td className="py-2 text-center">
                           <span

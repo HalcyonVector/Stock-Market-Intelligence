@@ -160,7 +160,7 @@ export default function PortfolioPage() {
             <StrategyComparison strategies={data.strategies} />
             <MonteCarloChart monteCarlo={data.monte_carlo} />
             <CorrelationHeatmap correlation={data.correlation} />
-            <StressTest stressTests={data.stress_tests} />
+            <StressTest stressTests={data.stress_tests} currency={data.monte_carlo.currency} />
             <BacktestChart backtests={data.backtests} strategyColors={strategyColors} />
             <AssetTable assets={data.assets} />
           </div>

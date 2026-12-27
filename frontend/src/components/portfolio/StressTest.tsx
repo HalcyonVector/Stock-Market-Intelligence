@@ -1,6 +1,6 @@
 "use client";
 import { BentoCard } from "@/components/ui/BentoCard";
-import { cn } from "@/lib/utils";
+import { amount, cn } from "@/lib/utils";
 import { AlertTriangle, Shield, TrendingDown } from "lucide-react";
 
 interface ScenarioResult {
@@ -18,6 +18,7 @@ interface ScenarioResult {
 
 interface Props {
   stressTests: ScenarioResult[];
+  currency?: string | null; // null when US and Indian stocks are mixed
 }
 
 function severity(shockPct: number): { icon: typeof AlertTriangle; color: string; bg: string } {
@@ -27,7 +28,7 @@ function severity(shockPct: number): { icon: typeof AlertTriangle; color: string
   return { icon: Shield, color: "text-emerald-400", bg: "bg-emerald-500/10" };
 }
 
-export function StressTest({ stressTests }: Props) {
+export function StressTest({ stressTests, currency }: Props) {
   return (
     <BentoCard
       span="col-span-12"
@@ -90,7 +91,7 @@ export function StressTest({ stressTests }: Props) {
                 <div className="flex justify-between">
                   <span className="text-ink-500">Median Final</span>
                   <span className="font-mono text-ink-300">
-                    ${s.median_final_value.toLocaleString()}
+                    {amount(s.median_final_value, currency, 0)}
                   </span>
                 </div>
               </div>

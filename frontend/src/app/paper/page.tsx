@@ -8,13 +8,13 @@ import { BentoCard } from "@/components/ui/BentoCard";
 import { toast } from "@/components/ui/Toaster";
 import { EquityCurve } from "@/components/paper/EquityCurve";
 import { SourceBadge } from "@/components/ui/SourceBadge";
-import { cn, changeColor, pct, money, currencySymbol } from "@/lib/utils";
+import { changeColor, cn, currencySymbol, groupDigits, money, pct } from "@/lib/utils";
 
 const SUGGESTIONS = ["AAPL", "MSFT", "NVDA", "TSLA", "RELIANCE", "TCS", "INFY"];
 
 function fmtMoney(v: number, cur: string) {
   const sym = cur === "INR" ? "₹" : "$";
-  return `${v < 0 ? "-" : ""}${sym}${Math.abs(v).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+  return `${v < 0 ? "-" : ""}${sym}${groupDigits(Math.abs(v), cur)}`;
 }
 
 function AccountCard({ cur, a }: { cur: string; a: any }) {

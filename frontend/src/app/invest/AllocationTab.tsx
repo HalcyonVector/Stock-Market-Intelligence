@@ -18,7 +18,7 @@ import {
   Area,
 } from "recharts";
 import { X, Lock, Plus, CheckCircle2, PieChart as PieIcon } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, groupDigits } from "@/lib/utils";
 import { MiniCard, SliderInput } from "./CalculatorParts";
 import {
   LIQUIDITY_COLORS,
@@ -148,7 +148,7 @@ export function AllocationTab({ country, cur }: { country: string; cur: string }
                 max={1000000}
                 step={1000}
                 onChange={setLumpSum}
-                format={(v) => (v === 0 ? "None" : `${cur}${v.toLocaleString()}`)}
+                format={(v) => (v === 0 ? "None" : `${cur}${groupDigits(v, cur)}`)}
               />
               <SliderInput
                 label="Total Monthly"
@@ -157,7 +157,7 @@ export function AllocationTab({ country, cur }: { country: string; cur: string }
                 max={100000}
                 step={100}
                 onChange={setTotalMonthly}
-                format={(v) => (v === 0 ? "None" : `${cur}${v.toLocaleString()}`)}
+                format={(v) => (v === 0 ? "None" : `${cur}${groupDigits(v, cur)}`)}
               />
               <SliderInput
                 label="Duration"
@@ -171,8 +171,8 @@ export function AllocationTab({ country, cur }: { country: string; cur: string }
               {lumpSum > 0 && totalMonthly > 0 && (
                 <p className="text-[10px] text-ink-500">
                   {cur}
-                  {lumpSum.toLocaleString()} invested upfront + {cur}
-                  {totalMonthly.toLocaleString()}/mo, both split by the weights below.
+                  {groupDigits(lumpSum, cur)} invested upfront + {cur}
+                  {groupDigits(totalMonthly, cur)}/mo, both split by the weights below.
                 </p>
               )}
             </div>

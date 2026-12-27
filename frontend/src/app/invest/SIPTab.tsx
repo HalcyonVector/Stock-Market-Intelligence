@@ -15,6 +15,7 @@ import {
   Area,
 } from "recharts";
 import { SliderInput, SummaryRow } from "./CalculatorParts";
+import { groupDigits } from "@/lib/utils";
 import { fmt } from "./invest-format";
 
 /* ─── SIP Calculator Tab ──────────────────────────────────────────── */
@@ -69,7 +70,7 @@ export function SIPTab({ cur }: { cur: string }) {
               max={100000}
               step={100}
               onChange={setMonthly}
-              format={(v) => `${cur}${v.toLocaleString()}`}
+              format={(v) => `${cur}${groupDigits(v, cur)}`}
             />
             <SliderInput
               label="Expected Return"

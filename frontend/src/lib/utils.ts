@@ -41,6 +41,13 @@ export function amount(value: number | null | undefined, code?: string | null, d
   return `${Number(value) < 0 ? "-" : ""}${sign}${Math.abs(Number(value)).toFixed(digits)}`;
 }
 
+/** Digits grouped the way the currency is written, whatever the visitor's browser is set to:
+ *  1,00,000 for rupees and 100,000 for dollars. Takes a code ("INR") or a sign ("₹"). */
+export function groupDigits(value: number, currency: string, maxDigits = 2) {
+  const locale = currency === "INR" || currency === "₹" ? "en-IN" : "en-US";
+  return value.toLocaleString(locale, { maximumFractionDigits: maxDigits });
+}
+
 /** Like amount(), shortened for company-sized figures: "$5.0T", "₹812.4B", "$640M". */
 export function bigAmount(value: number | null | undefined, code?: string | null) {
   if (value == null || Number.isNaN(Number(value))) return "—";

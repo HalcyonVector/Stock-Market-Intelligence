@@ -5,6 +5,7 @@ Portfolio rebalancing — detect drift and suggest trades.
 from __future__ import annotations
 
 from app.adapters.registry import providers
+from app.services.currency import common_currency, currency_of
 
 
 async def analyze_drift(
@@ -59,6 +60,7 @@ async def analyze_drift(
         asset = {
             "symbol": sym,
             "price": prices[sym],
+            "currency": currency_of(sym),
             "target_weight": round(target * 100, 2),
             "current_weight": round(current * 100, 2),
             "drift_pct": round(drift_pct, 2),
@@ -86,6 +88,7 @@ async def analyze_drift(
 
     return {
         "portfolio_value": portfolio_value,
+        "currency": common_currency(symbols),
         "assets": sorted(assets, key=lambda x: abs(x["drift_pct"]), reverse=True),
         "trades": sorted(trades, key=lambda x: x["value"], reverse=True),
         "summary": {

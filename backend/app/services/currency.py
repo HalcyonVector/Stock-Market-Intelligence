@@ -12,6 +12,12 @@ def currency_of(symbol: str) -> str:
     return "INR" if is_indian(symbol) else "USD"
 
 
+def common_currency(symbols: list[str]) -> str | None:
+    """The one currency these stocks share, or None when US and Indian stocks are mixed."""
+    currencies = {currency_of(s) for s in symbols}
+    return currencies.pop() if len(currencies) == 1 else None
+
+
 def amount(value: float | None, currency: str | None, billions: bool = False) -> str:
     """``₹2474.9``, ``CNY 45.7``; no sign when the currency is unknown, ``?`` when the value is."""
     if value is None:
