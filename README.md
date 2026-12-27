@@ -158,7 +158,7 @@ Dark "terminal" layout with glass cards, a grouped sidebar, a US / India / Globa
 | **API** | FastAPI (async Python) | Provider fallback chain with circuit breakers, caching, OpenAPI docs at `/docs` |
 | **Storage** | PostgreSQL (Neon), Redis (Upstash) | Watchlists and paper trades in Postgres; price history, quote cache and alerts in Redis |
 | **AI** | Groq (gpt-oss-120b) or local Ollama | OpenAI-compatible API, auto-switches if a model is retired |
-| **Frontend** | Next.js 14, React 18, TanStack Query, Recharts, Tailwind | Dashboard, charts and calculators |
+| **Frontend** | Next.js 15, React 19, TanStack Query, Recharts, Tailwind | Dashboard, charts and calculators |
 | **Notifications** | Web Push (VAPID) + service worker | Price alerts with the site closed |
 | **Testing** | pytest, Playwright | Unit and API tests; browser smoke tests at desktop and phone sizes |
 | **Hosting** | Vercel (web), Render (API) | See `docs/DEPLOY-FREE-TIER.md` |
