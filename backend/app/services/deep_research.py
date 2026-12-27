@@ -28,6 +28,7 @@ from app.adapters.ai import ai_cache_ttl
 from app.adapters.registry import providers
 from app.core.redis import get_redis
 from app.services import fundamentals, technicals
+from app.services.currency import amount
 
 CACHE_TTL = 600  # 10 minutes
 
@@ -143,6 +144,7 @@ async def analyze(symbol: str) -> dict:
         "analysis": analysis,
         "data_summary": {
             "price": quote.price,
+            "currency": quote.currency,
             "change_pct": quote.change_pct,
             "market_cap": fund.get("market_cap"),
             "pe": fund.get("pe_trailing"),
@@ -173,16 +175,26 @@ def _build_research_prompt(symbol, quote, tech, fund, news, sentiment) -> str:
 
     vol_ratio = round(quote.volume / quote.avg_volume, 2) if quote.avg_volume else 1.0
 
+    def price(key: str) -> str:
+        return amount(fund.get(key), quote.currency)
+
+    market_cap = (
+        amount(fund["market_cap"], fund.get("market_cap_currency"), billions=True) if fund.get("market_cap") else "N/A"
+    )
+    revenue = amount(fund["revenue"], fund.get("financial_currency"), billions=True) if fund.get("revenue") else "N/A"
+    eps = amount(fund.get("eps_trailing"), fund.get("eps_currency"))
+    book_value = amount(fund.get("book_value"), fund.get("financial_currency"))
+
     sections = [
         f"=== STOCK: {symbol} ({fund.get('name', symbol)}) ===",
         f"Sector: {fund.get('sector', '?')} | Industry: {fund.get('industry', '?')}",
         f"Country: {fund.get('country', '?')} | Exchange: {fund.get('exchange', '?')}",
         "",
         "--- PRICE ACTION ---",
-        f"Current Price: ${quote.price:.2f} ({quote.change_pct:+.2f}% today)",
+        f"Current Price: {amount(round(quote.price, 2), quote.currency)} ({quote.change_pct:+.2f}% today)",
         f"Volume: {quote.volume:,.0f} ({vol_ratio}x average)",
-        f"52W Range: ${fund.get('fifty_two_week_low', '?')} – ${fund.get('fifty_two_week_high', '?')}",
-        f"50-day MA: ${fund.get('fifty_day_avg', '?')} | 200-day MA: ${fund.get('two_hundred_day_avg', '?')}",
+        f"52W Range: {price('fifty_two_week_low')} – {price('fifty_two_week_high')}",
+        f"50-day MA: {price('fifty_day_avg')} | 200-day MA: {price('two_hundred_day_avg')}",
         "",
         "--- TECHNICAL INDICATORS ---",
         f"RSI (14): {signals.get('rsi', {}).get('value', '?')} — {signals.get('rsi', {}).get('signal', '?')}",
@@ -192,20 +204,20 @@ def _build_research_prompt(symbol, quote, tech, fund, news, sentiment) -> str:
         f"Trend (vs SMA20/50): {signals.get('trend', {}).get('signal', '?')}",
         "",
         "--- FUNDAMENTALS ---",
-        f"Market Cap: ${fund.get('market_cap', 0) / 1e9:.1f}B" if fund.get("market_cap") else "Market Cap: N/A",
+        f"Market Cap: {market_cap}",
         f"P/E (TTM): {fund.get('pe_trailing', '?')} | P/E (Fwd): {fund.get('pe_forward', '?')}",
         f"PEG: {fund.get('peg_ratio', '?')} | P/B: {fund.get('price_to_book', '?')}",
-        f"Revenue: ${fund.get('revenue', 0) / 1e9:.1f}B" if fund.get("revenue") else "Revenue: N/A",
+        f"Revenue: {revenue}",
         f"Revenue Growth: {fund.get('revenue_growth', '?')} | Earnings Growth: {fund.get('earnings_growth', '?')}",
         f"Gross Margin: {fund.get('gross_margins', '?')} | Profit Margin: {fund.get('profit_margins', '?')}",
         f"Debt/Equity: {fund.get('debt_to_equity', '?')} | Current Ratio: {fund.get('current_ratio', '?')}",
-        f"EPS: ${fund.get('eps_trailing', '?')} | Book Value: ${fund.get('book_value', '?')}",
+        f"EPS: {eps} | Book Value: {book_value}",
         f"Dividend Yield: {fund.get('dividend_yield', '?')} | Beta: {fund.get('beta', '?')}",
         f"Short Ratio: {fund.get('short_ratio', '?')}",
         "",
         "--- ANALYST CONSENSUS ---",
         f"Rating: {fund.get('recommendation', '?')} ({fund.get('num_analysts', 0)} analysts)",
-        f"Price Targets: Low ${fund.get('target_low', '?')} / Mean ${fund.get('target_mean', '?')} / High ${fund.get('target_high', '?')}",
+        f"Price Targets: Low {price('target_low')} / Mean {price('target_mean')} / High {price('target_high')}",
         "",
         "--- SENTIMENT ---",
         f"Mention Volume: {agg.get('mention_volume', 0)}",

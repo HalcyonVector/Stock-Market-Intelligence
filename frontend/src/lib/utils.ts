@@ -31,6 +31,26 @@ export function currencySymbol(symbol?: string) {
   return symbol && (symbol === "INR" || /\.(NS|BO)$/i.test(symbol)) ? "₹" : "$";
 }
 
+const CURRENCY_SIGNS: Record<string, string> = { INR: "₹", USD: "$" };
+
+/** Amount in a currency given by its code, e.g. amount(7.01, "CNY") -> "CNY 7.01".
+ *  No sign while the code is unknown: a bare number beats a wrong currency. */
+export function amount(value: number | null | undefined, code?: string | null, digits = 2) {
+  if (value == null || Number.isNaN(Number(value))) return "—";
+  const sign = code ? (CURRENCY_SIGNS[code] ?? `${code} `) : "";
+  return `${Number(value) < 0 ? "-" : ""}${sign}${Math.abs(Number(value)).toFixed(digits)}`;
+}
+
+/** Like amount(), shortened for company-sized figures: "$5.0T", "₹812.4B", "$640M". */
+export function bigAmount(value: number | null | undefined, code?: string | null) {
+  if (value == null || Number.isNaN(Number(value))) return "—";
+  const size = Math.abs(Number(value));
+  if (size >= 1e12) return `${amount(value / 1e12, code, 1)}T`;
+  if (size >= 1e9) return `${amount(value / 1e9, code, 1)}B`;
+  if (size >= 1e6) return `${amount(value / 1e6, code, 0)}M`;
+  return amount(value, code, 0);
+}
+
 /** Price with the right currency symbol, e.g. money(2950.4, "RELIANCE.NS") -> "₹2950.40". */
 export function money(price: number | null | undefined, symbol?: string, digits = 2) {
   if (price == null || Number.isNaN(price)) return "—";

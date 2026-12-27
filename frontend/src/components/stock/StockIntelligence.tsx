@@ -15,7 +15,7 @@ import { StockActions } from "./StockActions";
 import { SourceBadge } from "@/components/ui/SourceBadge";
 import { RiskProfile } from "./RiskProfile";
 import { Term } from "@/components/ui/Term";
-import { pct, changeColor, cn, money, currencySymbol } from "@/lib/utils";
+import { bigAmount, changeColor, cn, money, pct } from "@/lib/utils";
 
 export function StockIntelligence({ symbol }: { symbol: string }) {
   const market = useMarket();
@@ -151,14 +151,7 @@ export function StockIntelligence({ symbol }: { symbol: string }) {
             <Row k="Market" v={p?.market} />
             <Row k="Sector" v={p?.sector} />
             <Row k="Industry" v={p?.industry} />
-            <Row
-              k="Market Cap"
-              v={
-                q?.market_cap
-                  ? `${currencySymbol(symbol)}${(Number(q.market_cap) / 1e9).toFixed(1)}B`
-                  : "—"
-              }
-            />
+            <Row k="Market Cap" v={q?.market_cap ? bigAmount(q.market_cap, q.currency) : "—"} />
             <Row k="Volume" v={q?.volume?.toLocaleString()} />
             <Row k="Avg Volume" v={q?.avg_volume?.toLocaleString()} />
           </dl>

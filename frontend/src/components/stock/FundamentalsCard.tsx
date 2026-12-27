@@ -2,19 +2,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { BentoCard } from "@/components/ui/BentoCard";
-import { cn } from "@/lib/utils";
+import { amount, bigAmount, cn } from "@/lib/utils";
 import { Term } from "@/components/ui/Term";
 
-function fmt(v: any, type: "pct" | "usd" | "num" | "ratio" = "num"): string {
+function fmt(v: any, type: "pct" | "num" | "ratio" = "num"): string {
   if (v === null || v === undefined) return "—";
   if (type === "pct") return `${(Number(v) * 100).toFixed(1)}%`;
-  if (type === "usd") {
-    const n = Number(v);
-    if (n >= 1e12) return `$${(n / 1e12).toFixed(1)}T`;
-    if (n >= 1e9) return `$${(n / 1e9).toFixed(1)}B`;
-    if (n >= 1e6) return `$${(n / 1e6).toFixed(0)}M`;
-    return `$${n.toLocaleString()}`;
-  }
   if (type === "ratio") return Number(v).toFixed(2);
   return Number(v).toLocaleString(undefined, { maximumFractionDigits: 2 });
 }
@@ -58,8 +51,11 @@ export function FundamentalsCard({ symbol }: { symbol: string }) {
       {/* Valuation */}
       <BentoCard span="col-span-12 lg:col-span-4" title="Valuation">
         <div className="space-y-0.5 text-xs">
-          <Row k="Market Cap" v={fmt(data.market_cap, "usd")} />
-          <Row k="Enterprise Value" v={fmt(data.enterprise_value, "usd")} />
+          <Row k="Market Cap" v={bigAmount(data.market_cap, data.market_cap_currency)} />
+          <Row
+            k="Enterprise Value"
+            v={bigAmount(data.enterprise_value, data.market_cap_currency)}
+          />
           <Row k="P/E (TTM)" v={fmt(data.pe_trailing, "ratio")} />
           <Row k="P/E (Fwd)" v={fmt(data.pe_forward, "ratio")} />
           <Row k="PEG" v={fmt(data.peg_ratio, "ratio")} />
@@ -73,8 +69,8 @@ export function FundamentalsCard({ symbol }: { symbol: string }) {
       {/* Financials */}
       <BentoCard span="col-span-12 lg:col-span-4" title="Financials & Margins">
         <div className="space-y-0.5 text-xs">
-          <Row k="Revenue" v={fmt(data.revenue, "usd")} />
-          <Row k="Revenue/Share" v={`$${fmt(data.revenue_per_share, "ratio")}`} />
+          <Row k="Revenue" v={bigAmount(data.revenue, data.financial_currency)} />
+          <Row k="Revenue/Share" v={amount(data.revenue_per_share, data.financial_currency)} />
           <Row
             k="Revenue Growth"
             v={fmt(data.revenue_growth, "pct")}
@@ -88,21 +84,21 @@ export function FundamentalsCard({ symbol }: { symbol: string }) {
           <Row k="Gross Margin" v={fmt(data.gross_margins, "pct")} />
           <Row k="Operating Margin" v={fmt(data.operating_margins, "pct")} />
           <Row k="Profit Margin" v={fmt(data.profit_margins, "pct")} />
-          <Row k="EPS (TTM)" v={`$${fmt(data.eps_trailing, "ratio")}`} />
-          <Row k="EPS (Fwd)" v={`$${fmt(data.eps_forward, "ratio")}`} />
+          <Row k="EPS (TTM)" v={amount(data.eps_trailing, data.eps_currency)} />
+          <Row k="EPS (Fwd)" v={amount(data.eps_forward, data.eps_currency)} />
         </div>
       </BentoCard>
 
       {/* Balance Sheet + Analyst */}
       <BentoCard span="col-span-12 lg:col-span-4" title="Balance Sheet & Analyst">
         <div className="space-y-0.5 text-xs">
-          <Row k="Cash" v={fmt(data.total_cash, "usd")} />
-          <Row k="Debt" v={fmt(data.total_debt, "usd")} />
+          <Row k="Cash" v={bigAmount(data.total_cash, data.financial_currency)} />
+          <Row k="Debt" v={bigAmount(data.total_debt, data.financial_currency)} />
           <Row k="D/E Ratio" v={fmt(data.debt_to_equity, "ratio")} />
           <Row k="Current Ratio" v={fmt(data.current_ratio, "ratio")} />
           <Row k="Beta" v={fmt(data.beta, "ratio")} />
-          <Row k="52W High" v={`$${fmt(data.fifty_two_week_high, "ratio")}`} />
-          <Row k="52W Low" v={`$${fmt(data.fifty_two_week_low, "ratio")}`} />
+          <Row k="52W High" v={amount(data.fifty_two_week_high, data.currency)} />
+          <Row k="52W Low" v={amount(data.fifty_two_week_low, data.currency)} />
           <Row k="Dividend Yield" v={fmt(data.dividend_yield, "pct")} />
           <Row k="Short Ratio" v={fmt(data.short_ratio, "ratio")} />
           {data.recommendation && (
@@ -122,7 +118,9 @@ export function FundamentalsCard({ symbol }: { symbol: string }) {
               </span>
             </div>
           )}
-          {data.target_mean && <Row k="Target (Mean)" v={`$${fmt(data.target_mean, "ratio")}`} />}
+          {data.target_mean && (
+            <Row k="Target (Mean)" v={amount(data.target_mean, data.currency)} />
+          )}
         </div>
       </BentoCard>
     </>

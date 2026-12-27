@@ -17,6 +17,7 @@ import numpy as np
 
 from app.adapters.registry import providers
 from app.core.redis import get_redis
+from app.services.currency import currency_of
 
 CACHE_TTL = 600
 
@@ -268,6 +269,7 @@ async def forecast_price(symbol: str, days_ahead: int = 30) -> dict:
 
     result = {
         "symbol": symbol,
+        "currency": currency_of(symbol),
         "current_price": round(current_price, 2),
         "forecast_end_price": round(forecast_end, 2),
         "forecast_change_pct": round(forecast_change, 2),

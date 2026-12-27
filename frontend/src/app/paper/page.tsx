@@ -76,7 +76,7 @@ function OrderTicket({ initialSymbol, accounts }: { initialSymbol: string; accou
     onError: (e: Error) => toast("Order rejected", { body: e.message, tone: "error" }),
   });
 
-  const cur = currencySymbol(sym) === "₹" ? "INR" : "USD";
+  const cur = quote?.currency ?? (currencySymbol(sym) === "₹" ? "INR" : "USD");
   const est = quote?.price && qty ? quote.price * Number(qty) : null;
   const cash = accounts?.[cur]?.cash;
 

@@ -6,7 +6,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { api } from "@/lib/api";
 import { BentoCard } from "@/components/ui/BentoCard";
-import { cn } from "@/lib/utils";
+import { amount, cn } from "@/lib/utils";
 
 export function DeepResearch({ symbol }: { symbol: string }) {
   const [enabled, setEnabled] = useState(false);
@@ -135,7 +135,7 @@ export function DeepResearch({ symbol }: { symbol: string }) {
           {data.data_summary.target_mean && (
             <Badge
               label="Target"
-              value={`$${data.data_summary.target_mean.toFixed(0)}`}
+              value={amount(data.data_summary.target_mean, data.data_summary.currency, 0)}
               color="neutral"
             />
           )}

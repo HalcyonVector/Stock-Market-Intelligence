@@ -11,11 +11,12 @@ import {
   ReferenceLine,
 } from "recharts";
 import { BentoCard } from "@/components/ui/BentoCard";
-import { cn } from "@/lib/utils";
+import { amount, cn } from "@/lib/utils";
 
 interface Props {
   monteCarlo: {
     initial: number;
+    currency?: string | null; // null when US and Indian stocks are mixed
     days: number;
     n_sims: number;
     df_fat_tail: number;
@@ -52,7 +53,7 @@ export function MonteCarloChart({ monteCarlo }: Props) {
     });
   }
 
-  const fmt = (v: number) => `$${(v / 1000).toFixed(1)}K`;
+  const fmt = (v: number) => `${amount(v / 1000, monteCarlo.currency, 1)}K`;
   const pctFmt = (v: number) => `${v.toFixed(1)}%`;
 
   const stats = [

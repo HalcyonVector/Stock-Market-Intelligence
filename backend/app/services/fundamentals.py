@@ -19,6 +19,7 @@ from datetime import UTC, datetime
 
 from app.core.config import settings
 from app.core.redis import get_redis
+from app.services.currency import currency_of
 
 CACHE_TTL = 1800  # 30 minutes
 
@@ -86,7 +87,10 @@ def _mock_fundamentals(symbol: str) -> dict:
         "industry": "Diversified",
         "country": "US",
         "exchange": "NASDAQ",
-        "currency": "USD",
+        "currency": currency_of(symbol),
+        "market_cap_currency": "USD",
+        "eps_currency": currency_of(symbol),
+        "financial_currency": currency_of(symbol),
         "website": f"https://{symbol.lower()}.com",
         "description": f"{symbol} is a publicly listed company. Mock data for offline development.",
         # Valuation
@@ -245,6 +249,19 @@ async def get_fundamentals(symbol: str) -> dict:
     except Exception:
         pass
 
+    # Yahoo quotes market cap and EPS in the listing's currency and the accounts
+    # in the company's reporting currency (dollars for Infosys). Finnhub and the
+    # daily table give market cap in dollars; Finnhub's per-share figures are in
+    # the reporting currency (yuan for Alibaba). None means we don't know.
+    price_currency = currency_of(symbol) if indian else _safe(info, "currency", "USD")
+    market_cap_currency = price_currency if info.get("marketCap") is not None else "USD"
+    financial_currency = info.get("financialCurrency")
+    if financial_currency is None and fh_data:
+        from app.adapters.finnhub_provider import finnhub_reporting_currency
+
+        financial_currency = await finnhub_reporting_currency(symbol)
+    eps_currency = price_currency if info.get("trailingEps") is not None else financial_currency
+
     # Merge: Finnhub fills gaps in yfinance
     for k, v in fh_data.items():
         if info.get(k) is None:
@@ -272,7 +289,10 @@ async def get_fundamentals(symbol: str) -> dict:
         "industry": _safe(info, "industry", "—"),
         "country": _safe(info, "country", "—"),
         "exchange": _safe(info, "exchange", "—"),
-        "currency": _safe(info, "currency", "USD"),
+        "currency": price_currency,
+        "market_cap_currency": market_cap_currency,
+        "eps_currency": eps_currency,
+        "financial_currency": financial_currency,
         "website": _safe(info, "website"),
         "description": _safe(info, "longBusinessSummary", ""),
         # Valuation

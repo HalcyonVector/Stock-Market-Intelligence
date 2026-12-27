@@ -23,17 +23,11 @@ from sqlalchemy.orm import selectinload
 
 from app.adapters.registry import providers
 from app.models.entities import PaperAccount, PaperPosition, PaperTrade
+from app.services.currency import currency_of
 
 STARTING_CASH = {"USD": 100_000.0, "INR": 1_000_000.0}
 MAX_TRADES_KEPT = 200
 SYMBOL_RE = re.compile(r"^[A-Z0-9.^=&-]{1,20}$")
-
-
-def currency_of(symbol: str) -> str:
-    # Tracked NSE stocks have no suffix (RELIANCE), others do (IRCTC.NS).
-    from app.adapters.history_store import is_indian
-
-    return "INR" if is_indian(symbol) else "USD"
 
 
 def _is_sample(q) -> bool:

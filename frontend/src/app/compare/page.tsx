@@ -17,21 +17,23 @@ import {
 import { api } from "@/lib/api";
 import { BentoCard } from "@/components/ui/BentoCard";
 import { CompareRisk } from "@/components/compare/CompareRisk";
-import { cn, pct, changeColor } from "@/lib/utils";
+import { amount, bigAmount, cn, pct, changeColor } from "@/lib/utils";
 
 const COLORS = ["#ff3b5c", "#6ee7b7", "#fbbf24", "#8b5cf6", "#38bdf8", "#f472b6"];
 
-function fmt(v: any, type: "pct" | "usd" | "ratio" = "ratio"): string {
+function fmt(v: any, type: "pct" | "ratio" = "ratio"): string {
   if (v === null || v === undefined) return "—";
   if (type === "pct") return `${(Number(v) * 100).toFixed(1)}%`;
-  if (type === "usd") {
-    const n = Number(v);
-    if (n >= 1e12) return `$${(n / 1e12).toFixed(1)}T`;
-    if (n >= 1e9) return `$${(n / 1e9).toFixed(1)}B`;
-    if (n >= 1e6) return `$${(n / 1e6).toFixed(0)}M`;
-    return `$${n.toLocaleString()}`;
-  }
   return Number(v).toFixed(2);
+}
+
+/** One table cell. Compared companies can trade and report in different currencies. */
+function metricCell(key: string, type: "pct" | "ratio" | "money", fund: any): string {
+  if (key === "recommendation") return fund?.recommendation || "—";
+  if (key === "market_cap") return bigAmount(fund?.market_cap, fund?.market_cap_currency);
+  if (key === "revenue") return bigAmount(fund?.revenue, fund?.financial_currency);
+  if (key === "eps_trailing") return amount(fund?.eps_trailing, fund?.eps_currency);
+  return type === "money" ? "—" : fmt(fund?.[key], type);
 }
 
 export default function ComparePage() {
@@ -99,19 +101,19 @@ export default function ComparePage() {
 
   // Fundamentals comparison rows
   const METRICS = [
-    { key: "market_cap", label: "Market Cap", fmt: "usd" as const },
+    { key: "market_cap", label: "Market Cap", fmt: "money" as const },
     { key: "pe_trailing", label: "P/E (TTM)", fmt: "ratio" as const },
     { key: "pe_forward", label: "P/E (Fwd)", fmt: "ratio" as const },
     { key: "peg_ratio", label: "PEG", fmt: "ratio" as const },
     { key: "price_to_book", label: "P/B", fmt: "ratio" as const },
-    { key: "revenue", label: "Revenue", fmt: "usd" as const },
+    { key: "revenue", label: "Revenue", fmt: "money" as const },
     { key: "revenue_growth", label: "Rev Growth", fmt: "pct" as const },
     { key: "gross_margins", label: "Gross Margin", fmt: "pct" as const },
     { key: "profit_margins", label: "Profit Margin", fmt: "pct" as const },
     { key: "debt_to_equity", label: "D/E Ratio", fmt: "ratio" as const },
     { key: "dividend_yield", label: "Div Yield", fmt: "pct" as const },
     { key: "beta", label: "Beta", fmt: "ratio" as const },
-    { key: "eps_trailing", label: "EPS (TTM)", fmt: "ratio" as const },
+    { key: "eps_trailing", label: "EPS (TTM)", fmt: "money" as const },
     { key: "recommendation", label: "Analyst", fmt: "ratio" as const },
   ];
 
@@ -302,8 +304,7 @@ export default function ComparePage() {
                     <tr key={m.key} className="border-b border-white/[0.03]">
                       <td className="py-2 text-ink-500">{m.label}</td>
                       {fundQueries.map((q, i) => {
-                        const v = q.data?.[m.key];
-                        const display = m.key === "recommendation" ? v || "—" : fmt(v, m.fmt);
+                        const display = metricCell(m.key, m.fmt, q.data);
                         return (
                           <td key={i} className="py-2 text-right font-mono text-ink-100">
                             {display}

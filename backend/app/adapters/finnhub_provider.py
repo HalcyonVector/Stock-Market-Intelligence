@@ -196,3 +196,17 @@ async def finnhub_fundamentals(symbol: str) -> dict | None:
     except Exception as e:
         log.warning("finnhub.fundamentals.error", symbol=symbol, error=str(e))
         return None
+
+
+async def finnhub_reporting_currency(symbol: str) -> str | None:
+    """Currency a company reports its accounts in, or None when Finnhub can't say."""
+    if not settings.FINNHUB_API_KEY:
+        return None
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            r = await client.get(f"{BASE}/stock/profile2", params={"symbol": symbol}, headers=_headers())
+            r.raise_for_status()
+            return r.json().get("currency") or None
+    except Exception as e:  # noqa: BLE001 -- the figures are still useful without it
+        log.warning("finnhub.reporting_currency_failed", symbol=symbol, error=str(e)[:160])
+        return None

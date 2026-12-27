@@ -20,6 +20,7 @@ from app.adapters.registry import providers
 from app.core.config import settings
 from app.core.logging import get_logger
 from app.core.redis import get_redis
+from app.services.currency import currency_of
 
 log = get_logger("alerts")
 
@@ -46,6 +47,11 @@ async def _save(r, user_id: str, alerts: list[dict]) -> None:
     else:
         await r.delete(key)
         await r.srem(USERS_KEY, user_id)
+
+
+def _with_currency(alert: dict) -> dict:
+    """What the browser gets: the stored alert plus the currency of its prices."""
+    return {**alert, "currency": currency_of(alert["symbol"])}
 
 
 async def create_alert(
@@ -83,12 +89,12 @@ async def create_alert(
     from app.services.symbols import register_extra
 
     await register_extra(alert["symbol"])
-    return alert
+    return _with_currency(alert)
 
 
 async def list_alerts(user_id: str) -> list[dict]:
     try:
-        return await _load(get_redis(), user_id)
+        return [_with_currency(a) for a in await _load(get_redis(), user_id)]
     except Exception:
         return []
 
@@ -157,7 +163,7 @@ async def check_alerts(user_id: str) -> list[dict]:
     if triggered:
         await _save(r, user_id, alerts)
         await _push(user_id, triggered)
-    return triggered
+    return [_with_currency(a) for a in triggered]
 
 
 async def _push(user_id: str, triggered: list[dict]) -> None:

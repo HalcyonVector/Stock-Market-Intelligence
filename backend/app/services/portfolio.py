@@ -22,6 +22,7 @@ from scipy import optimize
 
 from app.adapters.registry import providers
 from app.core.redis import get_redis
+from app.services.currency import currency_of
 from app.services.portfolio_metrics import (
     RISK_FREE_RATE,
     _calmar,
@@ -206,6 +207,9 @@ async def analyze(symbols: list[str] | None = None) -> dict:
     # ── Monte Carlo growth simulation (balanced profile) ──
     balanced_w = np.array(profiles["balanced"]["weights"])
     mc_sim = _monte_carlo_simulation(balanced_w, returns_matrix, n_sims=2000)
+    # A portfolio mixing US and Indian stocks has no single currency.
+    currencies = {currency_of(s) for s in valid_syms}
+    mc_sim["currency"] = currencies.pop() if len(currencies) == 1 else None
 
     # ── Stress testing (max sharpe portfolio) ──
     stress = _stress_test(max_sharpe_w, mean_ret, cov_mat, returns_matrix)

@@ -15,7 +15,7 @@ import {
 } from "recharts";
 import { api } from "@/lib/api";
 import { BentoCard } from "@/components/ui/BentoCard";
-import { cn } from "@/lib/utils";
+import { amount, cn } from "@/lib/utils";
 
 export function PriceForecast({ symbol }: { symbol: string }) {
   const [enabled, setEnabled] = useState(false);
@@ -111,10 +111,10 @@ export function PriceForecast({ symbol }: { symbol: string }) {
     >
       {/* Summary metrics */}
       <div className="mb-3 grid grid-cols-2 gap-2 lg:grid-cols-5">
-        <Metric label="Current" value={`$${data.current_price}`} />
+        <Metric label="Current" value={amount(data.current_price, data.currency)} />
         <Metric
           label={`${days}d Forecast`}
-          value={`$${data.forecast_end_price}`}
+          value={amount(data.forecast_end_price, data.currency)}
           color={data.forecast_change_pct >= 0}
         />
         <Metric
@@ -122,7 +122,10 @@ export function PriceForecast({ symbol }: { symbol: string }) {
           value={`${data.forecast_change_pct >= 0 ? "+" : ""}${data.forecast_change_pct}%`}
           color={data.forecast_change_pct >= 0}
         />
-        <Metric label="Forecast Range" value={`$${data.forecast_low} – $${data.forecast_high}`} />
+        <Metric
+          label="Forecast Range"
+          value={`${amount(data.forecast_low, data.currency)} – ${amount(data.forecast_high, data.currency)}`}
+        />
         <Metric label="R² (Linear)" value={data.models.linear.r_squared.toFixed(3)} />
       </div>
 

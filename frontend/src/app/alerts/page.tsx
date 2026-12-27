@@ -20,7 +20,8 @@ import {
   RefreshCw,
   BellPlus,
 } from "lucide-react";
-import { cn, money } from "@/lib/utils";
+import { useSymbolCurrency } from "@/lib/useSymbolCurrency";
+import { amount, cn, currencySymbol } from "@/lib/utils";
 import { PushCard } from "@/components/alerts/PushCard";
 
 const CONDITIONS = [
@@ -71,6 +72,8 @@ export default function AlertsPage() {
   const [condition, setCondition] = useState("above");
   const [threshold, setThreshold] = useState<number | "">("");
   const [note, setNote] = useState("");
+  const currency = useSymbolCurrency(symbol);
+  const priceLabel = currency ? `Price (${currencySymbol(currency)})` : "Price";
 
   useEffect(() => {
     // Prefill from links like /alerts?symbol=AAPL (e.g. the stock page's "Alert" button).
@@ -217,7 +220,7 @@ export default function AlertsPage() {
                 <div className="grid gap-3 md:grid-cols-2">
                   <div>
                     <label className="text-xs text-ink-400">
-                      {condition.includes("pct") ? "Percentage (%)" : "Price ($)"}
+                      {condition.includes("pct") ? "Percentage (%)" : priceLabel}
                     </label>
                     <input
                       type="number"
@@ -336,13 +339,15 @@ function AlertRow({
             {condLabel?.label || alert.condition}
           </span>
           <span className="text-sm font-medium text-amber-400">
-            {alert.condition.includes("pct") ? `${alert.threshold}%` : `$${alert.threshold}`}
+            {alert.condition.includes("pct")
+              ? `${alert.threshold}%`
+              : amount(alert.threshold, alert.currency)}
           </span>
         </div>
         {alert.note && <p className="text-xs text-ink-500 truncate">{alert.note}</p>}
         {triggered && alert.trigger_price && (
           <p className="text-xs text-emerald-400">
-            Triggered at {money(alert.trigger_price, alert.currency ?? alert.symbol)} (
+            Triggered at {amount(alert.trigger_price, alert.currency)} (
             {alert.trigger_change_pct?.toFixed(2)}%)
           </p>
         )}

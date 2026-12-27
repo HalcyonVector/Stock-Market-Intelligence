@@ -11,9 +11,9 @@ import {
   Activity,
   ArrowUpCircle,
   ArrowDownCircle,
-  DollarSign,
+  Coins,
 } from "lucide-react";
-import { changeColor, cn } from "@/lib/utils";
+import { bigAmount, changeColor, cn } from "@/lib/utils";
 
 const signedPct = (n: number) => `${n >= 0 ? "+" : ""}${n.toFixed(1)}%`;
 
@@ -58,7 +58,11 @@ export function MarketOverview() {
   const decliners = unique.filter((q) => q.change_pct < 0).length;
 
   // Total market cap + volume
-  const totalMcap = unique.reduce((s, q) => s + (q.market_cap ?? 0), 0);
+  const withCap = unique.filter((q) => q.market_cap);
+  const capCurrencies = new Set(withCap.map((q) => q.currency));
+  // Rupees and dollars can't be added up, so a mixed list has no total.
+  const totalMcap =
+    capCurrencies.size === 1 ? withCap.reduce((s, q) => s + (q.market_cap ?? 0), 0) : 0;
   const totalVolume = unique.reduce((s, q) => s + (q.volume ?? 0), 0);
 
   // Render local time only after mount to avoid an SSR/client hydration mismatch.
@@ -127,9 +131,9 @@ export function MarketOverview() {
     ...(totalMcap > 0
       ? [
           {
-            icon: DollarSign,
+            icon: Coins,
             label: "Mkt Cap",
-            value: "$" + formatLargeNumber(totalMcap),
+            value: bigAmount(totalMcap, withCap[0]?.currency),
             sub: "total",
             color: "text-ink-300",
           },
