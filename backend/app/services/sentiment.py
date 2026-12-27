@@ -47,7 +47,7 @@ async def compute_trending(market: str = "GLOBAL", limit: int = 10) -> list[dict
 
     if not result and not get_breaker("stocktwits").allow():
         # The source refused, so this is a failed scan and not a quiet market. Storing
-        # it would show an empty card for an hour. Raising leaves the stored list and its
+        # it would show an empty card for hours. Raising leaves the stored list and its
         # age alone, and the next visit after the cooldown scans again.
         existing = await snapshot.read(key)
         if existing is None or time.time() - existing[1] < KEEP_OLD_FOR:
@@ -60,8 +60,8 @@ async def compute_trending(market: str = "GLOBAL", limit: int = 10) -> list[dict
     return result
 
 
-# Serve stale sentiment instantly if older than an hour, refresh in background.
-TRENDING_MAX_AGE = 3600  # 1 h
+# Serve stale sentiment instantly if older than this, refresh in background.
+TRENDING_MAX_AGE = 3 * 3600  # as long as one StockTwits answer is reused
 
 
 async def trending(market: str = "GLOBAL", limit: int = 10) -> list[dict]:

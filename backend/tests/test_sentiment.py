@@ -43,7 +43,20 @@ def stocktwits(monkeypatch):
 
     monkeypatch.setattr(live, "get_async_client", lambda name: Client())
     resilience._breakers.pop("stocktwits", None)
+    monkeypatch.setattr(live.StockTwitsSentimentProvider, "_answers", {})
     return state
+
+
+def test_an_answer_is_reused_but_a_refusal_is_not(stocktwits):
+    provider = live.StockTwitsSentimentProvider()
+    stocktwits.messages = _messages(30, days_back=3)
+    first = asyncio.run(provider.snapshot("AAPL"))
+    assert asyncio.run(provider.snapshot("AAPL")) == first
+    assert len(stocktwits.urls) == 1
+
+    resilience.get_breaker("stocktwits").trip()
+    assert asyncio.run(provider.snapshot("MSFT")) == []
+    assert "MSFT" not in provider._answers
 
 
 def test_indian_stocks_are_asked_for_by_their_exchange(stocktwits):

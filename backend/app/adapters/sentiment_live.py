@@ -17,6 +17,7 @@ from __future__ import annotations
 import asyncio
 import math
 import re
+import time
 from datetime import UTC, datetime
 
 from app.adapters.base import SentimentProvider, SentimentSnapshot
@@ -74,6 +75,9 @@ def score_text(text: str) -> float:
     return max(-1.0, min(1.0, s / math.sqrt(len(toks))))
 
 
+REUSE_FOR = 3 * 3600  # seconds a StockTwits answer stays good; counts are per week anyway
+
+
 def _now() -> datetime:
     return datetime.now(UTC)
 
@@ -105,14 +109,28 @@ class StockTwitsSentimentProvider(SentimentProvider):
     """Free social sentiment from StockTwits — no API key needed."""
 
     name = "stocktwits"
+    # StockTwits blocks clients that ask too often. The market lists overlap and a stock
+    # page needs the reading twice, so each answer is reused instead of asked for again.
+    _answers: dict[str, tuple[float, list[SentimentSnapshot]]] = {}
 
     async def snapshot(self, symbol: str) -> list[SentimentSnapshot]:
+        kept = self._answers.get(symbol)
+        if kept and time.monotonic() - kept[0] < REUSE_FOR:
+            return kept[1]
+        answer = await self._ask(symbol)
+        if answer is None:
+            return []
+        self._answers[symbol] = (time.monotonic(), answer)
+        return answer
+
+    async def _ask(self, symbol: str) -> list[SentimentSnapshot] | None:
+        """Today's reading, [] when nobody posted, or None when StockTwits refused."""
         # StockTwits frequently rate-limits / blocks anonymous traffic, returning
         # a null body (which used to crash with "'NoneType' has no attribute get").
         # A breaker stops us hammering it once it starts refusing.
         breaker = get_breaker("stocktwits", fail_threshold=3, cooldown=300)
         if not breaker.allow():
-            return []
+            return None
         try:
             client = get_async_client("stocktwits")
             r = await client.get(
@@ -125,7 +143,7 @@ class StockTwitsSentimentProvider(SentimentProvider):
             # Null / non-dict body => rate-limited or blocked; degrade quietly.
             if not isinstance(data, dict):
                 breaker.record_failure()
-                return []
+                return None
             breaker.record_success()
 
             messages = data.get("messages") or []
@@ -177,7 +195,7 @@ class StockTwitsSentimentProvider(SentimentProvider):
             if is_rate_limit_error(e):
                 breaker.record_failure()
             log.warning("stocktwits.error", symbol=symbol, error=str(e))
-            return []
+            return None
 
 
 class RedditSentimentProvider(SentimentProvider):
