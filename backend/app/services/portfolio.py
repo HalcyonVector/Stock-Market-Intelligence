@@ -138,7 +138,7 @@ async def _cached(key: str) -> dict | None:
 async def analyze(symbols: list[str] | None = None) -> dict:
     """Full portfolio analysis suite."""
     syms = symbols or DEFAULT_SYMBOLS
-    cache_key = f"portfolio:v3:{','.join(sorted(syms))}"
+    cache_key = f"portfolio:v4:{','.join(sorted(syms))}"
     if hit := await _cached(cache_key):
         return hit
     async with _analysis_lock:

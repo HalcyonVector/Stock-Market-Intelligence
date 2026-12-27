@@ -141,8 +141,11 @@ def _trace_efficient_frontier(
     min_ret = _portfolio_return(min_var_w, mean_ret)
     max_ret = max(_portfolio_return(max_sharpe_w, mean_ret), min_ret + 0.01)
 
-    # Extend range slightly beyond
-    target_returns = np.linspace(min_ret * 0.8, max_ret * 1.3, n_points)
+    # Extend the range slightly beyond both, but only to returns some mix can reach.
+    lowest, highest = _return_range(mean_ret)
+    start = max(min_ret - 0.2 * abs(min_ret), lowest)
+    end = min(max_ret + 0.3 * abs(max_ret), highest)
+    target_returns = np.linspace(start, end, n_points)
     frontier_risks = []
     frontier_returns = []
     frontier_sharpes = []
@@ -151,6 +154,8 @@ def _trace_efficient_frontier(
         try:
             w = _optimize("target_return", mean_ret, cov, target_return=target)
             actual_ret = _portfolio_return(w, mean_ret)
+            if abs(actual_ret - target) > 1e-6:
+                continue  # the solver gave up and returned equal weights
             actual_risk = _portfolio_vol(w, cov)
             sharpe = (actual_ret - RISK_FREE_RATE) / actual_risk if actual_risk > 1e-10 else 0
             frontier_returns.append(actual_ret)

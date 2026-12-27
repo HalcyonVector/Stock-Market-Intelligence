@@ -39,6 +39,15 @@ def test_unreachable_return_never_starts_the_solver(monkeypatch):
     np.testing.assert_allclose(opt._optimize("target_return", MEAN, COV, target_return=highest * 1.1), 0.25)
 
 
+def test_frontier_ends_at_the_highest_reachable_return():
+    for mean in (MEAN, -np.abs(MEAN)):  # rising and falling markets
+        curve = opt._trace_efficient_frontier(mean, COV, n_points=40)
+        returns = np.array(curve["returns"])
+        assert len(returns) >= 38
+        assert np.all(np.diff(returns) > 0)  # never jumps back
+        assert returns[-1] <= opt._return_range(mean)[1] + 1e-6
+
+
 class _MemoryRedis:
     def __init__(self):
         self.data = {}
