@@ -73,8 +73,8 @@ async def create_transfer_code(user_id: str = Depends(get_current_user)):
     code = "".join(_secrets.choice(_ALPHABET) for _ in range(8))
     try:
         await get_redis().set(f"xfer:{code}", user_id, ex=TRANSFER_TTL)
-    except Exception:
-        raise HTTPException(503, "Couldn't create a code right now. Try again in a minute.")
+    except Exception as exc:
+        raise HTTPException(503, "Couldn't create a code right now. Try again in a minute.") from exc
     return TransferCode(code=f"{code[:4]}-{code[4:]}", expires_in=TRANSFER_TTL)
 
 
@@ -95,8 +95,8 @@ async def redeem_transfer_code(body: RedeemIn, request: Request):
         user_id = await r.getdel(f"xfer:{code}") if len(code) == 8 else None
     except HTTPException:
         raise
-    except Exception:
-        raise HTTPException(503, "Couldn't check the code right now. Try again in a minute.")
+    except Exception as exc:
+        raise HTTPException(503, "Couldn't check the code right now. Try again in a minute.") from exc
     if not user_id:
         raise HTTPException(404, "That code is wrong or has expired. Make a new one on your other device.")
     user_id = user_id.decode() if isinstance(user_id, bytes) else user_id

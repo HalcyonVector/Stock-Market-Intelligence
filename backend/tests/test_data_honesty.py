@@ -2,9 +2,10 @@
 
 import asyncio
 import time
-from datetime import date
+from datetime import UTC, date
 
-from app.services import analyst_ratings, economic_calendar as econ, insider
+from app.services import analyst_ratings, insider
+from app.services import economic_calendar as econ
 
 
 def _run(coro):
@@ -117,9 +118,9 @@ def test_earnings_from_synced_events(monkeypatch):
     from app.services import earnings, events
 
     monkeypatch.setattr(earnings.settings, "DATA_MODE", "live")
-    from datetime import datetime, timezone
+    from datetime import datetime
 
-    today = datetime.now(timezone.utc).date()  # the service works in UTC
+    today = datetime.now(UTC).date()  # the service works in UTC
     soon = date.fromordinal(today.toordinal() + 5).isoformat()
     far = date.fromordinal(today.toordinal() + 200).isoformat()
     monkeypatch.setattr(

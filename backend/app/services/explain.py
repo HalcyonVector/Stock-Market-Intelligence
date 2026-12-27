@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.adapters.ai import ai_cache_ttl
 from app.adapters.registry import providers
@@ -99,7 +99,7 @@ async def _compute(symbol: str) -> dict:
         "supporting_signals": signals,
         "timeline": timeline,
         "scores": {k: v.__dict__ for k, v in scores.items()},
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "disclaimer": "Educational use only. Not investment advice.",
     }
 

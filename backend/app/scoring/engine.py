@@ -12,7 +12,7 @@ so they can be combined and compared across symbols and markets.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 
 def _clamp(x: float, lo: float = 0.0, hi: float = 100.0) -> float:

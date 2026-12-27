@@ -21,7 +21,7 @@ breaker + cache still protect the providers.
 
 from __future__ import annotations
 
-from datetime import datetime, time, timedelta, timezone
+from datetime import UTC, datetime, time, timedelta, timezone
 
 try:
     from zoneinfo import ZoneInfo
@@ -40,9 +40,9 @@ def market_state(dt: datetime | None = None) -> str:
     ``dt`` is treated as UTC if naive. Falls back to a fixed UTC-4 offset only if
     the tz database is unavailable.
     """
-    now = dt or datetime.now(timezone.utc)
+    now = dt or datetime.now(UTC)
     if now.tzinfo is None:
-        now = now.replace(tzinfo=timezone.utc)
+        now = now.replace(tzinfo=UTC)
 
     if _ET is not None:
         et = now.astimezone(_ET)

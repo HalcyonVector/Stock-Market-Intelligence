@@ -1,4 +1,4 @@
-from typing import Literal, Optional
+from typing import Literal
 
 from fastapi import APIRouter, Query, Response
 
@@ -11,17 +11,17 @@ router = APIRouter(prefix="/screener", tags=["screener"])
 async def run_screener(
     response: Response,
     market: Literal["GLOBAL", "US", "IN"] = "GLOBAL",
-    change_pct_min: Optional[float] = Query(None),
-    change_pct_max: Optional[float] = Query(None),
-    rsi_min: Optional[float] = Query(None),
-    rsi_max: Optional[float] = Query(None),
-    volume_ratio_min: Optional[float] = Query(None),
-    volume_ratio_max: Optional[float] = Query(None),
-    pe_min: Optional[float] = Query(None),
-    pe_max: Optional[float] = Query(None),
-    market_cap_min: Optional[float] = Query(None, description="Billions USD"),
-    market_cap_max: Optional[float] = Query(None, description="Billions USD"),
-    sector: Optional[str] = Query(None),
+    change_pct_min: float | None = Query(None),
+    change_pct_max: float | None = Query(None),
+    rsi_min: float | None = Query(None),
+    rsi_max: float | None = Query(None),
+    volume_ratio_min: float | None = Query(None),
+    volume_ratio_max: float | None = Query(None),
+    pe_min: float | None = Query(None),
+    pe_max: float | None = Query(None),
+    market_cap_min: float | None = Query(None, description="Billions USD"),
+    market_cap_max: float | None = Query(None, description="Billions USD"),
+    sector: str | None = Query(None),
 ):
     filters = {
         k: v

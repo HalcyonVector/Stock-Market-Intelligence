@@ -1,4 +1,5 @@
 import time
+from datetime import UTC
 
 from fastapi import APIRouter
 
@@ -51,9 +52,9 @@ def _mock_recent(last_mock_at: str | None, window_min: int = 15) -> bool:
         return True
     if not last_mock_at:
         return False
-    from datetime import datetime, timedelta, timezone
+    from datetime import datetime, timedelta
 
-    return datetime.now(timezone.utc) - datetime.fromisoformat(last_mock_at) < timedelta(minutes=window_min)
+    return datetime.now(UTC) - datetime.fromisoformat(last_mock_at) < timedelta(minutes=window_min)
 
 
 _STAGGER_SECONDS = 3
@@ -87,13 +88,15 @@ async def _staggered_refresh() -> None:
     import asyncio
 
     from app.services import (
+        briefing,
         discovery,
         heatmap,
-        market as market_svc,
         sector,
         sentiment,
     )
-    from app.services import briefing
+    from app.services import (
+        market as market_svc,
+    )
 
     m = settings.DEFAULT_MARKET
     calls = [

@@ -20,7 +20,7 @@ import math
 import os
 import sys
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 import redis
 import yfinance as yf
@@ -91,7 +91,7 @@ def main() -> int:
         print("REDIS_URL is not set", file=sys.stderr)
         return 2
     r = redis.Redis.from_url(url, socket_timeout=20, socket_connect_timeout=20)
-    syms, today, rate = universe(), datetime.now(timezone.utc).date(), _inr_per_usd()
+    syms, today, rate = universe(), datetime.now(UTC).date(), _inr_per_usd()
     with ThreadPoolExecutor(WORKERS) as pool:
         infos = dict(pool.map(_info, syms))
     new = {s: e for s, i in infos.items() if (e := entry(i, rate, today))}
@@ -105,7 +105,7 @@ def main() -> int:
         KEY,
         json.dumps(
             {
-                "updated": datetime.now(timezone.utc).isoformat(),
+                "updated": datetime.now(UTC).isoformat(),
                 "stocks": stocks,
             },
             separators=(",", ":"),

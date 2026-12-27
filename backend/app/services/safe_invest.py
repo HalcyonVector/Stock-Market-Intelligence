@@ -10,11 +10,8 @@ Supports India (default) and US instruments.
 from __future__ import annotations
 
 import json
-import math
-from datetime import datetime, timezone
 
 from app.adapters.registry import providers
-from app.core.redis import get_redis
 from app.services import live_rates
 
 # ── Instrument Database ──────────────────────────────────────────────────────

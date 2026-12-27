@@ -8,14 +8,14 @@ instants are used so the US/Eastern offset never flips the weekday.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.etl.market_calendar import interval_seconds, market_state
 
 # 2026-06-24 is a Wednesday, 2026-06-27 is a Saturday.
-WEEKDAY_OPEN = datetime(2026, 6, 24, 14, 0, tzinfo=timezone.utc)  # 10:00 ET → open
-WEEKDAY_CLOSED = datetime(2026, 6, 24, 21, 30, tzinfo=timezone.utc)  # 17:30 ET → closed
-WEEKEND = datetime(2026, 6, 27, 14, 0, tzinfo=timezone.utc)  # Saturday
+WEEKDAY_OPEN = datetime(2026, 6, 24, 14, 0, tzinfo=UTC)  # 10:00 ET → open
+WEEKDAY_CLOSED = datetime(2026, 6, 24, 21, 30, tzinfo=UTC)  # 17:30 ET → closed
+WEEKEND = datetime(2026, 6, 27, 14, 0, tzinfo=UTC)  # Saturday
 
 
 def test_market_state_classification():

@@ -5,7 +5,7 @@ Mock mode returns synthetic data; live mode uses yfinance.
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from app.core.config import settings
 
@@ -13,7 +13,7 @@ from app.core.config import settings
 async def get_earnings_calendar() -> list[dict]:
     # ── Mock mode ──────────────────────────────────────────────
     if settings.DATA_MODE == "mock":
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         mock_stocks = [
             ("AAPL", "Apple Inc.", "Technology", 2.18, 2.10),
             ("MSFT", "Microsoft Corp.", "Technology", 3.22, 3.15),
@@ -67,7 +67,7 @@ async def get_earnings_calendar() -> list[dict]:
     from app.services.heatmap import SECTOR_MAP
 
     data = await events_svc._load()
-    today = datetime.now(timezone.utc).date()
+    today = datetime.now(UTC).date()
     results = []
     for sym, ev in data.items():
         d = ev.get("earnings")

@@ -1,7 +1,6 @@
 """Walk-forward testing, on synthetic prices (no network)."""
 
 import numpy as np
-
 from app.services import walkforward as wf
 from app.services.backtester import IN_COSTS, STRATEGIES, US_COSTS, Costs, _generate_signals, _simulate
 

@@ -1,7 +1,7 @@
 """Daily history: Redis snapshot (GitHub Actions job) first, then Twelve Data."""
 
 import asyncio
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from app.adapters import fallback as fb
 from app.adapters import history_store
@@ -18,7 +18,7 @@ def _run(coro):
 
 
 def _bars(n, end=None):
-    end = end or datetime.now(timezone.utc)
+    end = end or datetime.now(UTC)
     return [
         Candle(ts=end - timedelta(days=n - i), open=1, high=2, low=0.5, close=float(i), volume=10) for i in range(n)
     ]
@@ -28,7 +28,7 @@ def test_encode_decode_slices_by_lookback_and_rejects_stale():
     raw = history_store.encode(_bars(300))
     got = history_store.decode(raw, 90)
     assert 85 <= len(got) <= 91 and got[-1].close == 299.0
-    later = datetime.now(timezone.utc) + timedelta(days=history_store.MAX_AGE_DAYS + 1)
+    later = datetime.now(UTC) + timedelta(days=history_store.MAX_AGE_DAYS + 1)
     assert history_store.decode(raw, 90, now=later) is None
     assert history_store.decode("not json", 90) is None
 
@@ -145,7 +145,7 @@ def test_twelvedata_daily_budget(monkeypatch):
 
 # ------------------------------------------------------- end-of-day quotes
 def _snap(closes, vols=None):
-    end = datetime.now(timezone.utc)
+    end = datetime.now(UTC)
     vols = vols or [100] * len(closes)
     bars = [
         Candle(ts=end - timedelta(days=len(closes) - i), open=c, high=c, low=c, close=c, volume=v)

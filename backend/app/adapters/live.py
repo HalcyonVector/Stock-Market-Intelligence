@@ -14,8 +14,9 @@ from __future__ import annotations
 
 import asyncio
 import random
-from datetime import datetime, timezone
-from typing import Awaitable, Callable, TypeVar
+from collections.abc import Awaitable, Callable
+from datetime import UTC, datetime
+from typing import TypeVar
 
 from app.adapters.base import (
     Candle,
@@ -25,9 +26,8 @@ from app.adapters.base import (
     NewsProvider,
     Quote,
 )
-from app.adapters.mock import MockMarketProvider, _UNIVERSE
+from app.adapters.mock import _UNIVERSE, MockMarketProvider
 from app.adapters.resilience import get_breaker, get_yf_session, is_rate_limit_error
-from app.core.config import settings
 from app.core.logging import get_logger
 
 log = get_logger("adapters.live")
@@ -126,7 +126,7 @@ class YFinanceMarketProvider(MarketDataProvider):
                 market_cap=fi.get("market_cap"),
                 currency=fi.get("currency", "USD"),
                 market=market,
-                ts=datetime.now(timezone.utc),
+                ts=datetime.now(UTC),
             )
 
         return await _run_yf("quote", symbol, _fetch, self._fb(lambda m: m.quote(symbol)))
@@ -238,11 +238,7 @@ class RSSNewsProvider(NewsProvider):
                             continue
                         seen.add(title.lower())
                         t = e.get("published_parsed") or e.get("updated_parsed")
-                        published = (
-                            datetime.fromtimestamp(calendar.timegm(t), tz=timezone.utc)
-                            if t
-                            else datetime.now(timezone.utc)
-                        )
+                        published = datetime.fromtimestamp(calendar.timegm(t), tz=UTC) if t else datetime.now(UTC)
                         items.append(
                             NewsItem(
                                 symbol=symbol,

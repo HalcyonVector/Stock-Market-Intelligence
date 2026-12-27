@@ -1,7 +1,7 @@
 """Screener: filtering, missing data, and nothing invented in live mode."""
 
 import asyncio
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 from app.adapters import fallback, history_store
 from app.adapters.base import Candle
@@ -66,7 +66,7 @@ def test_stocks_without_the_figure_are_counted():
 def test_screen_joins_the_table_with_fundamentals(monkeypatch):
     async def serve(*_a, **_k):
         return {
-            "as_of": datetime.now(timezone.utc).isoformat(),
+            "as_of": datetime.now(UTC).isoformat(),
             "rows": [{k: v for k, v in r.items() if k not in ("pe", "market_cap")} for r in ROWS],
         }
 
@@ -94,10 +94,9 @@ def test_every_stock_has_a_sector():
 
 def test_daily_rsi_matches_the_stock_page():
     import numpy as np
-
     from app.services.technicals import _rsi
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     bars = [Candle(now - timedelta(days=100 - i), 1, 1, 1, 100 + (i * 7) % 13, 1000) for i in range(100)]
     got = fallback.FallbackMarketProvider._rsi_from(history_store.encode(bars))
     assert got == round(float(_rsi(np.array([b.close for b in bars], dtype=float))[-1]), 1)
@@ -114,7 +113,6 @@ def test_live_mode_never_invents_fundamentals_or_news(monkeypatch):
         get = set = staticmethod(nothing)
 
     import yfinance
-
     from app.adapters import finnhub_provider
 
     class Blocked:
@@ -153,7 +151,7 @@ def test_rate_limited_prices_are_retried_and_dated(monkeypatch):
                 None,
                 "USD",
                 "US",
-                datetime(2026, 12, 16, tzinfo=timezone.utc),
+                datetime(2026, 12, 16, tzinfo=UTC),
                 "eod" if late else "live",
             )
 
@@ -174,7 +172,6 @@ def test_rate_limited_prices_are_retried_and_dated(monkeypatch):
 
 def test_rss_invents_nothing_when_no_headline_matches(monkeypatch):
     import httpx
-
     from app.adapters.live import RSSNewsProvider
 
     feed = (

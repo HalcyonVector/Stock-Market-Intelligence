@@ -7,15 +7,14 @@
 """
 
 import asyncio
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from types import SimpleNamespace
-
-from fastapi.testclient import TestClient
 
 from app.adapters import ai as ai_mod
 from app.adapters import fallback as fb
 from app.adapters import live
 from app.adapters.base import Quote
+from fastapi.testclient import TestClient
 
 
 def _run(coro):
@@ -49,8 +48,8 @@ class _Completions:
         self.calls.append((model, kw.get("extra_body")))
         if model in self.retired:
             raise RuntimeError(
-                "Error code: 404 - {'error': {'message': 'The model `%s` does not exist', "
-                "'code': 'model_not_found'}}" % model
+                "Error code: 404 - {{'error': {{'message': 'The model `{}` does not exist', "
+                "'code': 'model_not_found'}}}}".format(model)
             )
         msg = SimpleNamespace(content="<think>hidden</think>" + self.answer)
         return SimpleNamespace(choices=[SimpleNamespace(message=msg)])
@@ -108,7 +107,7 @@ def _quote(sym, price):
         market_cap=None,
         currency="USD",
         market="US",
-        ts=datetime.now(timezone.utc),
+        ts=datetime.now(UTC),
     )
 
 

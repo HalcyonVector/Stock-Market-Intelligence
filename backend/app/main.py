@@ -10,6 +10,7 @@ which keeps the bar to "running locally" extremely low for a solo engineer.
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+from datetime import UTC
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -57,7 +58,9 @@ async def _warm_caches() -> None:
     request instead of being pre-cached.
     """
     import asyncio
-    from app.services import market as market_svc, sector, sentiment, discovery, insider
+
+    from app.services import discovery, insider, sector, sentiment
+    from app.services import market as market_svc
     from app.services.briefing import compute_daily
     from app.services.heatmap import compute_heatmap
 
@@ -97,7 +100,8 @@ async def _seed_livefeed_from_movers(movers: dict | None) -> None:
     """
     if not movers:
         return
-    from datetime import datetime, timezone
+    from datetime import datetime
+
     from app.core.redis import CH_MARKET_EVENTS, CH_PRICE_TICKS
     from app.realtime.manager import publish_event
 
@@ -118,7 +122,7 @@ async def _seed_livefeed_from_movers(movers: dict | None) -> None:
                     "symbol": sym,
                     "price": q.get("price"),
                     "change_pct": change,
-                    "ts": datetime.now(timezone.utc).isoformat(),
+                    "ts": datetime.now(UTC).isoformat(),
                 },
             )
 
@@ -134,7 +138,7 @@ async def _seed_livefeed_from_movers(movers: dict | None) -> None:
                         "change_pct": change,
                         "volume_ratio": round(vol_ratio, 2),
                         "severity": "high" if abs(change) >= 8 else "medium",
-                        "ts": datetime.now(timezone.utc).isoformat(),
+                        "ts": datetime.now(UTC).isoformat(),
                     },
                 )
     log.info("livefeed.seed", ticks=len(seen), events=events)
@@ -148,7 +152,8 @@ async def _publish_market_events() -> list:
     fetched quotes so the caller can reuse them (see _periodic_market_refresh)
     instead of paying for a second full-universe fetch.
     """
-    from datetime import datetime, timezone
+    from datetime import datetime
+
     from app.adapters.registry import providers
     from app.adapters.samples import is_sample
     from app.core.redis import CH_MARKET_EVENTS, CH_PRICE_TICKS
@@ -168,7 +173,7 @@ async def _publish_market_events() -> list:
                     "symbol": q.symbol,
                     "price": q.price,
                     "change_pct": q.change_pct,
-                    "ts": datetime.now(timezone.utc).isoformat(),
+                    "ts": datetime.now(UTC).isoformat(),
                 },
             )
         vol_ratio = q.volume / q.avg_volume if q.avg_volume else 1.0
@@ -182,7 +187,7 @@ async def _publish_market_events() -> list:
                     "change_pct": q.change_pct,
                     "volume_ratio": round(vol_ratio, 2),
                     "severity": "high" if abs(q.change_pct) >= 8 else "medium",
-                    "ts": datetime.now(timezone.utc).isoformat(),
+                    "ts": datetime.now(UTC).isoformat(),
                 },
             )
     log.info("livefeed.publish", symbols=len(syms), events=events)
@@ -197,6 +202,7 @@ async def _periodic_market_refresh() -> None:
     previous one is still running. Failures are swallowed so the loop never dies.
     """
     import asyncio
+
     from app.etl.market_calendar import interval_seconds
 
     def _next_interval() -> int:

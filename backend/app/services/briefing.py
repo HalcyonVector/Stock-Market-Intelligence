@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.adapters.ai import ai_cache_ttl
 from app.adapters.registry import providers
@@ -37,7 +37,7 @@ def _placeholder(market_code: str) -> dict:
     return {
         "briefing": "Daily briefing is being generated. Check back in a moment.",
         "market": market_code,
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "movers": {"gainers": [], "losers": []},
         "leading_sector": "n/a",
         "pending": True,
@@ -118,7 +118,7 @@ async def compute_daily(market_code: str = "GLOBAL") -> dict:
     result = {
         "briefing": text,
         "market": market_code,
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "movers": movers,
         "leading_sector": lead_sec,
     }

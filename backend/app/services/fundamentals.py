@@ -15,7 +15,7 @@ import hashlib
 import json
 import random
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.core.config import settings
 from app.core.redis import get_redis
@@ -140,7 +140,7 @@ def _mock_fundamentals(symbol: str) -> dict:
         "float_shares": int(shares * r.uniform(0.7, 0.95)),
         "short_ratio": round(r.uniform(1, 8), 2),
         "short_percent_of_float": round(r.uniform(0.01, 0.15), 4),
-        "fetched_at": datetime.now(timezone.utc).isoformat(),
+        "fetched_at": datetime.now(UTC).isoformat(),
     }
 
 
@@ -326,7 +326,7 @@ async def get_fundamentals(symbol: str) -> dict:
         "float_shares": _safe(info, "floatShares"),
         "short_ratio": _safe(info, "shortRatio"),
         "short_percent_of_float": _safe(info, "shortPercentOfFloat"),
-        "fetched_at": datetime.now(timezone.utc).isoformat(),
+        "fetched_at": datetime.now(UTC).isoformat(),
     }
 
     try:

@@ -15,7 +15,6 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
-
 from app.services import forecast as fc
 from app.services.forecast import (
     _exp_smoothing_forecast,

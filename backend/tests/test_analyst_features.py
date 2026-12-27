@@ -2,15 +2,14 @@
 
 import asyncio
 import json
-from datetime import date, datetime, timedelta, timezone
-
-from fastapi.testclient import TestClient
+from datetime import UTC, date, datetime, timedelta
 
 from app.adapters import history_store
 from app.adapters.base import Quote
 from app.adapters.registry import providers
 from app.main import app
 from app.services import holdings, mutual_funds
+from fastapi.testclient import TestClient
 
 
 def _run(coro):
@@ -116,7 +115,7 @@ class _Market:
                 market_cap=None,
                 currency="INR",
                 market="IN",
-                ts=datetime.now(timezone.utc),
+                ts=datetime.now(UTC),
                 source="eod",
             )
             for s in syms
@@ -155,10 +154,10 @@ def test_value_merges_duplicates_and_flags_unpriced(monkeypatch):
 
 # ------------------------------------------------------------ delayed quotes
 def test_midday_snapshot_is_a_delayed_quote_not_a_close():
-    today = datetime.now(timezone.utc).date()
+    today = datetime.now(UTC).date()
     raw = json.dumps(
         {
-            "updated": datetime.combine(today, datetime.min.time(), tzinfo=timezone.utc).replace(hour=6).isoformat(),
+            "updated": datetime.combine(today, datetime.min.time(), tzinfo=UTC).replace(hour=6).isoformat(),
             "bars": [
                 [(today - timedelta(days=1)).isoformat(), 1, 1, 1, 100.0, 10],
                 [today.isoformat(), 1, 1, 1, 102.0, 4],

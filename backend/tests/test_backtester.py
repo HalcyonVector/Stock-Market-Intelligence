@@ -12,7 +12,6 @@ import asyncio
 from types import SimpleNamespace
 
 import numpy as np
-
 from app.services import backtester as bt
 from app.services.backtester import _generate_signals, _simulate, list_strategies
 

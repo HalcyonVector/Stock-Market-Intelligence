@@ -28,11 +28,11 @@ def get_current_user(
         token = authorization.split(" ", 1)[1]
         try:
             return decode_token(token)
-        except jwt.PyJWTError:
+        except jwt.PyJWTError as exc:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Invalid or expired token",
-            )
+            ) from exc
     if not settings.AUTH_SECRET:
         return x_user_id or "demo"
     raise HTTPException(

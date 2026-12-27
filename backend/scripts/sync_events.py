@@ -18,7 +18,7 @@ import json
 import os
 import sys
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 import redis
 import yfinance as yf
@@ -72,7 +72,7 @@ def main() -> int:
         KEY,
         json.dumps(
             {
-                "updated": datetime.now(timezone.utc).isoformat(),
+                "updated": datetime.now(UTC).isoformat(),
                 "events": events,
             },
             separators=(",", ":"),

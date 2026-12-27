@@ -12,7 +12,6 @@ import asyncio
 from types import SimpleNamespace
 
 import numpy as np
-
 from app.services import portfolio as pf
 from app.services.portfolio import (
     _calmar,

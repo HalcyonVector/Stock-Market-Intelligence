@@ -6,14 +6,12 @@ quotes + candles + sentiment and ranking by opportunity sub-signals.
 from __future__ import annotations
 
 import asyncio
-import json
 
 from app.adapters.registry import providers
 from app.adapters.samples import require_real
+from app.core import snapshot
 from app.core.config import settings
 from app.core.logging import get_logger
-from app.core.redis import get_redis
-from app.core import snapshot
 from app.scoring.engine import all_scores
 from app.scoring.indicators import build_inputs
 
@@ -32,7 +30,6 @@ async def compute_scan(market: str | None = None) -> list[dict]:
     """Heavy universe scan. Runs in the background (startup warm, keep-alive
     cron) -- never on the request path."""
     market = market or settings.DEFAULT_MARKET
-    r = get_redis()
     key = _key(market)
     syms = await providers.market.universe(market)
     sem = asyncio.Semaphore(_SCAN_CONCURRENCY)

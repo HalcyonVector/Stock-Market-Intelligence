@@ -8,7 +8,7 @@ Requires FINNHUB_API_KEY in env.
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import httpx
 
@@ -58,7 +58,7 @@ class FinnhubMarketProvider(MarketDataProvider):
             market_cap=None,
             currency="USD",
             market=market,
-            ts=datetime.now(timezone.utc),
+            ts=datetime.now(UTC),
         )
 
     async def quotes(self, symbols: list[str]) -> list[Quote]:
@@ -115,8 +115,8 @@ class FinnhubNewsProvider(NewsProvider):
                     f"{BASE}/company-news",
                     params={
                         "symbol": symbol,
-                        "from": (datetime.now(timezone.utc) - timedelta(days=7)).strftime("%Y-%m-%d"),
-                        "to": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+                        "from": (datetime.now(UTC) - timedelta(days=7)).strftime("%Y-%m-%d"),
+                        "to": datetime.now(UTC).strftime("%Y-%m-%d"),
                     },
                     headers=_headers(),
                 )
@@ -137,7 +137,7 @@ class FinnhubNewsProvider(NewsProvider):
                     headline=d.get("headline", ""),
                     url=d.get("url", ""),
                     source=d.get("source", "Finnhub"),
-                    published_at=datetime.fromtimestamp(d.get("datetime", 0), tz=timezone.utc),
+                    published_at=datetime.fromtimestamp(d.get("datetime", 0), tz=UTC),
                     summary=d.get("summary", "")[:300],
                 )
             )
@@ -191,7 +191,7 @@ async def finnhub_fundamentals(symbol: str) -> dict | None:
             "short_ratio": m.get("shortInterestRatioMRQ"),
             "recommendation": None,
             "num_analysts": m.get("numberOfAnalysts"),
-            "fetched_at": datetime.now(timezone.utc).isoformat(),
+            "fetched_at": datetime.now(UTC).isoformat(),
         }
     except Exception as e:
         log.warning("finnhub.fundamentals.error", symbol=symbol, error=str(e))

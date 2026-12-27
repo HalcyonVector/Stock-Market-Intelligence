@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import json
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.adapters.registry import providers
 from app.core.config import settings
@@ -66,7 +66,7 @@ async def create_alert(
         "threshold": threshold,
         "note": note,
         "triggered": False,
-        "created_at": datetime.now(timezone.utc).isoformat(),
+        "created_at": datetime.now(UTC).isoformat(),
         "triggered_at": None,
     }
 
@@ -115,7 +115,7 @@ def _hit(alert: dict, price: float, change_pct: float) -> bool:
 def _apply(alerts: list[dict], quotes: dict) -> list[dict]:
     """Mark alerts whose condition holds; return the newly triggered ones."""
     triggered = []
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     for alert in alerts:
         if alert["triggered"]:
             continue

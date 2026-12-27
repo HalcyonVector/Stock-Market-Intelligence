@@ -18,7 +18,7 @@ hourly in the background, over US symbols only (Form 4 is a US filing).
 from __future__ import annotations
 
 import asyncio
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 import httpx
 
@@ -219,7 +219,7 @@ async def compute_insider_activity(market: str = "GLOBAL", limit: int = 15) -> l
     us = [s for s in _UNIVERSE["US"]]
     # Rotate through the US list so every stock gets checked over a few hours
     # without spending more than SYMBOLS_PER_SCAN calls per refresh.
-    hour = datetime.now(timezone.utc).hour
+    hour = datetime.now(UTC).hour
     start = (hour * SYMBOLS_PER_SCAN) % max(1, len(us))
     sample = (us[start:] + us[:start])[:SYMBOLS_PER_SCAN]
     since = date.today() - timedelta(days=LOOKBACK_DAYS)

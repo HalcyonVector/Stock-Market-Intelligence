@@ -22,11 +22,10 @@ from __future__ import annotations
 
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import redis
 import yfinance as yf
-
 from app.adapters import history_store, sectors
 from app.adapters.base import Candle
 from app.adapters.mock import _UNIVERSE
@@ -84,7 +83,7 @@ def fetch_batch(symbols: list[str]) -> dict[str, list[Candle]]:
             continue
         bars = [
             Candle(
-                ts=ts.to_pydatetime().replace(tzinfo=timezone.utc),
+                ts=ts.to_pydatetime().replace(tzinfo=UTC),
                 open=float(r.Open),
                 high=float(r.High),
                 low=float(r.Low),
@@ -157,7 +156,7 @@ def main() -> int:
             r.hdel(EXTRA_FAILS_KEY, *dead)
             print(f"dropped extras after {EXTRA_MAX_FAILS} failed runs: {', '.join(dead)}")
 
-    stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    stamp = datetime.now(UTC).isoformat(timespec="seconds")
     print(f"{stamp} synced {ok}/{len(syms)} symbols ({len(core)} tracked, {len(extra)} extra)")
     if failed:
         print(f"missing: {', '.join(failed)}")

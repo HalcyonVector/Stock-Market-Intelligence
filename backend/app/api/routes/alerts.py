@@ -27,7 +27,7 @@ async def create_alert(body: AlertCreate, user: str = Depends(get_current_user))
     try:
         alert = await svc.create_alert(user, body.symbol, body.condition, body.threshold, body.note)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
     return {"data": alert}
 
 
@@ -82,7 +82,7 @@ async def push_subscribe(body: PushSubscription, user: str = Depends(get_current
     try:
         await push.subscribe(user, body.model_dump())
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
     return {"data": {"subscribed": True}}
 
 

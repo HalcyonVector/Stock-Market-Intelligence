@@ -18,7 +18,6 @@ import asyncio
 import time
 
 import pytest
-
 from app.adapters import resilience
 from app.adapters.resilience import CircuitBreaker, is_rate_limit_error
 

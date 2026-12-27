@@ -7,7 +7,6 @@ allocation calculator, and basic integrity of the instrument database.
 
 from __future__ import annotations
 
-from app.services import safe_invest as si
 from app.services.safe_invest import (
     INSTRUMENTS,
     RISK_PROFILES,

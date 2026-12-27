@@ -14,6 +14,7 @@ and the compute can scale to zero between visits.
 from __future__ import annotations
 
 import re
+from datetime import UTC
 
 from fastapi import HTTPException, status
 from sqlalchemy import delete, func, select
@@ -282,7 +283,8 @@ async def history(db: AsyncSession, user_id: str, today=None) -> dict:
     log *backwards* from today's cash and positions, and pricing each day's
     holdings with the daily closes from the history snapshot.
     """
-    from datetime import datetime as _dt, timedelta, timezone as _tz
+    from datetime import datetime as _dt
+    from datetime import timedelta
 
     acct = await _load(db, user_id)
     if acct is None:
@@ -295,7 +297,7 @@ async def history(db: AsyncSession, user_id: str, today=None) -> dict:
     if not trades:
         return {"curves": {}}
 
-    today = today or _dt.now(_tz.utc).date()
+    today = today or _dt.now(UTC).date()
     curves = {}
     for cur in ("USD", "INR"):
         cur_trades = [t for t in trades if currency_of(t.symbol) == cur]  # newest first

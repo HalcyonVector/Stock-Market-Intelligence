@@ -1,8 +1,7 @@
 """Price alerts: background checker batches quotes and only fires once."""
 
 import asyncio
-
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.adapters.base import Quote
 from app.services import alerts
@@ -58,7 +57,7 @@ class FakeMarket:
                 market_cap=None,
                 currency="USD",
                 market="US",
-                ts=datetime.now(timezone.utc),
+                ts=datetime.now(UTC),
             )
             for s in syms
         ]

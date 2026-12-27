@@ -24,14 +24,15 @@ import argparse
 import asyncio
 import json
 import time
+from datetime import UTC
 
 import numpy as np
 import pandas as pd
 import yfinance as yf
-
 from app.adapters.mock import _UNIVERSE
 from app.services import mutual_funds as mf
 from app.services.heatmap import SECTOR_MAP
+
 from scripts import study_long
 
 FUNDS = ["parag parikh flexi cap fund", "hdfc flexi cap fund", "uti nifty next 50 index fund"]
@@ -466,11 +467,11 @@ def main() -> None:
     report = build_report(args.period, with_stocks=args.store or args.json, long_period=args.long)
     if args.store:
         import os
-        from datetime import datetime, timezone
+        from datetime import datetime
 
         import redis
 
-        report["generated_at"] = datetime.now(timezone.utc).isoformat()
+        report["generated_at"] = datetime.now(UTC).isoformat()
         r = redis.Redis.from_url(os.environ["REDIS_URL"], socket_timeout=20)
         old = r.get("study:v1")
         report["history"] = study_long.append_history(json.loads(old) if old else None, report)

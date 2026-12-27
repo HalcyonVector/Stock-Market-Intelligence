@@ -7,10 +7,10 @@ import json
 
 from app.adapters.registry import providers
 from app.adapters.samples import is_sample
+from app.core import snapshot
 from app.core.config import settings
 from app.core.logging import get_logger
 from app.core.redis import get_redis
-from app.core import snapshot
 
 log = get_logger("services.market")
 

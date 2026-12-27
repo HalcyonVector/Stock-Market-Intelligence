@@ -1,5 +1,4 @@
-from fastapi import APIRouter, Query
-from typing import Optional
+from fastapi import APIRouter
 from pydantic import BaseModel
 
 from app.services.backtester import backtest_strategy, list_strategies

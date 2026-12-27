@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import asyncio
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import httpx
 
@@ -43,7 +43,7 @@ class _Budget:
 
     async def take(self) -> None:
         async with self._lock:
-            today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+            today = datetime.now(UTC).strftime("%Y-%m-%d")
             if today != self._day:
                 self._day, self._used_today = today, 0
             if self._used_today >= PER_DAY:
@@ -104,7 +104,7 @@ class TwelveDataMarketProvider(MarketDataProvider):
         for v in d.get("values", []):
             ts = datetime.fromisoformat(v["datetime"])
             if ts.tzinfo is None:
-                ts = ts.replace(tzinfo=timezone.utc)
+                ts = ts.replace(tzinfo=UTC)
             out.append(
                 Candle(
                     ts=ts,

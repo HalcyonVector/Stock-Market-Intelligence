@@ -11,8 +11,9 @@ exponential smoothing so the endpoint always returns a usable forecast.
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime, timedelta
+
 import numpy as np
-from datetime import datetime, timezone, timedelta
 
 from app.adapters.registry import providers
 from app.core.redis import get_redis
@@ -277,7 +278,7 @@ async def forecast_price(symbol: str, days_ahead: int = 30) -> dict:
         "models": models,
         "method": method,
         "disclaimer": "Statistical forecast only. Not a prediction or investment advice. Past patterns do not guarantee future results.",
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
     }
 
     try:

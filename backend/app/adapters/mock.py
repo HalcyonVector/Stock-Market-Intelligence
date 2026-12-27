@@ -12,7 +12,7 @@ from __future__ import annotations
 import hashlib
 import math
 import random
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from app.adapters.base import (
     AIProvider,
@@ -389,7 +389,7 @@ def _seed(symbol: str) -> random.Random:
 
 
 def _now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class MockMarketProvider(MarketDataProvider):

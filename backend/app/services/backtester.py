@@ -16,8 +16,7 @@ import numpy as np
 
 from app.adapters.registry import providers
 from app.core.redis import get_redis
-from app.services.technicals import _rsi, _ema, _sma, _macd
-
+from app.services.technicals import _macd, _rsi, _sma
 
 STRATEGIES = {
     "rsi_oversold": {
@@ -286,7 +285,6 @@ def _simulate(
     trades = []
     equity_curve = []
     daily_values = []
-    entry_price = 0.0
     entry_cost = 0.0  # cash spent on the open position, costs included
     entry_date = ""
     realised: list[tuple[float, int]] = []
@@ -296,7 +294,7 @@ def _simulate(
         if signals[i] == 1 and not position:
             shares = capital / (closes[i] * (1 + buy_c))
             costs_paid += capital - shares * closes[i]
-            entry_price, entry_cost, entry_date = closes[i], capital, timestamps[i]
+            entry_cost, entry_date = capital, timestamps[i]
             capital = 0.0
             position = True
             trades.append(

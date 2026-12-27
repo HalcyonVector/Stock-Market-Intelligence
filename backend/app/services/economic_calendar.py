@@ -22,7 +22,7 @@ and SPY history is one Redis read.
 from __future__ import annotations
 
 import statistics
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 import httpx
 
@@ -202,7 +202,7 @@ def avg_move_on(dates: list[str], moves: dict[str, float], today: date) -> tuple
 
 # ------------------------------------------------------------------ build
 async def compute(today: date | None = None) -> dict:
-    today = today or datetime.now(timezone.utc).date()
+    today = today or datetime.now(UTC).date()
     horizon = (today + timedelta(days=HORIZON_DAYS)).isoformat()
     moves = await _spy_moves()
     baseline = round(statistics.mean(moves.values()), 2) if moves else None
@@ -261,14 +261,14 @@ async def compute(today: date | None = None) -> dict:
         "baseline_sp500_move": baseline,
         "dates_source": "FRED + Federal Reserve" if fred else "Federal Reserve (FOMC only)",
         "missing_releases": not fred,
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
     }
 
 
 def refresh_countdown(data: dict, today: date | None = None) -> dict:
     """The snapshot can be up to TTL old: recompute days_until from each date
     and drop events that have already happened."""
-    today = today or datetime.now(timezone.utc).date()
+    today = today or datetime.now(UTC).date()
     events = []
     for e in data.get("events", []):
         try:

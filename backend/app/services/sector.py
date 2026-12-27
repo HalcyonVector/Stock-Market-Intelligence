@@ -11,10 +11,10 @@ from collections import defaultdict
 
 from app.adapters.registry import providers
 from app.adapters.samples import require_real
-from app.core.logging import get_logger
 from app.core import snapshot
-from app.scoring.indicators import build_inputs
+from app.core.logging import get_logger
 from app.scoring.engine import momentum_score
+from app.scoring.indicators import build_inputs
 from app.services.heatmap import SECTOR_MAP
 
 log = get_logger("services.sector")

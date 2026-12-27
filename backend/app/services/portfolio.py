@@ -14,7 +14,7 @@ Production-grade implementation:
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 import numpy as np
@@ -652,7 +652,7 @@ async def analyze(symbols: list[str] | None = None) -> dict:
         "backtests": backtests,
         "correlation": correlation,
         "assets": assets,
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
     }
 
     try:

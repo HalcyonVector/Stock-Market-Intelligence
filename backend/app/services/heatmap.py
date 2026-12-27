@@ -7,12 +7,12 @@ from __future__ import annotations
 
 import asyncio
 
-from app.core.logging import get_logger
-from app.core import snapshot
 from app.adapters.mock import _UNIVERSE
-from app.adapters.sectors import SECTOR_MAP
 from app.adapters.registry import providers
 from app.adapters.samples import require_real
+from app.adapters.sectors import SECTOR_MAP
+from app.core import snapshot
+from app.core.logging import get_logger
 
 log = get_logger("services.heatmap")
 

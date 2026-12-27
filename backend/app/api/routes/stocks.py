@@ -1,8 +1,7 @@
 from fastapi import APIRouter, Query
 
 from app.adapters.registry import providers
-from app.services import sentiment as sentiment_svc
-from app.services import technicals, fundamentals, deep_research
+from app.services import deep_research, fundamentals, technicals
 from app.services.explain import why_moving
 from app.services.forecast import forecast_price
 

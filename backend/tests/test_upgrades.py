@@ -3,7 +3,7 @@
 import asyncio
 import json
 import time
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 from app.adapters import fallback as fb
 from app.adapters import history_store
@@ -20,7 +20,7 @@ def _run(coro):
 
 
 def _snap(closes, vols):
-    end = datetime.now(timezone.utc)
+    end = datetime.now(UTC)
     bars = [
         Candle(ts=end - timedelta(days=len(closes) - i), open=c, high=c, low=c, close=c, volume=v)
         for i, (c, v) in enumerate(zip(closes, vols))
@@ -59,7 +59,7 @@ class _FinnhubNoVolume:
             market_cap=None,
             currency="USD",
             market="US",
-            ts=datetime.now(timezone.utc),
+            ts=datetime.now(UTC),
         )
 
 
@@ -101,7 +101,7 @@ def test_stale_blob_entries_are_ignored(monkeypatch):
         "market_cap": None,
         "currency": "USD",
         "market": "US",
-        "ts": datetime.now(timezone.utc).isoformat(),
+        "ts": datetime.now(UTC).isoformat(),
         "source": "live",
     }
     monkeypatch.setattr(
@@ -122,8 +122,8 @@ def test_health_reports_recent_sample_data(monkeypatch):
 
     monkeypatch.setattr(health.settings, "DATA_MODE", "live")
     assert health._mock_recent(None) is False
-    assert health._mock_recent(datetime.now(timezone.utc).isoformat()) is True
-    assert health._mock_recent((datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()) is False
+    assert health._mock_recent(datetime.now(UTC).isoformat()) is True
+    assert health._mock_recent((datetime.now(UTC) - timedelta(hours=1)).isoformat()) is False
 
 
 # ---------------------------------------------------------------- events

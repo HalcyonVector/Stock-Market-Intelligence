@@ -17,7 +17,7 @@ read via ``MAX_AGE_DAYS``.
 from __future__ import annotations
 
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from app.adapters.base import Candle
 
@@ -32,7 +32,7 @@ MAX_AGE_DAYS = 5
 def encode(bars: list[Candle]) -> str:
     return json.dumps(
         {
-            "updated": datetime.now(timezone.utc).isoformat(),
+            "updated": datetime.now(UTC).isoformat(),
             "bars": [
                 [
                     c.ts.date().isoformat() if isinstance(c.ts, datetime) else str(c.ts)[:10],
@@ -51,7 +51,7 @@ def encode(bars: list[Candle]) -> str:
 
 def decode(raw: str, lookback_days: int, now: datetime | None = None) -> list[Candle] | None:
     """Return the last ``lookback_days`` calendar days of bars, or None if stale/empty."""
-    now = now or datetime.now(timezone.utc)
+    now = now or datetime.now(UTC)
     try:
         obj = json.loads(raw)
         updated = datetime.fromisoformat(obj["updated"])
@@ -63,7 +63,7 @@ def decode(raw: str, lookback_days: int, now: datetime | None = None) -> list[Ca
     cutoff = (now - timedelta(days=lookback_days)).date().isoformat()
     out = [
         Candle(
-            ts=datetime.fromisoformat(d).replace(tzinfo=timezone.utc),
+            ts=datetime.fromisoformat(d).replace(tzinfo=UTC),
             open=o,
             high=h,
             low=lo,
@@ -95,7 +95,7 @@ def latest_quote(raw: str, symbol: str, now: datetime | None = None):
     """
     from app.adapters.base import Quote
 
-    now = now or datetime.now(timezone.utc)
+    now = now or datetime.now(UTC)
     try:
         obj = json.loads(raw)
         updated = datetime.fromisoformat(obj["updated"])
@@ -137,6 +137,6 @@ def latest_quote(raw: str, symbol: str, now: datetime | None = None):
         market_cap=None,
         currency="INR" if indian else "USD",
         market="IN" if indian else "US",
-        ts=datetime.fromisoformat(d).replace(tzinfo=timezone.utc),
+        ts=datetime.fromisoformat(d).replace(tzinfo=UTC),
         source="eod",
     )

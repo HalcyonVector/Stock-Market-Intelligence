@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import json
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.adapters.base import (
     Candle,
@@ -27,7 +27,7 @@ from app.adapters.base import (
     NewsProvider,
     Quote,
 )
-from app.adapters.mock import MockMarketProvider, MockNewsProvider, _UNIVERSE
+from app.adapters.mock import _UNIVERSE, MockMarketProvider, MockNewsProvider
 from app.adapters.resilience import get_breaker
 from app.core.config import settings
 from app.core.logging import get_logger
@@ -48,12 +48,12 @@ market_status: dict = {
 
 def _note_live(source: str) -> None:
     market_status["last_live_source"] = source
-    market_status["last_live_at"] = datetime.now(timezone.utc).isoformat()
+    market_status["last_live_at"] = datetime.now(UTC).isoformat()
 
 
 def _note_mock(kind: str, reason) -> None:
     market_status["mock_served"] += 1
-    market_status["last_mock_at"] = datetime.now(timezone.utc).isoformat()
+    market_status["last_mock_at"] = datetime.now(UTC).isoformat()
     market_status["last_mock_reason"] = f"{kind}: {str(reason)[:200]}" if reason else kind
 
 
@@ -411,7 +411,7 @@ class FallbackMarketProvider(MarketDataProvider):
                     # every rate-limited (but otherwise fine) symbol into a
                     # false failure.
                     return await asyncio.wait_for(self.quote(s), timeout=35)
-                except asyncio.TimeoutError:
+                except TimeoutError:
                     log.warning("quote.timeout", symbol=s)
                     _note_mock("quote", "timeout")
                     return await self._mock.quote(s)

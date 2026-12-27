@@ -2,7 +2,6 @@
 
 import numpy as np
 import pandas as pd
-
 from scripts.market_findings import lag_study
 
 

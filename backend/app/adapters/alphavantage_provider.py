@@ -8,9 +8,7 @@ Requires ALPHAVANTAGE_API_KEY in env.
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime, timezone
-
-import httpx
+from datetime import UTC, datetime
 
 from app.adapters.base import (
     Candle,
@@ -70,7 +68,6 @@ class AlphaVantageMarketProvider(MarketDataProvider):
         if not price:
             raise ValueError(f"Alpha Vantage returned no price for {symbol}")
 
-        prev = float(gq.get("08. previous close", price) or price)
         market = next((m for m, s in _UNIVERSE.items() if symbol in s), "US")
 
         return Quote(
@@ -83,7 +80,7 @@ class AlphaVantageMarketProvider(MarketDataProvider):
             market_cap=None,
             currency="USD",
             market=market,
-            ts=datetime.now(timezone.utc),
+            ts=datetime.now(UTC),
         )
 
     async def quotes(self, symbols: list[str]) -> list[Quote]:
@@ -118,13 +115,13 @@ class AlphaVantageMarketProvider(MarketDataProvider):
         # Alpha Vantage nests data under varying keys
         ts_key = next((k for k in data if "Time Series" in k), None)
         if not ts_key:
-            raise ValueError(f"Alpha Vantage: no time series in response")
+            raise ValueError("Alpha Vantage: no time series in response")
 
         candles = []
         for date_str, ohlcv in list(data[ts_key].items())[:lookback]:
             candles.append(
                 Candle(
-                    ts=datetime.fromisoformat(date_str).replace(tzinfo=timezone.utc),
+                    ts=datetime.fromisoformat(date_str).replace(tzinfo=UTC),
                     open=round(float(ohlcv.get("1. open", 0)), 2),
                     high=round(float(ohlcv.get("2. high", 0)), 2),
                     low=round(float(ohlcv.get("3. low", 0)), 2),

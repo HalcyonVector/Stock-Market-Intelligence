@@ -17,9 +17,7 @@ from __future__ import annotations
 import asyncio
 import math
 import re
-from datetime import datetime, timezone
-
-import httpx
+from datetime import UTC, datetime
 
 from app.adapters.base import SentimentProvider, SentimentSnapshot
 from app.adapters.mock import MockSentimentProvider
@@ -77,7 +75,7 @@ def score_text(text: str) -> float:
 
 
 def _now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class StockTwitsSentimentProvider(SentimentProvider):

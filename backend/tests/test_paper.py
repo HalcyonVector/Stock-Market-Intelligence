@@ -1,19 +1,17 @@
 """Paper trading against an in-memory SQLite DB with a fake quote provider."""
 
 import asyncio
-
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
-from sqlalchemy.pool import StaticPool
-
 from app.adapters.base import Quote
 from app.adapters.registry import providers
 from app.db.session import get_session
 from app.main import app
 from app.models.entities import Base
+from fastapi.testclient import TestClient
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+from sqlalchemy.pool import StaticPool
 
 
 def _run(coro):
@@ -48,7 +46,7 @@ class FakeMarket:
             market_cap=None,
             currency="INR" if s.endswith(".NS") else "USD",
             market="IN" if s.endswith(".NS") else "US",
-            ts=datetime.now(timezone.utc),
+            ts=datetime.now(UTC),
         )
 
     async def quote(self, s):
@@ -145,7 +143,7 @@ def test_history_rebuilds_equity_and_benchmark(monkeypatch):
 
     from app.adapters.base import Candle
 
-    today = datetime.now(timezone.utc).date()
+    today = datetime.now(UTC).date()
     days = [today - timedelta(days=i) for i in range(5, -1, -1)]
     series = {
         "AAPL": [100, 100, 110, 120, 120, 130],
@@ -155,9 +153,7 @@ def test_history_rebuilds_equity_and_benchmark(monkeypatch):
     class WithCandles(FakeMarket):
         async def candles(self, s, interval, lookback):
             return [
-                Candle(
-                    ts=datetime(d.year, d.month, d.day, tzinfo=timezone.utc), open=c, high=c, low=c, close=c, volume=1
-                )
+                Candle(ts=datetime(d.year, d.month, d.day, tzinfo=UTC), open=c, high=c, low=c, close=c, volume=1)
                 for d, c in zip(days, series.get(s, []))
             ]
 
@@ -165,8 +161,8 @@ def test_history_rebuilds_equity_and_benchmark(monkeypatch):
     client.post("/api/v1/paper/orders", json={"symbol": "AAPL", "side": "buy", "quantity": 10}, headers=H)
 
     # Pretend the buy happened three days ago at 100.
-    from sqlalchemy import update
     from app.models.entities import PaperTrade
+    from sqlalchemy import update
 
     async def backdate():
         async with TestSession() as s:

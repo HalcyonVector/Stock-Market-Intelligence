@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import csv
 import io
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.adapters.base import Candle, CompanyProfile, MarketDataProvider, Quote
 from app.adapters.mock import _UNIVERSE
@@ -95,7 +95,7 @@ class StooqMarketProvider(MarketDataProvider):
             market_cap=None,
             currency="USD",
             market=market,
-            ts=datetime.now(timezone.utc),
+            ts=datetime.now(UTC),
         )
 
     async def quotes(self, symbols: list[str]) -> list[Quote]:
@@ -118,7 +118,7 @@ class StooqMarketProvider(MarketDataProvider):
             try:
                 out.append(
                     Candle(
-                        ts=datetime.fromisoformat(r["Date"]).replace(tzinfo=timezone.utc),
+                        ts=datetime.fromisoformat(r["Date"]).replace(tzinfo=UTC),
                         open=round(float(r["Open"]), 2),
                         high=round(float(r["High"]), 2),
                         low=round(float(r["Low"]), 2),

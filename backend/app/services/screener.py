@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import asyncio
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 import numpy as np
@@ -106,7 +106,7 @@ async def build_table() -> dict:
     rows = [found[s] for s in SYMBOLS if s in found]
     if len(rows) < len(SYMBOLS) / 2:
         raise RuntimeError(f"only {len(rows)} of {len(SYMBOLS)} stocks priced")  # keep the last table
-    return {"as_of": datetime.now(timezone.utc).isoformat(), "rows": rows}
+    return {"as_of": datetime.now(UTC).isoformat(), "rows": rows}
 
 
 def apply(rows: list[dict], filters: dict[str, Any]) -> tuple[list[dict], dict[str, int]]:
@@ -146,7 +146,7 @@ async def screen(filters: dict[str, Any], market: str = "GLOBAL") -> dict:
         for b in [basics.get(r["symbol"]) or {}]
     ]
     matches, missing = apply(rows, filters)
-    age = (datetime.now(timezone.utc) - datetime.fromisoformat(table["as_of"])).total_seconds()
+    age = (datetime.now(UTC) - datetime.fromisoformat(table["as_of"])).total_seconds()
     return {
         "ready": True,
         "refreshing": age > settings.REFRESH_MARKET,

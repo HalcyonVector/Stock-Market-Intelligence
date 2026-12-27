@@ -16,12 +16,12 @@ from sqlalchemy import (
     DateTime,
     Float,
     ForeignKey,
+    Index,
     Integer,
     String,
     Text,
     UniqueConstraint,
     func,
-    Index,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
@@ -37,7 +37,7 @@ class Company(Base):
     sector: Mapped[str] = mapped_column(String(64), index=True)
     industry: Mapped[str] = mapped_column(String(128), default="")
     description: Mapped[str] = mapped_column(Text, default="")
-    stocks: Mapped[list["Stock"]] = relationship(back_populates="company")
+    stocks: Mapped[list[Stock]] = relationship(back_populates="company")
 
 
 class Stock(Base):
@@ -141,7 +141,7 @@ class Watchlist(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[str] = mapped_column(String(64), index=True)
     name: Mapped[str] = mapped_column(String(128))
-    items: Mapped[list["WatchlistItem"]] = relationship(back_populates="watchlist", cascade="all, delete-orphan")
+    items: Mapped[list[WatchlistItem]] = relationship(back_populates="watchlist", cascade="all, delete-orphan")
 
 
 class WatchlistItem(Base):
@@ -162,8 +162,8 @@ class PaperAccount(Base):
     cash_usd: Mapped[float] = mapped_column(Float)
     cash_inr: Mapped[float] = mapped_column(Float)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
-    positions: Mapped[list["PaperPosition"]] = relationship(back_populates="account", cascade="all, delete-orphan")
-    trades: Mapped[list["PaperTrade"]] = relationship(
+    positions: Mapped[list[PaperPosition]] = relationship(back_populates="account", cascade="all, delete-orphan")
+    trades: Mapped[list[PaperTrade]] = relationship(
         back_populates="account", cascade="all, delete-orphan", order_by="PaperTrade.id.desc()"
     )
 

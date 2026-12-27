@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import asyncio
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.core.logging import get_logger
 
@@ -27,7 +27,7 @@ AI_TIMEOUT = 90.0  # local model synthesis
 from app.adapters.ai import ai_cache_ttl
 from app.adapters.registry import providers
 from app.core.redis import get_redis
-from app.services import technicals, fundamentals
+from app.services import fundamentals, technicals
 
 CACHE_TTL = 600  # 10 minutes
 
@@ -92,7 +92,7 @@ async def analyze(symbol: str) -> dict:
             ),
             timeout=DATA_TIMEOUT,
         )
-    except asyncio.TimeoutError:
+    except TimeoutError:
         log.warning("deep_research.data_timeout", symbol=symbol)
     except Exception as e:  # noqa: BLE001
         log.warning("deep_research.data_error", symbol=symbol, error=str(e))
@@ -112,7 +112,7 @@ async def analyze(symbol: str) -> dict:
             "analysis": "Research data is temporarily unavailable. Please retry in a moment.",
             "data_summary": {},
             "news": [],
-            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "generated_at": datetime.now(UTC).isoformat(),
             "disclaimer": "Educational research only. Not investment advice.",
             "partial": True,
         }
@@ -124,7 +124,7 @@ async def analyze(symbol: str) -> dict:
     # instead of hanging until the client/proxy kills the request.
     try:
         analysis = await asyncio.wait_for(providers.ai.explain(SYSTEM_PROMPT, prompt), timeout=AI_TIMEOUT)
-    except asyncio.TimeoutError:
+    except TimeoutError:
         log.warning("deep_research.ai_timeout", symbol=symbol)
         analysis = (
             "AI synthesis timed out (the local model is busy). "
@@ -154,7 +154,7 @@ async def analyze(symbol: str) -> dict:
             "num_analysts": fund.get("num_analysts"),
         },
         "news": [{"headline": n.headline, "source": n.source, "url": n.url} for n in news[:6]],
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "disclaimer": "Educational research only. Not investment advice.",
     }
 

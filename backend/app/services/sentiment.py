@@ -8,8 +8,8 @@ from __future__ import annotations
 import asyncio
 
 from app.adapters.registry import providers
-from app.core.logging import get_logger
 from app.core import snapshot
+from app.core.logging import get_logger
 
 log = get_logger("services.sentiment")
 
