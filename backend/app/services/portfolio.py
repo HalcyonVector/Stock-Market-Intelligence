@@ -13,6 +13,7 @@ Production-grade implementation:
 
 from __future__ import annotations
 
+import asyncio
 import json
 from datetime import UTC, datetime
 from typing import Any
@@ -121,23 +122,55 @@ async def _get_returns(symbols: list[str], lookback: int = 252) -> tuple[list[st
 # ── Main analysis function ───────────────────────────────────────────────────
 
 
+# One analysis at a time: the server has a fraction of a CPU, and a second visitor
+# asking for the same stocks should find the first one's result, not repeat the work.
+_analysis_lock = asyncio.Lock()
+
+
+async def _cached(key: str) -> dict | None:
+    try:
+        hit = await get_redis().get(key)
+        return json.loads(hit) if hit else None
+    except Exception:  # noqa: BLE001 -- without the cache it is simply computed again
+        return None
+
+
 async def analyze(symbols: list[str] | None = None) -> dict:
     """Full portfolio analysis suite."""
     syms = symbols or DEFAULT_SYMBOLS
     cache_key = f"portfolio:v3:{','.join(sorted(syms))}"
+    if hit := await _cached(cache_key):
+        return hit
+    async with _analysis_lock:
+        return await _cached(cache_key) or await _analyze(syms, cache_key)
 
-    r = get_redis()
-    try:
-        hit = await r.get(cache_key)
-        if hit:
-            return json.loads(hit)
-    except Exception:
-        pass
 
+async def _analyze(syms: list[str], cache_key: str) -> dict:
     valid_syms, returns_matrix = await _get_returns(syms, lookback=252)
     if len(valid_syms) < 3:
         return {"error": "Insufficient data — need at least 3 assets with 60+ days of history", "symbols": syms}
 
+    # In a thread, so the server keeps answering other requests while this runs.
+    result = await asyncio.to_thread(_compute, valid_syms, returns_matrix)
+
+    from app.services.attribution import attribute
+
+    try:
+        attribution = await attribute(valid_syms)
+    except Exception:  # noqa: BLE001 -- optional section
+        attribution = None
+    result["attribution"] = attribution
+
+    try:
+        await get_redis().set(cache_key, json.dumps(result, default=str), ex=PORTFOLIO_CACHE_TTL)
+    except Exception:
+        pass
+
+    return result
+
+
+def _compute(valid_syms: list[str], returns_matrix: np.ndarray) -> dict[str, Any]:
+    """Every number in the analysis that only needs the daily returns."""
     mean_ret = returns_matrix.mean(axis=0)
     cov_mat = np.cov(returns_matrix, rowvar=False)
     corr_mat = np.corrcoef(returns_matrix, rowvar=False)
@@ -230,16 +263,8 @@ async def analyze(symbols: list[str] | None = None) -> dict:
         asset_metrics = _compute_risk_metrics(returns_matrix[:, i])
         assets.append({"symbol": sym, **asset_metrics})
 
-    from app.services.attribution import attribute
-
-    try:
-        attribution = await attribute(valid_syms)
-    except Exception:  # noqa: BLE001 -- optional section
-        attribution = None
-
-    result: dict[str, Any] = {
+    return {
         "symbols": valid_syms,
-        "attribution": attribution,
         "n_assets": len(valid_syms),
         "data_days": returns_matrix.shape[0],
         "risk_free_rate": RISK_FREE_RATE,
@@ -260,10 +285,3 @@ async def analyze(symbols: list[str] | None = None) -> dict:
         "assets": assets,
         "generated_at": datetime.now(UTC).isoformat(),
     }
-
-    try:
-        await r.set(cache_key, json.dumps(result, default=str), ex=PORTFOLIO_CACHE_TTL)
-    except Exception:
-        pass
-
-    return result

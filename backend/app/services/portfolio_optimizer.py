@@ -16,6 +16,28 @@ from app.services.portfolio_metrics import (
 # ── Optimization strategies ──────────────────────────────────────────────────
 
 
+MAX_WEIGHT = 0.4  # per asset
+
+
+def _vol_gradient(w: np.ndarray, cov: np.ndarray) -> np.ndarray:
+    return (cov * 252) @ w / max(_portfolio_vol(w, cov), 1e-12)
+
+
+def _neg_sharpe_gradient(w: np.ndarray, mean_ret: np.ndarray, cov: np.ndarray) -> np.ndarray:
+    vol = max(_portfolio_vol(w, cov), 1e-12)
+    excess = _portfolio_return(w, mean_ret) - RISK_FREE_RATE
+    return (excess * _vol_gradient(w, cov) / vol - mean_ret * 252) / vol
+
+
+def _return_range(mean_ret: np.ndarray) -> tuple[float, float]:
+    """Lowest and highest yearly return any allowed mix can reach."""
+    n = len(mean_ret)
+    # Fill the best (or worst) assets up to the cap until the weights add up to 1.
+    filled = np.clip(1.0 - MAX_WEIGHT * np.arange(n), 0.0, MAX_WEIGHT)
+    ascending = np.sort(mean_ret) * 252
+    return float(filled @ ascending), float(filled @ ascending[::-1])
+
+
 def _optimize(
     objective: str,
     mean_ret: np.ndarray,
@@ -25,14 +47,15 @@ def _optimize(
     """Constrained optimization using scipy SLSQP."""
     n = len(mean_ret)
     w0 = np.ones(n) / n
-    bounds = [(0.0, 0.4)] * n  # max 40% per asset
-    constraints = [{"type": "eq", "fun": lambda w: np.sum(w) - 1.0}]
+    bounds = [(0.0, MAX_WEIGHT)] * n
+    constraints = [{"type": "eq", "fun": lambda w: np.sum(w) - 1.0, "jac": lambda w: np.ones(n)}]
 
     if objective == "max_sharpe":
         result = optimize.minimize(
             _neg_sharpe,
             w0,
             args=(mean_ret, cov),
+            jac=_neg_sharpe_gradient,
             method="SLSQP",
             bounds=bounds,
             constraints=constraints,
@@ -43,22 +66,28 @@ def _optimize(
             _portfolio_vol_only,
             w0,
             args=(cov,),
+            jac=_vol_gradient,
             method="SLSQP",
             bounds=bounds,
             constraints=constraints,
             options={"maxiter": 1000, "ftol": 1e-12},
         )
     elif objective == "target_return" and target_return is not None:
+        lowest, highest = _return_range(mean_ret)
+        if not lowest - 1e-9 <= target_return <= highest + 1e-9:
+            return w0  # no mix gets there: the solver would try 1,000 times and give up
         constraints.append(
             {
                 "type": "eq",
                 "fun": lambda w: _portfolio_return(w, mean_ret) - target_return,
+                "jac": lambda w: mean_ret * 252,
             }
         )
         result = optimize.minimize(
             _portfolio_vol_only,
             w0,
             args=(cov,),
+            jac=_vol_gradient,
             method="SLSQP",
             bounds=bounds,
             constraints=constraints,
@@ -143,22 +172,8 @@ def _monte_carlo_cloud(
     n_portfolios: int = 15000,
 ) -> dict:
     """Random portfolio cloud for visualization (background scatter)."""
-    n = len(mean_ret)
-    results_ret = []
-    results_risk = []
-    results_sharpe = []
-
-    for _ in range(n_portfolios):
-        w = np.random.dirichlet(np.ones(n))
-        ret = _portfolio_return(w, mean_ret)
-        risk = _portfolio_vol(w, cov)
-        sharpe = (ret - RISK_FREE_RATE) / risk if risk > 1e-10 else 0
-        results_ret.append(ret)
-        results_risk.append(risk)
-        results_sharpe.append(sharpe)
-
-    return {
-        "returns": results_ret,
-        "risks": results_risk,
-        "sharpes": results_sharpe,
-    }
+    weights = np.random.dirichlet(np.ones(len(mean_ret)), size=n_portfolios)
+    returns = weights @ mean_ret * 252
+    risks = np.sqrt(np.einsum("ij,jk,ik->i", weights, cov * 252, weights))
+    sharpes = np.divide(returns - RISK_FREE_RATE, risks, out=np.zeros_like(risks), where=risks > 1e-10)
+    return {"returns": returns.tolist(), "risks": risks.tolist(), "sharpes": sharpes.tolist()}
