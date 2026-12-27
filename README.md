@@ -302,7 +302,7 @@ cd frontend && npx playwright test   # with the API and `npm start` running
 - **Same-day correlations across time zones understate the link** between US and Indian markets (see Findings).
 - **Tax maths is simplified:** India's new regime only, interest taxed yearly, no surcharge or cess, one LTCG exemption per redemption. Treat it as a comparison tool, not a tax calculation.
 - **Models are deliberately simple.** The SARIMA forecast, discovery scores and fear and greed gauge are illustrations, not predictions; backtest costs use one discount broker's published NSE delivery charges and a flat 0.05% slippage, and US results deduct no tax because it depends on where the investor lives.
-- **Some cards depend on rate-limited or unofficial sources** (Google Trends, Reddit, StockTwits). When they fail, the sentiment cards, scores and AI text say there is no sentiment data; nothing is estimated.
+- **Some cards depend on rate-limited or unofficial sources** (Google Trends, Reddit, StockTwits). When they fail, the sentiment cards, scores and AI text say there is no sentiment data; nothing is estimated. When the AI service is at its daily request limit, the write-ups say so.
 - **Holdings and goals in Safe Invest live in the browser**, so they don't follow a linked device, and anonymous identities are lost if browser storage is cleared without linking another device first.
 
 ---

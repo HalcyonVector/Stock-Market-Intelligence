@@ -1,4 +1,4 @@
-"""AI provider implementations (Anthropic / OpenAI / Groq / Ollama) with mock fallback."""
+"""AI provider implementations (Anthropic / OpenAI / Groq / Ollama). When one fails, the text says so."""
 
 from __future__ import annotations
 
@@ -10,6 +10,13 @@ from app.core.config import settings
 from app.core.logging import get_logger
 
 log = get_logger("adapters.ai")
+
+# Shown in place of the write-up. The sample paragraph used to stand in here, and
+# read like a real market report that no model had written from the day's data.
+AI_UNAVAILABLE = (
+    "The AI write-up is unavailable right now, most often because today's AI request limit "
+    "has been reached. It comes back on its own. The figures on this page do not depend on it."
+)
 
 
 class AnthropicAIProvider(AIProvider):
@@ -29,7 +36,7 @@ class AnthropicAIProvider(AIProvider):
             return "".join(b.text for b in resp.content if b.type == "text")
         except Exception as e:  # noqa: BLE001
             log.warning("anthropic.fallback", error=str(e))
-            return await MockAIProvider().explain(system, prompt)
+            return AI_UNAVAILABLE
 
 
 class OpenAIAIProvider(AIProvider):
@@ -51,7 +58,7 @@ class OpenAIAIProvider(AIProvider):
             return resp.choices[0].message.content or ""
         except Exception as e:  # noqa: BLE001
             log.warning("openai.fallback", error=str(e))
-            return await MockAIProvider().explain(system, prompt)
+            return AI_UNAVAILABLE
 
 
 class OllamaAIProvider(AIProvider):
@@ -79,11 +86,11 @@ class OllamaAIProvider(AIProvider):
             return resp.choices[0].message.content or ""
         except Exception as e:  # noqa: BLE001
             log.warning("ollama.fallback", error=str(e))
-            return await MockAIProvider().explain(system, prompt)
+            return AI_UNAVAILABLE
 
 
-# Live status of the AI layer, surfaced on /health so a silent fallback to the
-# mock text is visible without digging through logs.
+# Live status of the AI layer, surfaced on /health so a failing
+# provider is visible without digging through logs.
 ai_status: dict = {"model": None, "degraded": False, "last_error": None}
 
 # Groq retires models from the free tier periodically (llama-3.3-70b-versatile
@@ -186,13 +193,13 @@ class GroqAIProvider(AIProvider):
         except Exception as e:  # noqa: BLE001
             log.warning("groq.fallback", model=model, error=str(e))
             ai_status.update(model=model, degraded=True, last_error=str(e)[:300])
-            return await MockAIProvider().explain(system, prompt)
+            return AI_UNAVAILABLE
 
 
 def ai_cache_ttl(normal: int) -> int:
     """TTL for cached AI output: short while the AI layer is degraded.
 
-    Without this a mock/fallback briefing was cached for 24 h, so even after
+    Without this a failed briefing was cached for 24 h, so even after
     the AI was fixed the site kept showing the placeholder text for a day.
     """
     from app.adapters.registry import providers

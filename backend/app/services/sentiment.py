@@ -9,6 +9,7 @@ import asyncio
 import time
 
 from app.adapters.registry import providers
+from app.adapters.resilience import ProviderUnavailable, get_breaker
 from app.core import snapshot
 from app.core.logging import get_logger
 from app.scoring.sentiment import aggregate
@@ -44,15 +45,13 @@ async def compute_trending(market: str = "GLOBAL", limit: int = 10) -> list[dict
     result = rows[:limit]
     key = TRENDING_CACHE_KEY.format(market=market)
 
-    if not result:
-        # Every source likely rate-limited this cycle (attention_score <= 0
-        # across the board). Don't let a failed scan overwrite a real snapshot
-        # with emptiness -- that would poison the durable cache for a full
-        # TRENDING_MAX_AGE (1h) even though the old data is still good.
+    if not result and not get_breaker("stocktwits").allow():
+        # The source refused, so this is a failed scan and not a quiet market. Storing
+        # it would show an empty card for an hour. Raising leaves the stored list and its
+        # age alone, and the next visit after the cooldown scans again.
         existing = await snapshot.read(key)
-        if existing is not None and existing[0] and time.time() - existing[1] < KEEP_OLD_FOR:
-            log.warning("sentiment.compute_empty_kept_stale", market=market)
-            return existing[0]
+        if existing is None or time.time() - existing[1] < KEEP_OLD_FOR:
+            raise ProviderUnavailable(f"sentiment scan refused for {market}")
 
     # Only the durable snapshot below is ever read back (via snapshot.serve) --
     # this used to also write a separate TTL'd cache entry under the same key

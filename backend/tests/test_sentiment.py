@@ -1,6 +1,7 @@
 """Sentiment shows real posts or nothing: never sample numbers, never the wrong company."""
 
 import asyncio
+import time
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 
@@ -103,3 +104,41 @@ def test_trending_lists_only_stocks_with_posts(monkeypatch):
     rows = asyncio.run(svc.compute_trending("US"))
     assert [r["symbol"] for r in rows] == ["AAPL"]
     assert list(written.values()) == [rows]
+
+
+def _scan(monkeypatch, *, refused, stored=None):
+    """Run a scan that finds nothing; returns what it wrote."""
+    written = {}
+
+    async def universe(market):
+        return ["AAPL"]
+
+    async def snapshot(symbol):
+        return []
+
+    async def read(key):
+        return stored
+
+    async def write(key, value):
+        written[key] = value
+
+    source = SimpleNamespace(snapshot=snapshot)
+    monkeypatch.setattr(svc, "providers", SimpleNamespace(sentiment=source, market=SimpleNamespace(universe=universe)))
+    monkeypatch.setattr(svc, "get_breaker", lambda name: SimpleNamespace(allow=lambda: not refused))
+    monkeypatch.setattr(svc.snapshot, "read", read)
+    monkeypatch.setattr(svc.snapshot, "write", write)
+    asyncio.run(svc.compute_trending("US"))
+    return list(written.values())
+
+
+def test_a_refused_scan_is_not_stored_as_a_quiet_market(monkeypatch):
+    with pytest.raises(resilience.ProviderUnavailable):
+        _scan(monkeypatch, refused=True)
+    with pytest.raises(resilience.ProviderUnavailable):
+        _scan(monkeypatch, refused=True, stored=([{"symbol": "AAPL"}], time.time() - 3600))
+    assert _scan(monkeypatch, refused=False) == [[]]
+
+
+def test_a_list_older_than_a_day_is_dropped(monkeypatch):
+    two_days_old = ([{"symbol": "AAPL"}], time.time() - 2 * 86400)
+    assert _scan(monkeypatch, refused=True, stored=two_days_old) == [[]]

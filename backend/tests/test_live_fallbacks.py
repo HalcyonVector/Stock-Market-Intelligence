@@ -83,14 +83,14 @@ def test_groq_switches_off_retired_model(monkeypatch):
     assert client.chat.completions.calls[-1][0] == "openai/gpt-oss-120b"
 
 
-def test_groq_falls_back_to_mock_and_reports_degraded(monkeypatch):
+def test_groq_failure_says_so_and_reports_degraded(monkeypatch):
     client = _Client(
         retired={"llama-3.3-70b-versatile", "openai/gpt-oss-120b", "qwen/qwen3.6-27b", "openai/gpt-oss-20b"},
         available=[],
     )
     p = _groq(monkeypatch, client)
     out = _run(p.explain("sys", "prompt"))
-    assert "Mock mode" in out
+    assert out == ai_mod.AI_UNAVAILABLE
     assert ai_mod.ai_status["degraded"] is True and "model_not_found" in ai_mod.ai_status["last_error"]
     ai_mod.ai_status.update(degraded=False, last_error=None)
 
