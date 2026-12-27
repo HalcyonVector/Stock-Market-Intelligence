@@ -83,19 +83,22 @@ def _stocktwits_symbol(symbol: str) -> str:
     return f"{symbol.upper().removesuffix('.NS')}.NSE" if is_indian(symbol) else symbol
 
 
-def _posts_per_day(messages: list[dict]) -> int:
-    """StockTwits returns the latest 30 posts, so how far back they reach is the activity."""
+def _posts_per_week(messages: list[dict]) -> int:
+    """StockTwits returns the latest 30 posts, so how far back they reach is the activity.
+
+    A week, because many Indian stocks get fewer than one post a day.
+    """
     try:
         oldest = min(datetime.fromisoformat(m["created_at"].replace("Z", "+00:00")) for m in messages)
     except (KeyError, TypeError, ValueError, AttributeError):
         return 0
     days = max((_now() - oldest).total_seconds() / 86400, 1 / 24)
-    return round(len(messages) / days)
+    return round(len(messages) / days * 7)
 
 
-def _attention(posts_per_day: int) -> float:
+def _attention(posts_per_week: int) -> float:
     """0 to 100 on a log scale; about 1,000 posts a day is the top."""
-    return round(min(100.0, math.log10(posts_per_day + 1) * 33), 1)
+    return round(min(100.0, math.log10(posts_per_week / 7 + 1) * 33), 1)
 
 
 class StockTwitsSentimentProvider(SentimentProvider):
@@ -154,7 +157,7 @@ class StockTwitsSentimentProvider(SentimentProvider):
                 texts = [m.get("body") or "" for m in messages]
                 polarity = sum(score_text(t) for t in texts) / len(texts) if texts else 0.0
 
-            per_day = _posts_per_day(messages)
+            per_week = _posts_per_week(messages)
             samples = [(m.get("body") or "")[:150] for m in messages[:3]]
 
             log.info("stocktwits.ok", symbol=symbol, messages=total_msgs, bullish=bullish, bearish=bearish)
@@ -162,9 +165,9 @@ class StockTwitsSentimentProvider(SentimentProvider):
                 SentimentSnapshot(
                     symbol=symbol,
                     source="twitter",  # maps to "twitter" slot in the UI
-                    mention_volume=per_day,
+                    mention_volume=per_week,
                     sentiment_score=round(polarity, 2),
-                    attention_score=_attention(per_day),
+                    attention_score=_attention(per_week),
                     growth_rate=0.0,
                     ts=_now(),
                     samples=samples,
@@ -206,14 +209,13 @@ class RedditSentimentProvider(SentimentProvider):
         if not texts:
             return []
         polarity = sum(score_text(t) for t in texts) / len(texts)
-        per_day = round(mentions / 7)  # the search covers a week
         return [
             SentimentSnapshot(
                 symbol=symbol,
                 source="reddit",
-                mention_volume=per_day,
+                mention_volume=mentions,
                 sentiment_score=round(polarity, 2),
-                attention_score=_attention(per_day),
+                attention_score=_attention(mentions),
                 growth_rate=0.0,  # requires prior-window store; filled by ETL diffing
                 ts=_now(),
                 samples=texts[:3],

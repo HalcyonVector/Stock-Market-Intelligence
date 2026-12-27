@@ -16,7 +16,7 @@ from app.scoring.sentiment import aggregate
 
 log = get_logger("services.sentiment")
 
-TRENDING_CACHE_KEY = "sentiment:trending:v2:{market}"
+TRENDING_CACHE_KEY = "sentiment:trending:v3:{market}"
 KEEP_OLD_FOR = 24 * 3600  # when every source refuses, yesterday's list is the oldest we show
 
 

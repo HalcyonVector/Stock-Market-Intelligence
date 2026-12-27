@@ -70,6 +70,11 @@ def momentum_score(i: ScoreInputs) -> ScoreResult:
     return ScoreResult("momentum", round(val, 1), i.data_completeness, weights, c, i.__dict__.copy(), expl, formula)
 
 
+def _growth_note(i: ScoreInputs) -> str:
+    """Search growth is often unknown (0), and "+0%" would claim it was measured."""
+    return f", searches {i.sentiment_growth:+.0f}%" if i.sentiment_growth else ""
+
+
 def sentiment_score(i: ScoreInputs) -> ScoreResult:
     weights = {"sentiment_score": 0.5, "sentiment_growth": 0.3, "attention": 0.2}
     formula = "100*(0.5*sentiment + 0.3*tanh(growth) + 0.2*attention_norm)"
@@ -84,7 +89,7 @@ def sentiment_score(i: ScoreInputs) -> ScoreResult:
     mood = "bullish" if val > 15 else "bearish" if val < -15 else "neutral"
     expl = (
         f"Retail sentiment is {mood} ({val:+.0f}). Net tone {i.sentiment_score:+.2f}, "
-        f"attention growth {i.sentiment_growth:+.0f}%, attention {i.attention:.0f}/100."
+        f"attention {i.attention:.0f}/100{_growth_note(i)}."
     )
     if not i.has_sentiment:
         expl = "No retail sentiment data for this stock right now, so it counts as neutral."
@@ -121,9 +126,9 @@ def attention_score(i: ScoreInputs) -> ScoreResult:
         "attention": _clamp(i.attention) * weights["attention"],
     }
     val = _clamp(sum(c.values()))
-    expl = f"Market attention {val:.0f}/100 from {i.mention_volume:,} posts a day, attention growing {i.sentiment_growth:+.0f}%."
+    expl = f"Market attention {val:.0f}/100 from {i.mention_volume:,} posts a week{_growth_note(i)}."
     if not i.has_sentiment:
-        expl = "No posts found about this stock right now, so attention counts as average."
+        expl = "No posts found about this stock right now, so attention gets the same fixed value as every stock without data."
     return ScoreResult("attention", round(val, 1), i.data_completeness, weights, c, i.__dict__.copy(), expl, formula)
 
 

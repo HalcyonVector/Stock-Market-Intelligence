@@ -69,7 +69,7 @@ Rules:
 
 
 async def analyze(symbol: str) -> dict:
-    cache_key = f"deep_research:v2:{symbol}"
+    cache_key = f"deep_research:v3:{symbol}"
     r = get_redis()
     try:
         hit = await r.get(cache_key)

@@ -136,7 +136,7 @@ function SentimentRadar() {
                     </div>
                     <span className="text-[10px] text-ink-500">
                       {r.mention_volume?.toLocaleString("en-US")}{" "}
-                      {r.mention_volume === 1 ? "post" : "posts"} a day
+                      {r.mention_volume === 1 ? "post" : "posts"} a week
                     </span>
                   </div>
                   {typeof r.growth_rate === "number" && (

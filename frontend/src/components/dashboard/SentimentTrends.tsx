@@ -81,7 +81,7 @@ export function SentimentTrends() {
                   </div>
                   <span className="mt-0.5 block truncate text-[10px] tabular-nums text-ink-500">
                     {(r.mention_volume ?? 0).toLocaleString("en-US")}{" "}
-                    {r.mention_volume === 1 ? "post" : "posts"} a day
+                    {r.mention_volume === 1 ? "post" : "posts"} a week
                     {typeof r.growth_rate === "number" && r.growth_rate !== 0 && (
                       <span
                         title="Change in attention vs its usual level"
@@ -163,7 +163,7 @@ function ToneSummary({ rows }: { rows: any[] }) {
       </div>
       <dl className="grid grid-cols-2 gap-2 text-[11px]">
         <div className="rounded-lg bg-white/[0.03] px-2.5 py-2">
-          <dt className="text-ink-500">Posts a day, together</dt>
+          <dt className="text-ink-500">Posts a week, together</dt>
           <dd className="font-mono text-sm text-ink-100">{total.toLocaleString("en-US")}</dd>
         </div>
         {rising && (

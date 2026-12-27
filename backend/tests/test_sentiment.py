@@ -53,10 +53,17 @@ def test_indian_stocks_are_asked_for_by_their_exchange(stocktwits):
     assert [u.rsplit("/", 1)[1] for u in stocktwits.urls] == ["TCS.NSE.json", "AAPL.json"]
 
 
-def test_volume_is_posts_a_day_not_the_page_size(stocktwits):
+def test_volume_is_posts_a_week_not_the_page_size(stocktwits):
     stocktwits.messages = _messages(30, days_back=3)
     (snap,) = asyncio.run(live.StockTwitsSentimentProvider().snapshot("AAPL"))
-    assert (snap.mention_volume, snap.sentiment_score) == (10, 1.0)
+    assert (snap.mention_volume, snap.sentiment_score) == (70, 1.0)
+
+
+def test_a_quiet_stock_still_counts(stocktwits):
+    stocktwits.messages = _messages(30, days_back=80)
+    (snap,) = asyncio.run(live.StockTwitsSentimentProvider().snapshot("TCS"))
+    assert snap.mention_volume == 3
+    assert aggregate([snap])["mention_volume"] == 3
 
 
 def test_nothing_is_made_up_when_every_source_fails(stocktwits, monkeypatch):

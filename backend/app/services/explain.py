@@ -48,7 +48,7 @@ CACHE_TTL = 1800  # 30 min
 
 async def why_moving(symbol: str) -> dict:
     symbol = symbol.upper()
-    cache_key = f"why_moving:v2:{symbol}"
+    cache_key = f"why_moving:v3:{symbol}"
     r = get_redis()
     try:
         hit = await r.get(cache_key)

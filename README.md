@@ -142,7 +142,7 @@ Dark "terminal" layout with glass cards, a grouped sidebar, a US / India / Globa
 | [US Treasury FiscalData](https://fiscaldata.treasury.gov) | REST | No | Treasury bill rates |
 | India Ministry of Finance notifications | Curated quarterly | No | Small-savings rates (PPF, SCSS, SSY, NSC, KVP, POMIS and others) |
 | WSJ, CNBC, Economic Times, Mint, Business Standard, Moneycontrol | RSS | No | Market headlines with publish times |
-| Reddit, StockTwits, Google Trends | REST | Reddit: yes | Tone and posts a day (StockTwits, Reddit), growth in searches (Trends) |
+| Reddit, StockTwits, Google Trends | REST | Reddit: yes | Tone and posts a week (StockTwits, Reddit), growth in searches (Trends) |
 | [Groq](https://groq.com) (gpt-oss-120b) | LLM API | Yes | Briefings, "why is it moving" explanations, research summaries, watchlist recaps |
 
 **Cleaning and joining:** daily bars are stored per symbol and rejected when older than five days; quotes from all sources are normalised to one schema with a source tag; NSE symbols are stored without the `.NS` suffix for tracked stocks and with it for others, so the two never collide; renamed tickers are remapped; Indian and US prices are kept in their own currency and never converted. Mutual fund returns use Growth-option NAVs (IDCW NAVs drop at each payout and would understate returns).

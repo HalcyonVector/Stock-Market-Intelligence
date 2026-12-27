@@ -23,7 +23,7 @@ _SCAN_CONCURRENCY = 8
 
 
 def _key(market: str) -> str:
-    return f"discovery:v2:{market}"
+    return f"discovery:v3:{market}"
 
 
 async def compute_scan(market: str | None = None) -> list[dict]:
