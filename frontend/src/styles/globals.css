@@ -2,46 +2,82 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: dark; }
+:root {
+  color-scheme: dark;
+}
 
 body {
   @apply bg-base-950 text-ink-100 antialiased font-sans;
-  background: linear-gradient(135deg, #2e0e14 0%, #1e0a0e 25%, #120709 50%, #0a0506 75%, #1a0b0e 100%);
+  background: linear-gradient(
+    135deg,
+    #2e0e14 0%,
+    #1e0a0e 25%,
+    #120709 50%,
+    #0a0506 75%,
+    #1a0b0e 100%
+  );
   background-size: 400% 400%;
   animation: gradientShift 20s ease infinite;
   background-attachment: fixed;
 }
 
 @keyframes gradientShift {
-  0%   { background-position: 0% 50%; }
-  25%  { background-position: 100% 0%; }
-  50%  { background-position: 100% 100%; }
-  75%  { background-position: 0% 100%; }
-  100% { background-position: 0% 50%; }
+  0% {
+    background-position: 0% 50%;
+  }
+  25% {
+    background-position: 100% 0%;
+  }
+  50% {
+    background-position: 100% 100%;
+  }
+  75% {
+    background-position: 0% 100%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
 }
 
 /* Glass surface used sparingly for bento cards */
 .glass {
   @apply rounded-2xl border border-white/5 bg-white/[0.03] backdrop-blur-xl shadow-glass;
 }
-.glass-hover { @apply transition-all duration-300 hover:border-crimson-500/30 hover:shadow-glow; }
+.glass-hover {
+  @apply transition-all duration-300 hover:border-crimson-500/30 hover:shadow-glow;
+}
 
-.bento { @apply grid grid-cols-12 gap-4; }
+.bento {
+  @apply grid grid-cols-12 gap-4;
+}
 
 .score-pill {
   @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-mono;
 }
 
 /* Thin, premium scrollbars */
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { @apply rounded-full bg-crimson-700/40; }
-::-webkit-scrollbar-thumb:hover { @apply bg-crimson-600/60; }
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  @apply rounded-full bg-crimson-700/40;
+}
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-crimson-600/60;
+}
 
 /* Ticker tape marquee */
 @keyframes tickerScroll {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
 .ticker-scroll {
   animation: tickerScroll 30s linear infinite;
@@ -53,8 +89,12 @@ body {
 /* Respect the OS "reduce motion" setting: no background drift, no looping or
    entrance animations (framer-motion is handled by <MotionConfig> too). */
 @media (prefers-reduced-motion: reduce) {
-  body { animation: none; }
-  *, *::before, *::after {
+  body {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -66,15 +106,30 @@ body {
    row has a set height: cards fill it, lists scroll inside their card, and
    fixed cards (gauges, tile grids) sit centred when the row is taller. */
 @media (min-width: 1024px) {
-  .dash-row-fixed { height: var(--row-h); }
-  .dash-row-auto { min-height: var(--row-min); }
+  .dash-row-fixed {
+    height: var(--row-h);
+  }
+  .dash-row-auto {
+    min-height: var(--row-min);
+  }
   /* A list next to a gauge/grid/briefing must not make the row taller: it
      takes the row's height (set by the others) and scrolls inside. */
-  .dash-contain { contain: size; }
-  .dash-cell > section { height: 100%; }
-  .dash-cell > section > div:last-child { min-height: 0; }
-  .dash-scroll > section > div:last-child { overflow-y: auto; overscroll-behavior: contain; }
-  .dash-center > section > div:last-child { justify-content: center; }
+  .dash-contain {
+    contain: size;
+  }
+  .dash-cell > section {
+    height: 100%;
+  }
+  .dash-cell > section > div:last-child {
+    min-height: 0;
+  }
+  .dash-scroll > section > div:last-child {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .dash-center > section > div:last-child {
+    justify-content: center;
+  }
 }
 
 /* Phones and tablets stack cards. Long lists fold to about half a screen with
@@ -89,5 +144,11 @@ body {
 }
 
 /* Room for the phone tab bar and the iPhone home indicator. */
-.pb-tabbar { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
-@media (min-width: 768px) { .pb-tabbar { padding-bottom: 0; } }
+.pb-tabbar {
+  padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+}
+@media (min-width: 768px) {
+  .pb-tabbar {
+    padding-bottom: 0;
+  }
+}

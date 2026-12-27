@@ -20,24 +20,40 @@ interface Props {
   profiles: Record<string, ProfileData>;
 }
 
-const ORDER = ["ultra_aggressive", "aggressive", "growth", "balanced", "moderate", "conservative", "ultra_safe"];
+const ORDER = [
+  "ultra_aggressive",
+  "aggressive",
+  "growth",
+  "balanced",
+  "moderate",
+  "conservative",
+  "ultra_safe",
+];
 
 export function RiskProfiles({ profiles }: Props) {
   return (
-    <BentoCard span="col-span-12 lg:col-span-4" title="Risk Profiles"
-      subtitle="Utility-optimized (scipy SLSQP)">
+    <BentoCard
+      span="col-span-12 lg:col-span-4"
+      title="Risk Profiles"
+      subtitle="Utility-optimized (scipy SLSQP)"
+    >
       <div className="space-y-2 max-h-[480px] overflow-y-auto pr-1">
         {ORDER.map((key) => {
           const p = profiles[key];
           if (!p) return null;
           return (
-            <div key={key} className="rounded-xl border border-white/5 bg-black/20 p-3 transition hover:border-white/10">
+            <div
+              key={key}
+              className="rounded-xl border border-white/5 bg-black/20 p-3 transition hover:border-white/10"
+            >
               <div className="flex items-center justify-between">
                 <span className="flex items-center gap-2">
                   <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: p.color }} />
                   <span className="text-sm font-medium">{p.label}</span>
                 </span>
-                <span className="text-[10px] text-ink-500">λ={p.lambda} · σ target={p.target_vol * 100}%</span>
+                <span className="text-[10px] text-ink-500">
+                  λ={p.lambda} · σ target={p.target_vol * 100}%
+                </span>
               </div>
 
               {/* Metrics grid */}
@@ -50,11 +66,18 @@ export function RiskProfiles({ profiles }: Props) {
                 </div>
                 <div>
                   <span className="text-ink-500">Vol</span>
-                  <p className="font-mono font-semibold text-ink-300">{(p.annual_volatility * 100).toFixed(1)}%</p>
+                  <p className="font-mono font-semibold text-ink-300">
+                    {(p.annual_volatility * 100).toFixed(1)}%
+                  </p>
                 </div>
                 <div>
                   <span className="text-ink-500">Sharpe</span>
-                  <p className={cn("font-mono font-semibold", p.sharpe >= 1 ? "text-emerald-400" : "text-ink-300")}>
+                  <p
+                    className={cn(
+                      "font-mono font-semibold",
+                      p.sharpe >= 1 ? "text-emerald-400" : "text-ink-300",
+                    )}
+                  >
                     {p.sharpe.toFixed(2)}
                   </p>
                 </div>

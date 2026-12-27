@@ -30,7 +30,10 @@ export function InsiderActivity() {
   const items = (data ?? []).slice(0, 12);
 
   return (
-    <BentoCard error={isError && !data} onRetry={() => refetch()} updatedAt={dataUpdatedAt}
+    <BentoCard
+      error={isError && !data}
+      onRetry={() => refetch()}
+      updatedAt={dataUpdatedAt}
       span="col-span-12 lg:col-span-4"
       title="Insider Activity"
       subtitle="US insider filings (SEC Form 4), last 90 days"
@@ -44,8 +47,8 @@ export function InsiderActivity() {
         </div>
       ) : items.length === 0 ? (
         <p className="px-4 py-6 text-center text-xs leading-relaxed text-ink-500">
-          No insider filings found for the stocks checked so far. The list fills in over a few hours as each
-          tracked US stock is checked; Indian companies don&apos;t file Form 4.
+          No insider filings found for the stocks checked so far. The list fills in over a few hours
+          as each tracked US stock is checked; Indian companies don&apos;t file Form 4.
         </p>
       ) : (
         <div className="space-y-0.5">
@@ -72,15 +75,11 @@ export function InsiderActivity() {
                         ? "bg-emerald-500/15 text-emerald-400"
                         : isSell
                           ? "bg-crimson-500/15 text-crimson-400"
-                          : "bg-white/5 text-ink-400"
+                          : "bg-white/5 text-ink-400",
                     )}
                     title={t.label}
                   >
-                    {isBuy ? (
-                      <ArrowUpRight size={11} />
-                    ) : (
-                      <ArrowDownRight size={11} />
-                    )}
+                    {isBuy ? <ArrowUpRight size={11} /> : <ArrowDownRight size={11} />}
                   </span>
 
                   {/* Symbol */}
@@ -93,7 +92,9 @@ export function InsiderActivity() {
                     <span className="block truncate text-[10px] text-ink-300">{t.name}</span>
                     <span className="block truncate text-[9px] text-ink-500">
                       {t.label ?? kind}
-                      {t.date ? ` · ${new Date(t.date + "T00:00:00").toLocaleDateString(undefined, { day: "numeric", month: "short" })}` : ""}
+                      {t.date
+                        ? ` · ${new Date(t.date + "T00:00:00").toLocaleDateString(undefined, { day: "numeric", month: "short" })}`
+                        : ""}
                       {t.sample ? " · sample" : ""}
                     </span>
                   </div>
@@ -111,9 +112,13 @@ export function InsiderActivity() {
                         ? "text-emerald-400 bg-emerald-500/10"
                         : isSell
                           ? "text-crimson-400 bg-crimson-500/10"
-                          : "text-ink-400 bg-white/5"
+                          : "text-ink-400 bg-white/5",
                     )}
-                    title={t.value == null ? "No price on this filing (grants and exercises often have none)" : undefined}
+                    title={
+                      t.value == null
+                        ? "No price on this filing (grants and exercises often have none)"
+                        : undefined
+                    }
                   >
                     {formatValue(t.value ?? 0)}
                   </span>

@@ -6,7 +6,10 @@ import { BentoCard } from "@/components/ui/BentoCard";
 import { ScorePill } from "@/components/ui/ScorePill";
 
 export function WhyMovingCard({ symbol }: { symbol: string }) {
-  const { data, isLoading } = useQuery({ queryKey: ["why", symbol], queryFn: () => api.why(symbol) });
+  const { data, isLoading } = useQuery({
+    queryKey: ["why", symbol],
+    queryFn: () => api.why(symbol),
+  });
 
   return (
     <BentoCard
@@ -36,7 +39,9 @@ export function WhyMovingCard({ symbol }: { symbol: string }) {
               {(data.timeline ?? []).slice(0, 6).map((ev: any, i: number) => (
                 <li key={i} className="relative text-xs text-ink-300">
                   <span className="absolute -left-[21px] top-1 h-2 w-2 rounded-full bg-crimson-500" />
-                  <span className="text-ink-500">{String(ev.ts).slice(0, 16).replace("T", " ")}</span>{" "}
+                  <span className="text-ink-500">
+                    {String(ev.ts).slice(0, 16).replace("T", " ")}
+                  </span>{" "}
                   — {ev.label}
                 </li>
               ))}

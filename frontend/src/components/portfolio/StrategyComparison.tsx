@@ -20,12 +20,32 @@ interface Props {
 }
 
 const METRICS = [
-  { key: "annual_return", label: "Return", fmt: (v: number) => `${(v * 100).toFixed(1)}%`, higher: true },
-  { key: "annual_volatility", label: "Volatility", fmt: (v: number) => `${(v * 100).toFixed(1)}%`, higher: false },
+  {
+    key: "annual_return",
+    label: "Return",
+    fmt: (v: number) => `${(v * 100).toFixed(1)}%`,
+    higher: true,
+  },
+  {
+    key: "annual_volatility",
+    label: "Volatility",
+    fmt: (v: number) => `${(v * 100).toFixed(1)}%`,
+    higher: false,
+  },
   { key: "sharpe", label: "Sharpe", fmt: (v: number) => v.toFixed(2), higher: true },
   { key: "sortino", label: "Sortino", fmt: (v: number) => v.toFixed(2), higher: true },
-  { key: "cvar_95", label: "CVaR 95%", fmt: (v: number) => `${(v * 100).toFixed(1)}%`, higher: false },
-  { key: "max_drawdown", label: "Max DD", fmt: (v: number) => `${(v * 100).toFixed(1)}%`, higher: false },
+  {
+    key: "cvar_95",
+    label: "CVaR 95%",
+    fmt: (v: number) => `${(v * 100).toFixed(1)}%`,
+    higher: false,
+  },
+  {
+    key: "max_drawdown",
+    label: "Max DD",
+    fmt: (v: number) => `${(v * 100).toFixed(1)}%`,
+    higher: false,
+  },
   { key: "calmar", label: "Calmar", fmt: (v: number) => v.toFixed(2), higher: true },
 ] as const;
 
@@ -33,8 +53,11 @@ export function StrategyComparison({ strategies }: Props) {
   const strats = Object.entries(strategies);
 
   return (
-    <BentoCard span="col-span-12" title="Strategy Comparison"
-      subtitle="Optimized allocation approaches with advanced risk metrics">
+    <BentoCard
+      span="col-span-12"
+      title="Strategy Comparison"
+      subtitle="Optimized allocation approaches with advanced risk metrics"
+    >
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
           <thead>
@@ -61,7 +84,13 @@ export function StrategyComparison({ strategies }: Props) {
                     const val = (s as any)[key] as number;
                     const isBest = Math.abs(val - best) < 1e-6;
                     return (
-                      <td key={sKey} className={cn("py-2 text-center font-mono", isBest ? "text-emerald-400 font-semibold" : "text-ink-300")}>
+                      <td
+                        key={sKey}
+                        className={cn(
+                          "py-2 text-center font-mono",
+                          isBest ? "text-emerald-400 font-semibold" : "text-ink-300",
+                        )}
+                      >
                         {fmt(val)}
                       </td>
                     );
@@ -77,7 +106,8 @@ export function StrategyComparison({ strategies }: Props) {
                   <div className="flex flex-col items-center gap-0.5">
                     {s.holdings.slice(0, 3).map((h) => (
                       <span key={h.symbol} className="text-[10px] text-ink-300">
-                        {h.symbol} <span className="text-ink-500">{(h.weight * 100).toFixed(0)}%</span>
+                        {h.symbol}{" "}
+                        <span className="text-ink-500">{(h.weight * 100).toFixed(0)}%</span>
                       </span>
                     ))}
                   </div>

@@ -52,7 +52,10 @@ function Row({ q, index, tab, scaleMax }: { q: any; index: number; tab: Tab; sca
         className="group grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-2 py-1.5 transition hover:bg-white/[0.04]"
       >
         <div className="min-w-0">
-          <p className="truncate font-mono text-[13px] font-semibold tracking-tight text-ink-100" title={q.symbol}>
+          <p
+            className="truncate font-mono text-[13px] font-semibold tracking-tight text-ink-100"
+            title={q.symbol}
+          >
             {q.symbol}
           </p>
           <p className="truncate text-[10px] tabular-nums text-ink-500">
@@ -74,7 +77,7 @@ function Row({ q, index, tab, scaleMax }: { q: any; index: number; tab: Tab; sca
           <span
             className={cn(
               "rounded-md px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums",
-              up ? "bg-emerald-500/15 text-emerald-400" : "bg-crimson-500/15 text-crimson-400"
+              up ? "bg-emerald-500/15 text-emerald-400" : "bg-crimson-500/15 text-crimson-400",
             )}
           >
             {pct(change)}
@@ -96,8 +99,14 @@ function Summary({ tab, rows }: { tab: Tab; rows: any[] }) {
     tab === "volume"
       ? [
           { k: "Busiest", v: top.symbol },
-          { k: "Avg vs normal", v: `${(rows.reduce((s, q) => s + volRatioOf(q), 0) / rows.length).toFixed(1)}x` },
-          { k: "Up / down", v: `${rows.filter((q) => q.change_pct >= 0).length} / ${rows.filter((q) => q.change_pct < 0).length}` },
+          {
+            k: "Avg vs normal",
+            v: `${(rows.reduce((s, q) => s + volRatioOf(q), 0) / rows.length).toFixed(1)}x`,
+          },
+          {
+            k: "Up / down",
+            v: `${rows.filter((q) => q.change_pct >= 0).length} / ${rows.filter((q) => q.change_pct < 0).length}`,
+          },
         ]
       : [
           { k: tab === "gainers" ? "Top gainer" : "Top loser", v: top.symbol },
@@ -122,20 +131,36 @@ function Summary({ tab, rows }: { tab: Tab; rows: any[] }) {
 export function MoversList() {
   const market = useMarket();
   const [tab, setTab] = useState<Tab>("gainers");
-  const { data, dataUpdatedAt, isError, refetch } = useQuery({ queryKey: ["movers", market], queryFn: () => api.movers(market) });
+  const { data, dataUpdatedAt, isError, refetch } = useQuery({
+    queryKey: ["movers", market],
+    queryFn: () => api.movers(market),
+  });
 
   const source: any[] =
-    tab === "gainers" ? data?.gainers ?? [] : tab === "losers" ? data?.losers ?? [] : data?.most_active ?? [];
+    tab === "gainers"
+      ? (data?.gainers ?? [])
+      : tab === "losers"
+        ? (data?.losers ?? [])
+        : (data?.most_active ?? []);
   const rows = source.slice(0, ROWS);
-  const scaleMax = Math.max(0, ...rows.map((q) => (tab === "volume" ? volRatioOf(q) : Math.abs(q.change_pct ?? 0))));
+  const scaleMax = Math.max(
+    0,
+    ...rows.map((q) => (tab === "volume" ? volRatioOf(q) : Math.abs(q.change_pct ?? 0))),
+  );
 
   return (
-    <BentoCard error={isError && !data} onRetry={() => refetch()}
+    <BentoCard
+      error={isError && !data}
+      onRetry={() => refetch()}
       updatedAt={dataUpdatedAt}
       span="col-span-12 lg:col-span-4"
       title="Market Movers"
       action={
-        <div role="tablist" aria-label="Movers view" className="flex rounded-lg bg-white/5 p-0.5 text-[11px]">
+        <div
+          role="tablist"
+          aria-label="Movers view"
+          className="flex rounded-lg bg-white/5 p-0.5 text-[11px]"
+        >
           {TABS.map((t) => (
             <button
               key={t.id}
@@ -144,7 +169,7 @@ export function MoversList() {
               onClick={() => setTab(t.id)}
               className={cn(
                 "rounded-md px-2 py-1 transition",
-                tab === t.id ? "bg-white/10 text-ink-100" : "text-ink-500 hover:text-ink-300"
+                tab === t.id ? "bg-white/10 text-ink-100" : "text-ink-500 hover:text-ink-300",
               )}
             >
               {t.label}
@@ -154,7 +179,9 @@ export function MoversList() {
       }
     >
       {rows.length === 0 ? (
-        <p className="flex flex-1 items-center justify-center py-6 text-xs text-ink-500">No data yet.</p>
+        <p className="flex flex-1 items-center justify-center py-6 text-xs text-ink-500">
+          No data yet.
+        </p>
       ) : (
         <>
           {/* justify-between spreads rows over the available height */}

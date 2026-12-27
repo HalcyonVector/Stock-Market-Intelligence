@@ -5,22 +5,63 @@ import { api } from "@/lib/api";
 import { BentoCard } from "@/components/ui/BentoCard";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Bell, BellRing, Plus, Trash2, TrendingUp, TrendingDown, ArrowUp,
-  ArrowDown, CheckCircle2, Clock, AlertTriangle, Loader2, RefreshCw, BellPlus,
+  Bell,
+  BellRing,
+  Plus,
+  Trash2,
+  TrendingUp,
+  TrendingDown,
+  ArrowUp,
+  ArrowDown,
+  CheckCircle2,
+  Clock,
+  AlertTriangle,
+  Loader2,
+  RefreshCw,
+  BellPlus,
 } from "lucide-react";
 import { cn, money } from "@/lib/utils";
 import { PushCard } from "@/components/alerts/PushCard";
 
 const CONDITIONS = [
-  { id: "above", label: "Price Above", icon: ArrowUp, desc: "Triggers when price rises above target" },
-  { id: "below", label: "Price Below", icon: ArrowDown, desc: "Triggers when price falls below target" },
-  { id: "change_pct_above", label: "% Change Above", icon: TrendingUp, desc: "Triggers when daily gain exceeds %" },
-  { id: "change_pct_below", label: "% Change Below", icon: TrendingDown, desc: "Triggers when daily loss exceeds %" },
+  {
+    id: "above",
+    label: "Price Above",
+    icon: ArrowUp,
+    desc: "Triggers when price rises above target",
+  },
+  {
+    id: "below",
+    label: "Price Below",
+    icon: ArrowDown,
+    desc: "Triggers when price falls below target",
+  },
+  {
+    id: "change_pct_above",
+    label: "% Change Above",
+    icon: TrendingUp,
+    desc: "Triggers when daily gain exceeds %",
+  },
+  {
+    id: "change_pct_below",
+    label: "% Change Below",
+    icon: TrendingDown,
+    desc: "Triggers when daily loss exceeds %",
+  },
 ] as const;
 
 const POPULAR_SYMBOLS = [
-  "AAPL", "MSFT", "GOOGL", "NVDA", "TSLA", "AMZN", "META",
-  "RELIANCE", "TCS", "INFY", "HDFCBANK",
+  "AAPL",
+  "MSFT",
+  "GOOGL",
+  "NVDA",
+  "TSLA",
+  "AMZN",
+  "META",
+  "RELIANCE",
+  "TCS",
+  "INFY",
+  "HDFCBANK",
 ];
 
 export default function AlertsPage() {
@@ -34,7 +75,10 @@ export default function AlertsPage() {
   useEffect(() => {
     // Prefill from links like /alerts?symbol=AAPL (e.g. the stock page's "Alert" button).
     const s = new URLSearchParams(window.location.search).get("symbol");
-    if (s) { setSymbol(s.toUpperCase()); setShowCreate(true); }
+    if (s) {
+      setSymbol(s.toUpperCase());
+      setShowCreate(true);
+    }
   }, []);
 
   const { data: alerts = [], isLoading } = useQuery({
@@ -46,7 +90,10 @@ export default function AlertsPage() {
     mutationFn: () => api.createAlert(symbol.toUpperCase(), condition, Number(threshold), note),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["alerts"] });
-      setSymbol(""); setThreshold(""); setNote(""); setShowCreate(false);
+      setSymbol("");
+      setThreshold("");
+      setNote("");
+      setShowCreate(false);
     },
   });
 
@@ -77,8 +124,8 @@ export default function AlertsPage() {
             Price Alerts
           </h1>
           <p className="mt-1 text-sm text-ink-400">
-            Checked automatically every ~30 min during market hours (less often off-hours). Turn on notifications below to hear
-            about them even when this site is closed.
+            Checked automatically every ~30 min during market hours (less often off-hours). Turn on
+            notifications below to hear about them even when this site is closed.
           </p>
         </div>
         <div className="flex flex-wrap justify-end gap-2">
@@ -87,7 +134,11 @@ export default function AlertsPage() {
             disabled={checkMut.isPending}
             className="flex items-center gap-2 rounded-xl bg-white/5 px-4 py-2.5 text-sm text-ink-300 transition hover:bg-white/10"
           >
-            {checkMut.isPending ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}
+            {checkMut.isPending ? (
+              <Loader2 size={14} className="animate-spin" />
+            ) : (
+              <RefreshCw size={14} />
+            )}
             Check Now
           </button>
           <button
@@ -130,7 +181,7 @@ export default function AlertsPage() {
                           "rounded-lg px-2 py-1 text-[10px] transition border",
                           symbol === s
                             ? "bg-amber-500/15 border-amber-500/20 text-amber-300"
-                            : "border-white/5 text-ink-500 hover:text-ink-300"
+                            : "border-white/5 text-ink-500 hover:text-ink-300",
                         )}
                       >
                         {s}
@@ -151,7 +202,7 @@ export default function AlertsPage() {
                           "flex flex-col items-center gap-1 rounded-xl border p-3 transition",
                           condition === id
                             ? "bg-amber-500/15 border-amber-500/20 text-amber-300"
-                            : "border-white/10 text-ink-400 hover:bg-white/5"
+                            : "border-white/10 text-ink-400 hover:bg-white/5",
                         )}
                       >
                         <Icon size={18} />
@@ -192,7 +243,11 @@ export default function AlertsPage() {
                   disabled={!symbol || threshold === "" || createMut.isPending}
                   className="flex items-center gap-2 rounded-xl bg-amber-500/20 px-6 py-2.5 text-sm font-medium text-amber-300 transition hover:bg-amber-500/30 disabled:opacity-40"
                 >
-                  {createMut.isPending ? <Loader2 size={14} className="animate-spin" /> : <Bell size={14} />}
+                  {createMut.isPending ? (
+                    <Loader2 size={14} className="animate-spin" />
+                  ) : (
+                    <Bell size={14} />
+                  )}
                   Create Alert
                 </button>
                 {createMut.isError && (
@@ -214,7 +269,9 @@ export default function AlertsPage() {
           <div className="flex h-32 flex-col items-center justify-center text-center">
             <Bell size={28} className="text-ink-600" />
             <p className="mt-2 text-sm text-ink-400">No active alerts</p>
-            <p className="text-xs text-ink-500">Create one to get notified when prices hit your targets</p>
+            <p className="text-xs text-ink-500">
+              Create one to get notified when prices hit your targets
+            </p>
           </div>
         ) : (
           <div className="space-y-2">
@@ -230,7 +287,12 @@ export default function AlertsPage() {
         <BentoCard title={`Triggered (${triggered.length})`}>
           <div className="space-y-2">
             {triggered.map((alert: any) => (
-              <AlertRow key={alert.id} alert={alert} onDelete={() => deleteMut.mutate(alert.id)} triggered />
+              <AlertRow
+                key={alert.id}
+                alert={alert}
+                onDelete={() => deleteMut.mutate(alert.id)}
+                triggered
+              />
             ))}
           </div>
         </BentoCard>
@@ -239,7 +301,15 @@ export default function AlertsPage() {
   );
 }
 
-function AlertRow({ alert, onDelete, triggered }: { alert: any; onDelete: () => void; triggered?: boolean }) {
+function AlertRow({
+  alert,
+  onDelete,
+  triggered,
+}: {
+  alert: any;
+  onDelete: () => void;
+  triggered?: boolean;
+}) {
   const condLabel = CONDITIONS.find((c) => c.id === alert.condition);
   const CondIcon = condLabel?.icon || ArrowUp;
 
@@ -247,15 +317,15 @@ function AlertRow({ alert, onDelete, triggered }: { alert: any; onDelete: () => 
     <div
       className={cn(
         "flex items-center gap-3 rounded-xl border p-3 transition",
-        triggered
-          ? "border-emerald-500/20 bg-emerald-500/5"
-          : "border-white/10 bg-white/5"
+        triggered ? "border-emerald-500/20 bg-emerald-500/5" : "border-white/10 bg-white/5",
       )}
     >
-      <div className={cn(
-        "grid h-9 w-9 shrink-0 place-items-center rounded-lg",
-        triggered ? "bg-emerald-500/15 text-emerald-400" : "bg-amber-500/15 text-amber-400"
-      )}>
+      <div
+        className={cn(
+          "grid h-9 w-9 shrink-0 place-items-center rounded-lg",
+          triggered ? "bg-emerald-500/15 text-emerald-400" : "bg-amber-500/15 text-amber-400",
+        )}
+      >
         {triggered ? <CheckCircle2 size={18} /> : <CondIcon size={18} />}
       </div>
 
@@ -272,7 +342,8 @@ function AlertRow({ alert, onDelete, triggered }: { alert: any; onDelete: () => 
         {alert.note && <p className="text-xs text-ink-500 truncate">{alert.note}</p>}
         {triggered && alert.trigger_price && (
           <p className="text-xs text-emerald-400">
-            Triggered at {money(alert.trigger_price, alert.currency ?? alert.symbol)} ({alert.trigger_change_pct?.toFixed(2)}%)
+            Triggered at {money(alert.trigger_price, alert.currency ?? alert.symbol)} (
+            {alert.trigger_change_pct?.toFixed(2)}%)
           </p>
         )}
       </div>

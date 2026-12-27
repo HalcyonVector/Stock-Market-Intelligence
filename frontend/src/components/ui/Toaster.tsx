@@ -14,8 +14,17 @@ let toasts: Toast[] = [];
 const listeners = new Set<(t: Toast[]) => void>();
 const emit = () => listeners.forEach((l) => l(toasts));
 
-export function toast(title: string, opts: { body?: string; tone?: Tone; href?: string; ttl?: number } = {}) {
-  const t: Toast = { id: nextId++, title, body: opts.body, tone: opts.tone ?? "info", href: opts.href };
+export function toast(
+  title: string,
+  opts: { body?: string; tone?: Tone; href?: string; ttl?: number } = {},
+) {
+  const t: Toast = {
+    id: nextId++,
+    title,
+    body: opts.body,
+    tone: opts.tone ?? "info",
+    href: opts.href,
+  };
   toasts = [...toasts, t].slice(-4);
   emit();
   setTimeout(() => dismiss(t.id), opts.ttl ?? 6000);
@@ -37,7 +46,9 @@ export function Toaster() {
   const [items, setItems] = useState<Toast[]>([]);
   useEffect(() => {
     listeners.add(setItems);
-    return () => { listeners.delete(setItems); };
+    return () => {
+      listeners.delete(setItems);
+    };
   }, []);
 
   return (
@@ -66,7 +77,13 @@ export function Toaster() {
               )}
             >
               <div className="min-w-0 flex-1">
-                {t.href ? <Link href={t.href} onClick={() => dismiss(t.id)}>{content}</Link> : content}
+                {t.href ? (
+                  <Link href={t.href} onClick={() => dismiss(t.id)}>
+                    {content}
+                  </Link>
+                ) : (
+                  content
+                )}
               </div>
               <button
                 onClick={() => dismiss(t.id)}

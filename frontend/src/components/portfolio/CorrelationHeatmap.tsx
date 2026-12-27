@@ -23,15 +23,25 @@ export function CorrelationHeatmap({ correlation }: Props) {
   const size = symbols.length;
 
   return (
-    <BentoCard span="col-span-12 lg:col-span-4" title="Correlation Matrix" subtitle="Asset return correlations">
+    <BentoCard
+      span="col-span-12 lg:col-span-4"
+      title="Correlation Matrix"
+      subtitle="Asset return correlations"
+    >
       <div className="overflow-x-auto">
-        <div className="inline-grid gap-px" style={{
-          gridTemplateColumns: `40px repeat(${size}, 1fr)`,
-        }}>
+        <div
+          className="inline-grid gap-px"
+          style={{
+            gridTemplateColumns: `40px repeat(${size}, 1fr)`,
+          }}
+        >
           {/* Header row */}
           <div />
           {symbols.map((s) => (
-            <div key={s} className="px-1 text-center text-[9px] text-ink-500 -rotate-45 origin-bottom-left h-8 flex items-end justify-center">
+            <div
+              key={s}
+              className="px-1 text-center text-[9px] text-ink-500 -rotate-45 origin-bottom-left h-8 flex items-end justify-center"
+            >
               {s}
             </div>
           ))}

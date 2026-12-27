@@ -18,8 +18,21 @@ import { BrokerImport } from "@/components/portfolio/BrokerImport";
 import { Attribution } from "@/components/portfolio/Attribution";
 
 const DEFAULT_SYMBOLS = [
-  "AAPL", "MSFT", "GOOGL", "AMZN", "NVDA", "META", "TSLA", "JPM",
-  "V", "JNJ", "WMT", "PG", "XOM", "UNH", "HD",
+  "AAPL",
+  "MSFT",
+  "GOOGL",
+  "AMZN",
+  "NVDA",
+  "META",
+  "TSLA",
+  "JPM",
+  "V",
+  "JNJ",
+  "WMT",
+  "PG",
+  "XOM",
+  "UNH",
+  "HD",
 ];
 
 export default function PortfolioPage() {
@@ -81,7 +94,12 @@ export default function PortfolioPage() {
       </div>
 
       <div className="bento">
-        <BrokerImport onAnalyze={(syms, values) => { handleAnalyze(syms, values); setBuilderKey((k) => k + 1); }} />
+        <BrokerImport
+          onAnalyze={(syms, values) => {
+            handleAnalyze(syms, values);
+            setBuilderKey((k) => k + 1);
+          }}
+        />
       </div>
 
       {/* Interactive builder */}
@@ -114,7 +132,8 @@ export default function PortfolioPage() {
           <div>
             <p className="text-sm font-medium text-crimson-300">Portfolio analysis failed</p>
             <p className="text-xs text-ink-500">
-              {data?.error || "The server didn't answer. It may be waking up; try again in a minute."}
+              {data?.error ||
+                "The server didn't answer. It may be waking up; try again in a minute."}
             </p>
           </div>
         </div>
@@ -123,12 +142,18 @@ export default function PortfolioPage() {
       {!isLoading && !isFetching && data && !data.error && (
         <>
           <div className="rounded-xl border border-white/5 bg-white/[0.02] px-4 py-2 text-xs text-ink-500">
-            {data.n_assets} assets analyzed · {data.data_days} trading days · rf={data.risk_free_rate * 100}% ·
-            Generated {new Date(data.generated_at).toLocaleTimeString()}
+            {data.n_assets} assets analyzed · {data.data_days} trading days · rf=
+            {data.risk_free_rate * 100}% · Generated{" "}
+            {new Date(data.generated_at).toLocaleTimeString()}
           </div>
           <div className="bento">
             {data.attribution?.rows?.length > 0 && (
-              <Attribution data={data.attribution} strategies={data.strategies} symbols={data.symbols} held={held} />
+              <Attribution
+                data={data.attribution}
+                strategies={data.strategies}
+                symbols={data.symbols}
+                held={held}
+              />
             )}
             <EfficientFrontier frontier={data.frontier} strategies={data.strategies} />
             <RiskProfiles profiles={data.profiles} />
@@ -147,7 +172,10 @@ export default function PortfolioPage() {
 
       {analyzeSymbols === null && (
         <div className="flex h-40 items-center justify-center rounded-2xl border border-dashed border-white/10">
-          <p className="text-sm text-ink-500">Select assets above and click <span className="text-crimson-400">Analyze</span> to run optimization</p>
+          <p className="text-sm text-ink-500">
+            Select assets above and click <span className="text-crimson-400">Analyze</span> to run
+            optimization
+          </p>
         </div>
       )}
     </div>

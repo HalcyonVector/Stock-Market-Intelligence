@@ -104,40 +104,43 @@ function NavLinks({ expanded, onNavigate }: { expanded: boolean; onNavigate?: ()
       {NAV_GROUPS.map((group, gi) => (
         <div key={group.title} className={cn("space-y-0.5", gi > 0 && "mt-2.5")}>
           {expanded ? (
-            <p className="px-3 pb-0.5 text-[10px] font-medium uppercase tracking-wider text-ink-600">{group.title}</p>
+            <p className="px-3 pb-0.5 text-[10px] font-medium uppercase tracking-wider text-ink-600">
+              {group.title}
+            </p>
           ) : (
             gi > 0 && <div className="mx-3 mb-2 border-t border-white/5" aria-hidden />
           )}
-      {group.items.map(({ href, icon: Icon, label }) => {
-        const active = !isStockPage && (href === "/" ? pathname === "/" : pathname.startsWith(href));
-        return (
-          <Link
-            key={href}
-            href={href}
-            onClick={onNavigate}
-            aria-label={label}
-            aria-current={active ? "page" : undefined}
-            title={expanded ? undefined : label}
-            className={cn(
-              "group flex items-center gap-3 rounded-xl px-3 py-1.5 text-sm transition-all duration-200",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-500/60",
-              active
-                ? "bg-crimson-600/15 text-crimson-300 shadow-[0_0_12px_rgba(225,29,58,0.15)]"
-                : "text-ink-300 hover:bg-white/5 hover:text-ink-100"
-            )}
-          >
-            <Icon
-              size={20}
-              aria-hidden
-              className={cn(
-                "shrink-0 transition-colors",
-                active ? "text-crimson-400" : "text-ink-500 group-hover:text-ink-300"
-              )}
-            />
-            {expanded && <span className="whitespace-nowrap">{label}</span>}
-          </Link>
-        );
-      })}
+          {group.items.map(({ href, icon: Icon, label }) => {
+            const active =
+              !isStockPage && (href === "/" ? pathname === "/" : pathname.startsWith(href));
+            return (
+              <Link
+                key={href}
+                href={href}
+                onClick={onNavigate}
+                aria-label={label}
+                aria-current={active ? "page" : undefined}
+                title={expanded ? undefined : label}
+                className={cn(
+                  "group flex items-center gap-3 rounded-xl px-3 py-1.5 text-sm transition-all duration-200",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-500/60",
+                  active
+                    ? "bg-crimson-600/15 text-crimson-300 shadow-[0_0_12px_rgba(225,29,58,0.15)]"
+                    : "text-ink-300 hover:bg-white/5 hover:text-ink-100",
+                )}
+              >
+                <Icon
+                  size={20}
+                  aria-hidden
+                  className={cn(
+                    "shrink-0 transition-colors",
+                    active ? "text-crimson-400" : "text-ink-500 group-hover:text-ink-300",
+                  )}
+                />
+                {expanded && <span className="whitespace-nowrap">{label}</span>}
+              </Link>
+            );
+          })}
         </div>
       ))}
     </nav>
@@ -153,17 +156,27 @@ export function Sidebar() {
 
   // Remember the collapsed state between visits.
   useEffect(() => {
-    try { if (localStorage.getItem(COLLAPSE_KEY) === "1") setExpanded(false); } catch { /* ignore */ }
+    try {
+      if (localStorage.getItem(COLLAPSE_KEY) === "1") setExpanded(false);
+    } catch {
+      /* ignore */
+    }
   }, []);
   const toggleExpanded = () => {
     setExpanded((v) => {
-      try { localStorage.setItem(COLLAPSE_KEY, v ? "1" : "0"); } catch { /* ignore */ }
+      try {
+        localStorage.setItem(COLLAPSE_KEY, v ? "1" : "0");
+      } catch {
+        /* ignore */
+      }
       return !v;
     });
   };
 
   // Close the mobile drawer on navigation.
-  useEffect(() => { setMobileOpen(false); }, [pathname]);
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
 
   // Global ⌘K shortcut + Esc to close the drawer
   useEffect(() => {
@@ -180,7 +193,10 @@ export function Sidebar() {
 
   const searchButton = (showLabel: boolean) => (
     <button
-      onClick={() => { setMobileOpen(false); setCmdOpen(true); }}
+      onClick={() => {
+        setMobileOpen(false);
+        setCmdOpen(true);
+      }}
       aria-label="Search stocks and pages"
       title={showLabel ? undefined : "Search (⌘K)"}
       className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-ink-500 transition hover:bg-white/5 hover:text-ink-300"
@@ -197,7 +213,10 @@ export function Sidebar() {
 
   const syncButton = (showLabel: boolean) => (
     <button
-      onClick={() => { setMobileOpen(false); setSyncOpen(true); }}
+      onClick={() => {
+        setMobileOpen(false);
+        setSyncOpen(true);
+      }}
       aria-label="Use on another device"
       title={showLabel ? undefined : "Use on another device"}
       className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm text-ink-500 transition hover:bg-white/5 hover:text-ink-300"
@@ -225,22 +244,40 @@ export function Sidebar() {
       </header>
 
       {/* Phone tab bar: the pages people open most, plus everything else under More */}
-      <nav aria-label="Quick" className="fixed inset-x-0 bottom-0 z-50 border-t border-white/5 bg-base-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
+      <nav
+        aria-label="Quick"
+        className="fixed inset-x-0 bottom-0 z-50 border-t border-white/5 bg-base-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+      >
         <div className="grid grid-cols-5">
           {TABS.map(({ href, icon: Icon, label }) => {
             const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
             return (
-              <Link key={href} href={href} aria-current={active ? "page" : undefined}
-                className={cn("flex h-14 flex-col items-center justify-center gap-0.5 text-[10px]",
-                  active ? "text-crimson-300" : "text-ink-500")}>
+              <Link
+                key={href}
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex h-14 flex-col items-center justify-center gap-0.5 text-[10px]",
+                  active ? "text-crimson-300" : "text-ink-500",
+                )}
+              >
                 <Icon size={20} aria-hidden />
                 {label}
               </Link>
             );
           })}
-          <button onClick={() => setMobileOpen(true)} aria-label="All pages" aria-expanded={mobileOpen}
-            className={cn("flex h-14 flex-col items-center justify-center gap-0.5 text-[10px]",
-              mobileOpen || !TABS.some((t) => (t.href === "/" ? pathname === "/" : pathname.startsWith(t.href))) ? "text-crimson-300" : "text-ink-500")}>
+          <button
+            onClick={() => setMobileOpen(true)}
+            aria-label="All pages"
+            aria-expanded={mobileOpen}
+            className={cn(
+              "flex h-14 flex-col items-center justify-center gap-0.5 text-[10px]",
+              mobileOpen ||
+                !TABS.some((t) => (t.href === "/" ? pathname === "/" : pathname.startsWith(t.href)))
+                ? "text-crimson-300"
+                : "text-ink-500",
+            )}
+          >
             <MoreHorizontal size={20} aria-hidden />
             More
           </button>
@@ -280,9 +317,14 @@ export function Sidebar() {
                   <X size={18} />
                 </button>
               </div>
-              <div className="border-b border-white/5 px-3 py-3"><MarketSwitch /></div>
+              <div className="border-b border-white/5 px-3 py-3">
+                <MarketSwitch />
+              </div>
               <NavLinks expanded />
-              <div className="border-t border-white/5 px-2 py-3">{searchButton(true)}{syncButton(true)}</div>
+              <div className="border-t border-white/5 px-2 py-3">
+                {searchButton(true)}
+                {syncButton(true)}
+              </div>
             </motion.aside>
           </>
         )}
@@ -293,18 +335,25 @@ export function Sidebar() {
         className={cn(
           "sticky top-0 z-50 hidden h-screen flex-col border-r border-white/5 md:flex",
           "bg-base-950/60 backdrop-blur-2xl transition-all duration-300",
-          expanded ? "w-56" : "w-16"
+          expanded ? "w-56" : "w-16",
         )}
       >
         <div className="flex items-center gap-2 border-b border-white/5 py-4 pl-[14px] pr-3">
           <Logo showText={expanded} />
         </div>
 
-        {expanded && <div className="border-b border-white/5 px-3 py-3"><MarketSwitch /></div>}
+        {expanded && (
+          <div className="border-b border-white/5 px-3 py-3">
+            <MarketSwitch />
+          </div>
+        )}
 
         <NavLinks expanded={expanded} />
 
-        <div className="border-t border-white/5 px-2 py-3">{searchButton(expanded)}{syncButton(expanded)}</div>
+        <div className="border-t border-white/5 px-2 py-3">
+          {searchButton(expanded)}
+          {syncButton(expanded)}
+        </div>
 
         <div className="border-t border-white/5 px-2 py-3">
           <button

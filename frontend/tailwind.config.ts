@@ -11,14 +11,37 @@ const config: Config = {
         ember: { 400: "#ff7849", 500: "#f5512e" },
         // 200/400/600 were referenced across the UI but never defined, so that
         // text silently fell back to the inherited colour.
-        ink: { 100: "#f5eef0", 200: "#e0d3d7", 300: "#c9b8bd", 400: "#a9969b", 500: "#8a7479", 600: "#6a585c", 700: "#4a3b3f" },
+        ink: {
+          100: "#f5eef0",
+          200: "#e0d3d7",
+          300: "#c9b8bd",
+          400: "#a9969b",
+          500: "#8a7479",
+          600: "#6a585c",
+          700: "#4a3b3f",
+        },
       },
       fontFamily: {
-        sans: ["var(--font-geist-sans, ui-sans-serif)", "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
-        mono: ["var(--font-geist-mono, ui-monospace)", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+        sans: [
+          "var(--font-geist-sans, ui-sans-serif)",
+          "ui-sans-serif",
+          "system-ui",
+          "-apple-system",
+          "Segoe UI",
+          "Roboto",
+          "sans-serif",
+        ],
+        mono: [
+          "var(--font-geist-mono, ui-monospace)",
+          "ui-monospace",
+          "SFMono-Regular",
+          "Menlo",
+          "monospace",
+        ],
       },
       backgroundImage: {
-        "radial-ember": "radial-gradient(120% 120% at 0% 0%, #2a0d12 0%, #120709 45%, #0a0506 100%)",
+        "radial-ember":
+          "radial-gradient(120% 120% at 0% 0%, #2a0d12 0%, #120709 45%, #0a0506 100%)",
         "crimson-grad": "linear-gradient(135deg, #e11d3a 0%, #7d0d1d 100%)",
       },
       boxShadow: {

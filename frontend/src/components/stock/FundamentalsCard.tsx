@@ -22,7 +22,9 @@ function fmt(v: any, type: "pct" | "usd" | "num" | "ratio" = "num"): string {
 function Row({ k, v, highlight }: { k: string; v: string; highlight?: boolean }) {
   return (
     <div className="flex justify-between border-b border-white/[0.03] py-1">
-      <span className="text-ink-500"><Term>{k}</Term></span>
+      <span className="text-ink-500">
+        <Term>{k}</Term>
+      </span>
       <span className={cn("font-mono", highlight ? "text-emerald-400" : "text-ink-100")}>{v}</span>
     </div>
   );
@@ -73,8 +75,16 @@ export function FundamentalsCard({ symbol }: { symbol: string }) {
         <div className="space-y-0.5 text-xs">
           <Row k="Revenue" v={fmt(data.revenue, "usd")} />
           <Row k="Revenue/Share" v={`$${fmt(data.revenue_per_share, "ratio")}`} />
-          <Row k="Revenue Growth" v={fmt(data.revenue_growth, "pct")} highlight={data.revenue_growth > 0} />
-          <Row k="Earnings Growth" v={fmt(data.earnings_growth, "pct")} highlight={data.earnings_growth > 0} />
+          <Row
+            k="Revenue Growth"
+            v={fmt(data.revenue_growth, "pct")}
+            highlight={data.revenue_growth > 0}
+          />
+          <Row
+            k="Earnings Growth"
+            v={fmt(data.earnings_growth, "pct")}
+            highlight={data.earnings_growth > 0}
+          />
           <Row k="Gross Margin" v={fmt(data.gross_margins, "pct")} />
           <Row k="Operating Margin" v={fmt(data.operating_margins, "pct")} />
           <Row k="Profit Margin" v={fmt(data.profit_margins, "pct")} />
@@ -98,19 +108,21 @@ export function FundamentalsCard({ symbol }: { symbol: string }) {
           {data.recommendation && (
             <div className="mt-2 flex items-center justify-between rounded-lg bg-white/5 px-2 py-1.5">
               <span className="text-ink-500">Analyst Rating</span>
-              <span className={cn(
-                "rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold uppercase",
-                data.recommendation === "buy" || data.recommendation === "strong_buy" ? "bg-emerald-500/15 text-emerald-400"
-                : data.recommendation === "sell" || data.recommendation === "strong_sell" ? "bg-crimson-600/15 text-crimson-400"
-                : "bg-amber-500/10 text-amber-400"
-              )}>
+              <span
+                className={cn(
+                  "rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold uppercase",
+                  data.recommendation === "buy" || data.recommendation === "strong_buy"
+                    ? "bg-emerald-500/15 text-emerald-400"
+                    : data.recommendation === "sell" || data.recommendation === "strong_sell"
+                      ? "bg-crimson-600/15 text-crimson-400"
+                      : "bg-amber-500/10 text-amber-400",
+                )}
+              >
                 {data.recommendation?.replace("_", " ")}
               </span>
             </div>
           )}
-          {data.target_mean && (
-            <Row k="Target (Mean)" v={`$${fmt(data.target_mean, "ratio")}`} />
-          )}
+          {data.target_mean && <Row k="Target (Mean)" v={`$${fmt(data.target_mean, "ratio")}`} />}
         </div>
       </BentoCard>
     </>

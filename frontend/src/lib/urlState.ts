@@ -16,7 +16,12 @@ export function useUrlSymbols(defaults: string[], param = "s", max = 10) {
     const raw = new URLSearchParams(window.location.search).get(param);
     if (raw) {
       const parsed = Array.from(
-        new Set(raw.split(",").map((s) => s.trim().toUpperCase()).filter((s) => SYMBOL_RE.test(s)))
+        new Set(
+          raw
+            .split(",")
+            .map((s) => s.trim().toUpperCase())
+            .filter((s) => SYMBOL_RE.test(s)),
+        ),
       ).slice(0, max);
       if (parsed.length) setSymbols(parsed);
     }

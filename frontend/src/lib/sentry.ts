@@ -20,8 +20,16 @@ export function initErrorTracking() {
         tracesSampleRate: 0,
         sendDefaultPii: false,
         // Browser-extension and network noise that isn't our bug.
-        ignoreErrors: ["ResizeObserver loop", "Failed to fetch", "NetworkError", "Load failed", "AbortError"],
+        ignoreErrors: [
+          "ResizeObserver loop",
+          "Failed to fetch",
+          "NetworkError",
+          "Load failed",
+          "AbortError",
+        ],
       });
     })
-    .catch(() => { /* tracking is best-effort */ });
+    .catch(() => {
+      /* tracking is best-effort */
+    });
 }

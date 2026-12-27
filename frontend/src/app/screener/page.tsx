@@ -9,14 +9,25 @@ import { useMarket } from "@/lib/market";
 import { cn, pct, changeColor, money } from "@/lib/utils";
 
 interface Row {
-  symbol: string; name: string | null; sector: string | null;
-  price: number; currency: string; change_pct: number;
-  volume_ratio: number | null; rsi: number | null; pe: number | null; market_cap: number | null;
+  symbol: string;
+  name: string | null;
+  sector: string | null;
+  price: number;
+  currency: string;
+  change_pct: number;
+  volume_ratio: number | null;
+  rsi: number | null;
+  pe: number | null;
+  market_cap: number | null;
   close_date: string | null; // set when the price is an earlier close, not live
 }
 interface Result {
-  ready: boolean; refreshing: boolean; as_of: string | null;
-  rows: Row[]; total: number; missing: Record<string, number>;
+  ready: boolean;
+  refreshing: boolean;
+  as_of: string | null;
+  rows: Row[];
+  total: number;
+  missing: Record<string, number>;
 }
 
 interface Filters {
@@ -33,11 +44,15 @@ interface Filters {
 }
 
 const EMPTY: Filters = {
-  change_pct_min: "", change_pct_max: "",
-  rsi_min: "", rsi_max: "",
+  change_pct_min: "",
+  change_pct_max: "",
+  rsi_min: "",
+  rsi_max: "",
   volume_ratio_min: "",
-  pe_min: "", pe_max: "",
-  market_cap_min: "", market_cap_max: "",
+  pe_min: "",
+  pe_max: "",
+  market_cap_min: "",
+  market_cap_max: "",
   sector: "",
 };
 
@@ -52,30 +67,58 @@ const PRESETS: { label: string; filters: Partial<Filters> }[] = [
 
 // The sector names the rest of the app uses (backend adapters/sectors.py).
 const SECTORS = [
-  "", "Technology", "Healthcare", "Financial Services", "Consumer Cyclical",
-  "Consumer Defensive", "Industrials", "Communication Services", "Energy",
-  "Materials", "Utilities", "Real Estate",
+  "",
+  "Technology",
+  "Healthcare",
+  "Financial Services",
+  "Consumer Cyclical",
+  "Consumer Defensive",
+  "Industrials",
+  "Communication Services",
+  "Energy",
+  "Materials",
+  "Utilities",
+  "Real Estate",
 ];
 
 const METRIC_NAMES: Record<string, string> = {
-  change_pct: "price change", rsi: "RSI", volume_ratio: "volume ratio",
-  pe: "P/E", market_cap: "market cap",
+  change_pct: "price change",
+  rsi: "RSI",
+  volume_ratio: "volume ratio",
+  pe: "P/E",
+  market_cap: "market cap",
 };
 
 const toParams = (f: Filters) =>
   Object.fromEntries(
-    Object.entries(f).filter(([, v]) => v !== "").map(([k, v]) => [k, k === "sector" ? v : Number(v)]),
+    Object.entries(f)
+      .filter(([, v]) => v !== "")
+      .map(([k, v]) => [k, k === "sector" ? v : Number(v)]),
   );
 
 const cap = (v: number | null) =>
-  v == null ? "—" : v >= 1e12 ? `$${(v / 1e12).toFixed(2)}T` : `$${(v / 1e9).toFixed(v < 1e10 ? 1 : 0)}B`;
+  v == null
+    ? "—"
+    : v >= 1e12
+      ? `$${(v / 1e12).toFixed(2)}T`
+      : `$${(v / 1e9).toFixed(v < 1e10 ? 1 : 0)}B`;
 
-function FilterInput({ label, value, onChange, placeholder }: {
-  label: string; value: string; onChange: (v: string) => void; placeholder: string;
+function FilterInput({
+  label,
+  value,
+  onChange,
+  placeholder,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  placeholder: string;
 }) {
   return (
     <div>
-      <label className="block text-[10px] uppercase tracking-wider text-ink-500 mb-1">{label}</label>
+      <label className="block text-[10px] uppercase tracking-wider text-ink-500 mb-1">
+        {label}
+      </label>
       <input
         aria-label={label}
         type="number"
@@ -100,7 +143,8 @@ export default function ScreenerPage() {
     enabled: activeFilters !== null,
     staleTime: 60_000,
     // While the server is fetching newer prices, check back for them.
-    refetchInterval: (q) => (q.state.data?.ready === false ? 5_000 : q.state.data?.refreshing ? 15_000 : 120_000),
+    refetchInterval: (q) =>
+      q.state.data?.ready === false ? 5_000 : q.state.data?.refreshing ? 15_000 : 120_000,
   });
 
   const set = (k: keyof Filters) => (v: string) => setFilters((f) => ({ ...f, [k]: v }));
@@ -122,7 +166,9 @@ export default function ScreenerPage() {
         <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
           <Filter size={24} className="text-crimson-400" /> Stock Screener
         </h1>
-        <p className="text-sm text-ink-500">Filter 198 US and Indian stocks by price move, momentum, volume, valuation and size</p>
+        <p className="text-sm text-ink-500">
+          Filter 198 US and Indian stocks by price move, momentum, volume, valuation and size
+        </p>
       </div>
 
       {/* Presets */}
@@ -141,24 +187,75 @@ export default function ScreenerPage() {
       {/* Filters */}
       <BentoCard span="col-span-12" title="Filters">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-          <FilterInput label="Change % Min" value={filters.change_pct_min} onChange={set("change_pct_min")} placeholder="-5" />
-          <FilterInput label="Change % Max" value={filters.change_pct_max} onChange={set("change_pct_max")} placeholder="10" />
-          <FilterInput label="RSI Min" value={filters.rsi_min} onChange={set("rsi_min")} placeholder="0" />
-          <FilterInput label="RSI Max" value={filters.rsi_max} onChange={set("rsi_max")} placeholder="100" />
-          <FilterInput label="Vol Ratio Min" value={filters.volume_ratio_min} onChange={set("volume_ratio_min")} placeholder="1.5" />
-          <FilterInput label="P/E Min" value={filters.pe_min} onChange={set("pe_min")} placeholder="0" />
-          <FilterInput label="P/E Max" value={filters.pe_max} onChange={set("pe_max")} placeholder="50" />
-          <FilterInput label="Mkt Cap Min ($B)" value={filters.market_cap_min} onChange={set("market_cap_min")} placeholder="10" />
-          <FilterInput label="Mkt Cap Max ($B)" value={filters.market_cap_max} onChange={set("market_cap_max")} placeholder="3000" />
+          <FilterInput
+            label="Change % Min"
+            value={filters.change_pct_min}
+            onChange={set("change_pct_min")}
+            placeholder="-5"
+          />
+          <FilterInput
+            label="Change % Max"
+            value={filters.change_pct_max}
+            onChange={set("change_pct_max")}
+            placeholder="10"
+          />
+          <FilterInput
+            label="RSI Min"
+            value={filters.rsi_min}
+            onChange={set("rsi_min")}
+            placeholder="0"
+          />
+          <FilterInput
+            label="RSI Max"
+            value={filters.rsi_max}
+            onChange={set("rsi_max")}
+            placeholder="100"
+          />
+          <FilterInput
+            label="Vol Ratio Min"
+            value={filters.volume_ratio_min}
+            onChange={set("volume_ratio_min")}
+            placeholder="1.5"
+          />
+          <FilterInput
+            label="P/E Min"
+            value={filters.pe_min}
+            onChange={set("pe_min")}
+            placeholder="0"
+          />
+          <FilterInput
+            label="P/E Max"
+            value={filters.pe_max}
+            onChange={set("pe_max")}
+            placeholder="50"
+          />
+          <FilterInput
+            label="Mkt Cap Min ($B)"
+            value={filters.market_cap_min}
+            onChange={set("market_cap_min")}
+            placeholder="10"
+          />
+          <FilterInput
+            label="Mkt Cap Max ($B)"
+            value={filters.market_cap_max}
+            onChange={set("market_cap_max")}
+            placeholder="3000"
+          />
           <div>
-            <label className="block text-[10px] uppercase tracking-wider text-ink-500 mb-1">Sector</label>
+            <label className="block text-[10px] uppercase tracking-wider text-ink-500 mb-1">
+              Sector
+            </label>
             <select
               aria-label="Sector"
               value={filters.sector}
               onChange={(e) => set("sector")(e.target.value)}
               className="w-full rounded-lg border border-white/10 bg-black/20 px-2.5 py-1.5 text-xs outline-none focus:border-crimson-500/40"
             >
-              {SECTORS.map((s) => <option key={s} value={s}>{s || "Any"}</option>)}
+              {SECTORS.map((s) => (
+                <option key={s} value={s}>
+                  {s || "Any"}
+                </option>
+              ))}
             </select>
           </div>
         </div>
@@ -168,11 +265,18 @@ export default function ScreenerPage() {
             disabled={activeFilters !== null && isFetching}
             className="flex items-center gap-1 rounded-lg bg-crimson-600 px-4 py-2 text-sm font-medium text-white hover:bg-crimson-500 transition disabled:opacity-50"
           >
-            {activeFilters !== null && isFetching ? <Loader2 size={14} className="animate-spin" /> : <Play size={14} />}
+            {activeFilters !== null && isFetching ? (
+              <Loader2 size={14} className="animate-spin" />
+            ) : (
+              <Play size={14} />
+            )}
             Screen
           </button>
           <button
-            onClick={() => { setFilters(EMPTY); setActiveFilters(null); }}
+            onClick={() => {
+              setFilters(EMPTY);
+              setActiveFilters(null);
+            }}
             className="flex items-center gap-1 rounded-lg border border-white/10 px-3 py-2 text-sm text-ink-300 hover:bg-white/5 transition"
           >
             <RotateCcw size={14} /> Reset
@@ -185,7 +289,10 @@ export default function ScreenerPage() {
         <BentoCard span="col-span-12" title="Results">
           <div className="py-8 text-center text-sm text-ink-400">
             <p>The screener could not be reached, so there is no answer yet.</p>
-            <button onClick={() => refetch()} className="mt-3 rounded-lg border border-white/10 px-3 py-1.5 text-ink-300 transition hover:bg-white/5">
+            <button
+              onClick={() => refetch()}
+              className="mt-3 rounded-lg border border-white/10 px-3 py-1.5 text-ink-300 transition hover:bg-white/5"
+            >
               Try again
             </button>
           </div>
@@ -196,7 +303,9 @@ export default function ScreenerPage() {
         <BentoCard span="col-span-12" title="Results">
           <p className="flex items-center justify-center gap-2 py-8 text-sm text-ink-400">
             <Loader2 size={14} className="animate-spin" />
-            {data && !data.ready ? "Collecting prices for every stock. This takes a few minutes the first time." : "Screening"}
+            {data && !data.ready
+              ? "Collecting prices for every stock. This takes a few minutes the first time."
+              : "Screening"}
           </p>
         </BentoCard>
       )}
@@ -204,10 +313,21 @@ export default function ScreenerPage() {
       {activeFilters !== null && !isError && data?.ready && (
         <BentoCard span="col-span-12" title={`Results (${results.length} of ${data.total} stocks)`}>
           <p className="mb-2 text-xs text-ink-500">
-            Prices from {new Date(data.as_of!).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
-            {data.refreshing && ", newer ones are loading"}. A date under the change means that day&apos;s close, not a live price.
+            Prices from{" "}
+            {new Date(data.as_of!).toLocaleString([], {
+              day: "numeric",
+              month: "short",
+              hour: "2-digit",
+              minute: "2-digit",
+            })}
+            {data.refreshing && ", newer ones are loading"}. A date under the change means that
+            day&apos;s close, not a live price.
             {missing.length > 0 && unknown.length === 0 && (
-              <> Left out for lack of data: {missing.map(([k, n]) => `${n} without ${METRIC_NAMES[k] ?? k}`).join(", ")}.</>
+              <>
+                {" "}
+                Left out for lack of data:{" "}
+                {missing.map(([k, n]) => `${n} without ${METRIC_NAMES[k] ?? k}`).join(", ")}.
+              </>
             )}
           </p>
           {results.length === 0 ? (
@@ -234,33 +354,67 @@ export default function ScreenerPage() {
                 </thead>
                 <tbody>
                   {results.map((r) => (
-                    <tr key={r.symbol} className="border-b border-white/[0.03] hover:bg-white/[0.02] transition">
+                    <tr
+                      key={r.symbol}
+                      className="border-b border-white/[0.03] hover:bg-white/[0.02] transition"
+                    >
                       <td className="py-2 pr-3">
-                        <Link href={`/stock/${encodeURIComponent(r.symbol)}`} className="font-mono font-medium text-ink-100 hover:text-crimson-300 transition">
+                        <Link
+                          href={`/stock/${encodeURIComponent(r.symbol)}`}
+                          className="font-mono font-medium text-ink-100 hover:text-crimson-300 transition"
+                        >
                           {r.symbol}
                         </Link>
                       </td>
-                      <td className="hidden max-w-[200px] truncate py-2 pr-3 text-ink-300 sm:table-cell">{r.name ?? "—"}</td>
-                      <td className="hidden whitespace-nowrap py-2 text-ink-400 sm:table-cell">{r.sector ?? "—"}</td>
-                      <td className="py-2 text-right font-mono text-ink-100">{money(r.price, r.currency)}</td>
+                      <td className="hidden max-w-[200px] truncate py-2 pr-3 text-ink-300 sm:table-cell">
+                        {r.name ?? "—"}
+                      </td>
+                      <td className="hidden whitespace-nowrap py-2 text-ink-400 sm:table-cell">
+                        {r.sector ?? "—"}
+                      </td>
+                      <td className="py-2 text-right font-mono text-ink-100">
+                        {money(r.price, r.currency)}
+                      </td>
                       <td className={cn("py-2 text-right font-mono", changeColor(r.change_pct))}>
                         {pct(r.change_pct)}
                         {r.close_date && (
                           <span className="block font-sans text-[10px] text-ink-500">
-                            on {new Date(`${r.close_date}T00:00`).toLocaleDateString([], { day: "numeric", month: "short" })}
+                            on{" "}
+                            {new Date(`${r.close_date}T00:00`).toLocaleDateString([], {
+                              day: "numeric",
+                              month: "short",
+                            })}
                           </span>
                         )}
                       </td>
-                      <td className={cn("py-2 text-right font-mono", (r.volume_ratio ?? 0) > 1.5 ? "text-crimson-400" : "text-ink-300")}>
+                      <td
+                        className={cn(
+                          "py-2 text-right font-mono",
+                          (r.volume_ratio ?? 0) > 1.5 ? "text-crimson-400" : "text-ink-300",
+                        )}
+                      >
                         {r.volume_ratio != null ? `${r.volume_ratio}x` : "—"}
                       </td>
-                      <td className={cn("py-2 text-right font-mono",
-                        r.rsi == null ? "text-ink-300" : r.rsi < 30 ? "text-emerald-400" : r.rsi > 70 ? "text-crimson-400" : "text-ink-300"
-                      )}>
+                      <td
+                        className={cn(
+                          "py-2 text-right font-mono",
+                          r.rsi == null
+                            ? "text-ink-300"
+                            : r.rsi < 30
+                              ? "text-emerald-400"
+                              : r.rsi > 70
+                                ? "text-crimson-400"
+                                : "text-ink-300",
+                        )}
+                      >
                         {r.rsi?.toFixed(1) ?? "—"}
                       </td>
-                      <td className="py-2 text-right font-mono text-ink-300">{r.pe?.toFixed(1) ?? "—"}</td>
-                      <td className="py-2 text-right font-mono text-ink-300">{cap(r.market_cap)}</td>
+                      <td className="py-2 text-right font-mono text-ink-300">
+                        {r.pe?.toFixed(1) ?? "—"}
+                      </td>
+                      <td className="py-2 text-right font-mono text-ink-300">
+                        {cap(r.market_cap)}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -272,7 +426,10 @@ export default function ScreenerPage() {
 
       {activeFilters === null && (
         <div className="flex h-40 items-center justify-center rounded-2xl border border-dashed border-white/10">
-          <p className="text-sm text-ink-500">Set filters above and click <span className="text-crimson-400">Screen</span>, or pick a preset</p>
+          <p className="text-sm text-ink-500">
+            Set filters above and click <span className="text-crimson-400">Screen</span>, or pick a
+            preset
+          </p>
         </div>
       )}
     </div>

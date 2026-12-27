@@ -22,7 +22,9 @@ function AddToWatchlist({ symbol }: { symbol: string }) {
 
   useEffect(() => {
     if (!open) return;
-    const close = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const close = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
     document.addEventListener("mousedown", close);
     return () => document.removeEventListener("mousedown", close);
   }, [open]);
@@ -34,7 +36,10 @@ function AddToWatchlist({ symbol }: { symbol: string }) {
     },
     onSuccess: (wl: any) => {
       qc.invalidateQueries({ queryKey: ["watchlists"] });
-      toast(`Added ${symbol} to ${wl?.name ?? "watchlist"}`, { tone: "success", href: "/watchlists" });
+      toast(`Added ${symbol} to ${wl?.name ?? "watchlist"}`, {
+        tone: "success",
+        href: "/watchlists",
+      });
       setOpen(false);
     },
     onError: (e: Error) => toast("Couldn't add to watchlist", { body: e.message, tone: "error" }),
@@ -42,11 +47,19 @@ function AddToWatchlist({ symbol }: { symbol: string }) {
 
   return (
     <div ref={ref} className="relative">
-      <button className={btn} onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-haspopup="menu">
+      <button
+        className={btn}
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+      >
         <Star size={13} /> Watchlist
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 top-full z-40 mt-1 w-52 rounded-xl border border-white/10 bg-base-900 p-1 shadow-xl">
+        <div
+          role="menu"
+          className="absolute right-0 top-full z-40 mt-1 w-52 rounded-xl border border-white/10 bg-base-900 p-1 shadow-xl"
+        >
           {isLoading && <p className="px-3 py-2 text-xs text-ink-500">Loading…</p>}
           {lists.map((wl: any) => {
             const has = wl.items?.some((i: any) => i.symbol === symbol);

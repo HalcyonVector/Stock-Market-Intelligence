@@ -23,8 +23,8 @@ export type Kind = "fixed" | "text" | "list";
 
 export type CardSpec = {
   id: string;
-  w: number;                       // preferred span out of 12 on large screens
-  min?: number;                    // narrowest span it still looks right at (default w)
+  w: number; // preferred span out of 12 on large screens
+  min?: number; // narrowest span it still looks right at (default w)
   kind: Kind;
   /** Natural height in px for a given span (content wraps less when wider). */
   h: (span: number) => number;
@@ -33,16 +33,18 @@ export type CardSpec = {
 export type Placed = { spec: CardSpec; span: number };
 export type Row = {
   cards: Placed[];
-  height: number;     // expected height (exact for rows of only lists)
-  minHeight: number;  // floor for rows that size to their gauge/grid/text
+  height: number; // expected height (exact for rows of only lists)
+  minHeight: number; // floor for rows that size to their gauge/grid/text
 };
 
-export const LIST_MIN = 460;       // lists sharing a row with a short fixed card
+export const LIST_MIN = 460; // lists sharing a row with a short fixed card
 const ROW_MIN = 280;
 
 /** Linear interpolation over measured (span -> height) points. */
 export function heightBySpan(points: Record<number, number>): (span: number) => number {
-  const xs = Object.keys(points).map(Number).sort((a, b) => a - b);
+  const xs = Object.keys(points)
+    .map(Number)
+    .sort((a, b) => a - b);
   return (span: number) => {
     if (span <= xs[0]) return points[xs[0]];
     if (span >= xs[xs.length - 1]) return points[xs[xs.length - 1]];
@@ -96,7 +98,7 @@ function spans(row: CardSpec[]): number[] {
   const base = row.map(minOf);
   let spare = 12 - base.reduce((a, b) => a + b, 0);
   // Grow towards preferred widths first, widest preference first.
-  const byWant = row.map((s, i) => i).sort((a, b) => (row[b].w - base[b]) - (row[a].w - base[a]));
+  const byWant = row.map((s, i) => i).sort((a, b) => row[b].w - base[b] - (row[a].w - base[a]));
   for (const i of byWant) {
     const grow = Math.min(spare, row[i].w - base[i]);
     base[i] += grow;

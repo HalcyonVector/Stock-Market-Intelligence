@@ -7,20 +7,33 @@ import { toast } from "@/components/ui/Toaster";
 const SEEN_KEY = "si_notified_alerts";
 
 function readSeen(): Set<string> {
-  try { return new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || "[]")); } catch { return new Set(); }
+  try {
+    return new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || "[]"));
+  } catch {
+    return new Set();
+  }
 }
 function writeSeen(ids: Set<string>) {
-  try { localStorage.setItem(SEEN_KEY, JSON.stringify(Array.from(ids).slice(-200))); } catch { /* ignore */ }
+  try {
+    localStorage.setItem(SEEN_KEY, JSON.stringify(Array.from(ids).slice(-200)));
+  } catch {
+    /* ignore */
+  }
 }
 
 function describe(a: any): string {
   const price = a.trigger_price != null ? ` at ${Number(a.trigger_price).toFixed(2)}` : "";
   switch (a.condition) {
-    case "above": return `${a.symbol} rose above ${a.threshold}${price}`;
-    case "below": return `${a.symbol} fell below ${a.threshold}${price}`;
-    case "change_pct_above": return `${a.symbol} is up ${a.threshold}%+ today${price}`;
-    case "change_pct_below": return `${a.symbol} is down past ${a.threshold}% today${price}`;
-    default: return `${a.symbol} alert triggered`;
+    case "above":
+      return `${a.symbol} rose above ${a.threshold}${price}`;
+    case "below":
+      return `${a.symbol} fell below ${a.threshold}${price}`;
+    case "change_pct_above":
+      return `${a.symbol} is up ${a.threshold}%+ today${price}`;
+    case "change_pct_below":
+      return `${a.symbol} is down past ${a.threshold}% today${price}`;
+    default:
+      return `${a.symbol} alert triggered`;
   }
 }
 
@@ -43,7 +56,8 @@ export function AlertNotifier() {
   // fired alert; don't show a second one from this tab.
   const [pushOn, setPushOn] = useState(false);
   useEffect(() => {
-    navigator.serviceWorker?.getRegistration()
+    navigator.serviceWorker
+      ?.getRegistration()
       .then((reg) => reg?.pushManager.getSubscription())
       .then((sub) => setPushOn(!!sub))
       .catch(() => {});
@@ -58,12 +72,19 @@ export function AlertNotifier() {
       seen.add(a.id);
       changed = true;
       const body = describe(a) + (a.note ? ` — ${a.note}` : "");
-      toast("Price alert triggered", { body, tone: "warn", href: `/stock/${a.symbol}`, ttl: 12000 });
+      toast("Price alert triggered", {
+        body,
+        tone: "warn",
+        href: `/stock/${a.symbol}`,
+        ttl: 12000,
+      });
       try {
         if (!pushOn && "Notification" in window && Notification.permission === "granted") {
           new Notification("StockIntel price alert", { body, tag: `alert-${a.id}` });
         }
-      } catch { /* some mobile browsers throw on the constructor */ }
+      } catch {
+        /* some mobile browsers throw on the constructor */
+      }
     }
     if (changed) writeSeen(seen);
   }, [alerts, pushOn]);

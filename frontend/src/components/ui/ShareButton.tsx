@@ -7,7 +7,11 @@ export function ShareButton({ className }: { className?: string }) {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
-      toast("Link copied", { body: "Anyone with the link sees this same setup.", tone: "success", ttl: 3000 });
+      toast("Link copied", {
+        body: "Anyone with the link sees this same setup.",
+        tone: "success",
+        ttl: 3000,
+      });
     } catch {
       toast("Couldn't copy the link", { tone: "error" });
     }

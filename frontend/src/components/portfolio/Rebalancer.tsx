@@ -4,13 +4,26 @@ import { useMutation } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { BentoCard } from "@/components/ui/BentoCard";
 import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  Cell, ReferenceLine,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Cell,
+  ReferenceLine,
 } from "recharts";
 import { motion } from "framer-motion";
 import {
-  Scale, ArrowUpCircle, ArrowDownCircle, MinusCircle,
-  Loader2, AlertTriangle, CheckCircle2, DollarSign,
+  Scale,
+  ArrowUpCircle,
+  ArrowDownCircle,
+  MinusCircle,
+  Loader2,
+  AlertTriangle,
+  CheckCircle2,
+  DollarSign,
 } from "lucide-react";
 import { cn, money } from "@/lib/utils";
 
@@ -26,16 +39,19 @@ export function Rebalancer({ symbols }: Props) {
   const targetWeights = useMemo(() => {
     if (strategy === "equal") {
       const w = Math.round(10000 / symbols.length) / 100;
-      return Object.fromEntries(symbols.map((s, i) =>
-        [s, i === symbols.length - 1 ? Math.round((100 - w * (symbols.length - 1)) * 100) / 100 : w]
-      ));
+      return Object.fromEntries(
+        symbols.map((s, i) => [
+          s,
+          i === symbols.length - 1 ? Math.round((100 - w * (symbols.length - 1)) * 100) / 100 : w,
+        ]),
+      );
     }
     return customWeights;
   }, [strategy, symbols, customWeights]);
 
-  const totalCustom = useMemo(() =>
-    Object.values(customWeights).reduce((s, v) => s + v, 0),
-    [customWeights]
+  const totalCustom = useMemo(
+    () => Object.values(customWeights).reduce((s, v) => s + v, 0),
+    [customWeights],
   );
 
   const mutation = useMutation({
@@ -54,7 +70,8 @@ export function Rebalancer({ symbols }: Props) {
             <div className="mt-1 flex items-center gap-1 rounded-xl border border-white/10 bg-white/5 px-3 py-2">
               <DollarSign size={14} className="text-ink-500" />
               <input
-                type="number" value={portfolioValue}
+                type="number"
+                value={portfolioValue}
                 onChange={(e) => setPortfolioValue(Number(e.target.value))}
                 className="w-28 bg-transparent text-sm text-ink-100 outline-none"
               />
@@ -78,7 +95,7 @@ export function Rebalancer({ symbols }: Props) {
                     "rounded-lg px-3 py-2 text-xs font-medium transition border capitalize",
                     strategy === s
                       ? "bg-crimson-500/15 border-crimson-500/20 text-crimson-300"
-                      : "border-white/10 text-ink-400 hover:text-ink-200"
+                      : "border-white/10 text-ink-400 hover:text-ink-200",
                   )}
                 >
                   {s} Weight
@@ -89,10 +106,16 @@ export function Rebalancer({ symbols }: Props) {
 
           <button
             onClick={() => mutation.mutate()}
-            disabled={mutation.isPending || (strategy === "custom" && Math.abs(totalCustom - 100) > 1)}
+            disabled={
+              mutation.isPending || (strategy === "custom" && Math.abs(totalCustom - 100) > 1)
+            }
             className="flex items-center gap-2 rounded-xl bg-crimson-500/15 px-5 py-2.5 text-sm font-medium text-crimson-300 transition hover:bg-crimson-500/25 disabled:opacity-40"
           >
-            {mutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Scale size={14} />}
+            {mutation.isPending ? (
+              <Loader2 size={14} className="animate-spin" />
+            ) : (
+              <Scale size={14} />
+            )}
             Analyze Drift
           </button>
         </div>
@@ -105,26 +128,35 @@ export function Rebalancer({ symbols }: Props) {
                 <span className="text-[10px] text-ink-500">{sym}</span>
                 <div className="flex items-center gap-1">
                   <input
-                    type="number" min={0} max={100} step={1}
+                    type="number"
+                    min={0}
+                    max={100}
+                    step={1}
                     value={customWeights[sym] ?? 0}
-                    onChange={(e) => setCustomWeights({ ...customWeights, [sym]: Number(e.target.value) })}
+                    onChange={(e) =>
+                      setCustomWeights({ ...customWeights, [sym]: Number(e.target.value) })
+                    }
                     className="w-full bg-transparent text-sm text-ink-100 outline-none"
                   />
                   <span className="text-[10px] text-ink-500">%</span>
                 </div>
               </div>
             ))}
-            <div className={cn(
-              "rounded-lg border p-2 flex flex-col items-center justify-center",
-              Math.abs(totalCustom - 100) < 1
-                ? "border-emerald-500/20 bg-emerald-500/5"
-                : "border-red-500/20 bg-red-500/5"
-            )}>
+            <div
+              className={cn(
+                "rounded-lg border p-2 flex flex-col items-center justify-center",
+                Math.abs(totalCustom - 100) < 1
+                  ? "border-emerald-500/20 bg-emerald-500/5"
+                  : "border-red-500/20 bg-red-500/5",
+              )}
+            >
               <span className="text-[10px] text-ink-500">Total</span>
-              <span className={cn(
-                "text-sm font-semibold",
-                Math.abs(totalCustom - 100) < 1 ? "text-emerald-400" : "text-red-400"
-              )}>
+              <span
+                className={cn(
+                  "text-sm font-semibold",
+                  Math.abs(totalCustom - 100) < 1 ? "text-emerald-400" : "text-red-400",
+                )}
+              >
                 {totalCustom.toFixed(1)}%
               </span>
             </div>
@@ -146,12 +178,24 @@ export function Rebalancer({ symbols }: Props) {
                 icon={data.summary.needs_rebalance ? AlertTriangle : CheckCircle2}
                 color={data.summary.needs_rebalance ? "amber" : "emerald"}
               />
-              <SummaryCard label="Max Drift" value={`${data.summary.max_drift_pct}%`}
-                icon={Scale} color={data.summary.max_drift_pct > 5 ? "red" : "emerald"} />
-              <SummaryCard label="Trades Needed" value={String(data.summary.num_trades)}
-                icon={ArrowUpCircle} color="blue" />
-              <SummaryCard label="Turnover" value={`${data.summary.turnover_pct.toFixed(1)}%`}
-                icon={DollarSign} color="purple" />
+              <SummaryCard
+                label="Max Drift"
+                value={`${data.summary.max_drift_pct}%`}
+                icon={Scale}
+                color={data.summary.max_drift_pct > 5 ? "red" : "emerald"}
+              />
+              <SummaryCard
+                label="Trades Needed"
+                value={String(data.summary.num_trades)}
+                icon={ArrowUpCircle}
+                color="blue"
+              />
+              <SummaryCard
+                label="Turnover"
+                value={`${data.summary.turnover_pct.toFixed(1)}%`}
+                icon={DollarSign}
+                color="purple"
+              />
             </div>
 
             {/* Drift chart */}
@@ -160,17 +204,34 @@ export function Rebalancer({ symbols }: Props) {
                 <ResponsiveContainer width="100%" height={250}>
                   <BarChart data={data.assets} layout="vertical" margin={{ left: 60, right: 20 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-                    <XAxis type="number" tick={{ fill: "#6b7280", fontSize: 11 }}
-                      tickFormatter={(v) => `${v}%`} />
-                    <YAxis type="category" dataKey="symbol" tick={{ fill: "#9ca3af", fontSize: 11 }} width={55} />
+                    <XAxis
+                      type="number"
+                      tick={{ fill: "#6b7280", fontSize: 11 }}
+                      tickFormatter={(v) => `${v}%`}
+                    />
+                    <YAxis
+                      type="category"
+                      dataKey="symbol"
+                      tick={{ fill: "#9ca3af", fontSize: 11 }}
+                      width={55}
+                    />
                     <ReferenceLine x={0} stroke="rgba(255,255,255,0.2)" />
                     <Tooltip
-                      contentStyle={{ background: "#1a1a2e", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 12 }}
+                      contentStyle={{
+                        background: "#1a1a2e",
+                        border: "1px solid rgba(255,255,255,0.1)",
+                        borderRadius: 12,
+                      }}
                       formatter={(v: number) => [`${v.toFixed(2)}%`, "Drift"]}
                     />
                     <Bar dataKey="drift_pct" radius={[0, 4, 4, 0]}>
                       {data.assets.map((a: any, i: number) => (
-                        <Cell key={i} fill={a.drift_pct > 0 ? "#ef4444" : a.drift_pct < 0 ? "#10b981" : "#6b7280"} />
+                        <Cell
+                          key={i}
+                          fill={
+                            a.drift_pct > 0 ? "#ef4444" : a.drift_pct < 0 ? "#10b981" : "#6b7280"
+                          }
+                        />
                       ))}
                     </Bar>
                   </BarChart>
@@ -195,7 +256,7 @@ export function Rebalancer({ symbols }: Props) {
                           "flex items-center gap-3 rounded-xl border p-3",
                           t.action === "BUY"
                             ? "border-emerald-500/20 bg-emerald-500/5"
-                            : "border-red-500/20 bg-red-500/5"
+                            : "border-red-500/20 bg-red-500/5",
                         )}
                       >
                         {t.action === "BUY" ? (
@@ -205,10 +266,14 @@ export function Rebalancer({ symbols }: Props) {
                         )}
                         <div className="flex-1">
                           <span className="text-sm font-semibold text-ink-100">{t.symbol}</span>
-                          <span className={cn(
-                            "ml-2 rounded px-1.5 py-0.5 text-[10px] font-semibold",
-                            t.action === "BUY" ? "bg-emerald-500/20 text-emerald-300" : "bg-red-500/20 text-red-300"
-                          )}>
+                          <span
+                            className={cn(
+                              "ml-2 rounded px-1.5 py-0.5 text-[10px] font-semibold",
+                              t.action === "BUY"
+                                ? "bg-emerald-500/20 text-emerald-300"
+                                : "bg-red-500/20 text-red-300",
+                            )}
+                          >
                             {t.action}
                           </span>
                         </div>
@@ -245,23 +310,41 @@ export function Rebalancer({ symbols }: Props) {
                     {data.assets.map((a: any) => (
                       <tr key={a.symbol} className="border-b border-white/5">
                         <td className="py-2 font-medium text-ink-200">{a.symbol}</td>
-                        <td className="py-2 text-right text-ink-300">{money(a.price, a.currency ?? a.symbol)}</td>
+                        <td className="py-2 text-right text-ink-300">
+                          {money(a.price, a.currency ?? a.symbol)}
+                        </td>
                         <td className="py-2 text-right text-ink-300">{a.target_weight}%</td>
                         <td className="py-2 text-right text-ink-300">{a.current_weight}%</td>
-                        <td className={cn("py-2 text-right font-medium",
-                          a.drift_pct > 2 ? "text-red-400" : a.drift_pct < -2 ? "text-emerald-400" : "text-ink-400"
-                        )}>
-                          {a.drift_pct > 0 ? "+" : ""}{a.drift_pct}%
+                        <td
+                          className={cn(
+                            "py-2 text-right font-medium",
+                            a.drift_pct > 2
+                              ? "text-red-400"
+                              : a.drift_pct < -2
+                                ? "text-emerald-400"
+                                : "text-ink-400",
+                          )}
+                        >
+                          {a.drift_pct > 0 ? "+" : ""}
+                          {a.drift_pct}%
                         </td>
-                        <td className="py-2 text-right text-ink-300">${a.target_value?.toFixed(0)}</td>
-                        <td className="py-2 text-right text-ink-300">${a.current_value?.toFixed(0)}</td>
+                        <td className="py-2 text-right text-ink-300">
+                          ${a.target_value?.toFixed(0)}
+                        </td>
+                        <td className="py-2 text-right text-ink-300">
+                          ${a.current_value?.toFixed(0)}
+                        </td>
                         <td className="py-2 text-center">
-                          <span className={cn(
-                            "rounded px-1.5 py-0.5 text-[10px] font-semibold",
-                            a.action === "BUY" ? "bg-emerald-500/20 text-emerald-300"
-                              : a.action === "SELL" ? "bg-red-500/20 text-red-300"
-                              : "bg-white/10 text-ink-400"
-                          )}>
+                          <span
+                            className={cn(
+                              "rounded px-1.5 py-0.5 text-[10px] font-semibold",
+                              a.action === "BUY"
+                                ? "bg-emerald-500/20 text-emerald-300"
+                                : a.action === "SELL"
+                                  ? "bg-red-500/20 text-red-300"
+                                  : "bg-white/10 text-ink-400",
+                            )}
+                          >
                             {a.action}
                           </span>
                         </td>
@@ -278,8 +361,16 @@ export function Rebalancer({ symbols }: Props) {
   );
 }
 
-function SummaryCard({ label, value, icon: Icon, color }: {
-  label: string; value: string; icon: any; color: string;
+function SummaryCard({
+  label,
+  value,
+  icon: Icon,
+  color,
+}: {
+  label: string;
+  value: string;
+  icon: any;
+  color: string;
 }) {
   const colors: Record<string, string> = {
     emerald: "text-emerald-400 bg-emerald-500/15",

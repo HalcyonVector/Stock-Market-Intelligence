@@ -2,9 +2,26 @@
 import { useRef, useEffect, useState, useCallback } from "react";
 import { motion, useScroll, useTransform, useInView, AnimatePresence } from "framer-motion";
 import {
-  Activity, BarChart3, Brain, Shield, TrendingUp, Zap, LineChart,
-  Briefcase, Filter, GitCompare, FlaskConical, Bell, Target, Layers,
-  ChevronDown, ArrowRight, Sparkles, Globe, Lock, Cpu,
+  Activity,
+  BarChart3,
+  Brain,
+  Shield,
+  TrendingUp,
+  Zap,
+  LineChart,
+  Briefcase,
+  Filter,
+  GitCompare,
+  FlaskConical,
+  Bell,
+  Target,
+  Layers,
+  ChevronDown,
+  ArrowRight,
+  Sparkles,
+  Globe,
+  Lock,
+  Cpu,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -21,8 +38,13 @@ function ParticleField() {
 
     let animId: number;
     const particles: Array<{
-      x: number; y: number; vx: number; vy: number;
-      size: number; opacity: number; hue: number;
+      x: number;
+      y: number;
+      vx: number;
+      vy: number;
+      size: number;
+      opacity: number;
+      hue: number;
     }> = [];
 
     const resize = () => {
@@ -86,7 +108,10 @@ function ParticleField() {
     animate();
     // Pause while the tab is in the background; resume when it's visible.
     const onVisibility = () => {
-      if (!document.hidden && !reduceMotion) { cancelAnimationFrame(animId); animId = requestAnimationFrame(animate); }
+      if (!document.hidden && !reduceMotion) {
+        cancelAnimationFrame(animId);
+        animId = requestAnimationFrame(animate);
+      }
     };
     document.addEventListener("visibilitychange", onVisibility);
 
@@ -111,15 +136,32 @@ function GlowOrbs() {
   return (
     <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
       <div className="absolute -top-40 -left-40 h-[600px] w-[600px] rounded-full bg-crimson-600/15 blur-[140px] animate-pulse" />
-      <div className="absolute top-[20%] right-[10%] h-[400px] w-[400px] rounded-full bg-crimson-700/10 blur-[120px] animate-pulse" style={{ animationDelay: "1.5s" }} />
-      <div className="absolute top-[50%] -left-20 h-[350px] w-[350px] rounded-full bg-red-900/10 blur-[100px] animate-pulse" style={{ animationDelay: "3s" }} />
-      <div className="absolute -bottom-40 left-1/3 h-[450px] w-[450px] rounded-full bg-crimson-800/8 blur-[110px] animate-pulse" style={{ animationDelay: "4s" }} />
+      <div
+        className="absolute top-[20%] right-[10%] h-[400px] w-[400px] rounded-full bg-crimson-700/10 blur-[120px] animate-pulse"
+        style={{ animationDelay: "1.5s" }}
+      />
+      <div
+        className="absolute top-[50%] -left-20 h-[350px] w-[350px] rounded-full bg-red-900/10 blur-[100px] animate-pulse"
+        style={{ animationDelay: "3s" }}
+      />
+      <div
+        className="absolute -bottom-40 left-1/3 h-[450px] w-[450px] rounded-full bg-crimson-800/8 blur-[110px] animate-pulse"
+        style={{ animationDelay: "4s" }}
+      />
     </div>
   );
 }
 
 /* ── Section wrapper with scroll animation ──────────────────────── */
-function AnimatedSection({ children, className = "", delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
+function AnimatedSection({
+  children,
+  className = "",
+  delay = 0,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  delay?: number;
+}) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 60 }}
@@ -134,7 +176,15 @@ function AnimatedSection({ children, className = "", delay = 0 }: { children: Re
 }
 
 /* ── Animated counter ────────────────────────────────────────────── */
-function Counter({ value, suffix = "", prefix = "" }: { value: number; suffix?: string; prefix?: string }) {
+function Counter({
+  value,
+  suffix = "",
+  prefix = "",
+}: {
+  value: number;
+  suffix?: string;
+  prefix?: string;
+}) {
   const [count, setCount] = useState(0);
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true });
@@ -154,59 +204,83 @@ function Counter({ value, suffix = "", prefix = "" }: { value: number; suffix?: 
     tick();
   }, [inView, value]);
 
-  return <span ref={ref}>{prefix}{count.toLocaleString()}{suffix}</span>;
+  return (
+    <span ref={ref}>
+      {prefix}
+      {count.toLocaleString()}
+      {suffix}
+    </span>
+  );
 }
 
 /* ── Feature card ────────────────────────────────────────────────── */
 const FEATURES = [
   {
-    icon: BarChart3, title: "AI Dashboard",
+    icon: BarChart3,
+    title: "AI Dashboard",
     desc: "Market overview with a fear/greed gauge, sector rotation, global cues, analyst consensus and an AI briefing",
-    color: "from-crimson-500/20 to-crimson-600/5", glow: "shadow-crimson-500/10",
+    color: "from-crimson-500/20 to-crimson-600/5",
+    glow: "shadow-crimson-500/10",
   },
   {
-    icon: Briefcase, title: "Portfolio Optimizer",
+    icon: Briefcase,
+    title: "Portfolio Optimizer",
     desc: "Mean-variance optimization, Monte Carlo simulation, efficient frontier, stress testing, and rebalancing",
-    color: "from-blue-500/20 to-blue-600/5", glow: "shadow-blue-500/10",
+    color: "from-blue-500/20 to-blue-600/5",
+    glow: "shadow-blue-500/10",
   },
   {
-    icon: Brain, title: "AI Deep Research",
+    icon: Brain,
+    title: "AI Deep Research",
     desc: "LLM-written stock analysis that combines technicals, fundamentals, sentiment and news",
-    color: "from-purple-500/20 to-purple-600/5", glow: "shadow-purple-500/10",
+    color: "from-purple-500/20 to-purple-600/5",
+    glow: "shadow-purple-500/10",
   },
   {
-    icon: LineChart, title: "Technical Indicators",
+    icon: LineChart,
+    title: "Technical Indicators",
     desc: "RSI, MACD, Bollinger Bands, Stochastic, ATR, OBV with interactive multi-timeframe charts",
-    color: "from-emerald-500/20 to-emerald-600/5", glow: "shadow-emerald-500/10",
+    color: "from-emerald-500/20 to-emerald-600/5",
+    glow: "shadow-emerald-500/10",
   },
   {
-    icon: Filter, title: "Smart Screener",
+    icon: Filter,
+    title: "Smart Screener",
     desc: "Filter the tracked US and Indian stocks by change, RSI, volume ratio, P/E and market cap, with presets",
-    color: "from-amber-500/20 to-amber-600/5", glow: "shadow-amber-500/10",
+    color: "from-amber-500/20 to-amber-600/5",
+    glow: "shadow-amber-500/10",
   },
   {
-    icon: FlaskConical, title: "Strategy Backtester",
+    icon: FlaskConical,
+    title: "Strategy Backtester",
     desc: "Test RSI, MACD, SMA, Bollinger strategies with equity curves, trade logs, Sharpe ratio, and alpha",
-    color: "from-pink-500/20 to-pink-600/5", glow: "shadow-pink-500/10",
+    color: "from-pink-500/20 to-pink-600/5",
+    glow: "shadow-pink-500/10",
   },
   {
-    icon: Cpu, title: "ML Price Forecast",
+    icon: Cpu,
+    title: "ML Price Forecast",
     desc: "SARIMA seasonal time-series model with 80%/95% confidence intervals (linear + Holt ensemble fallback)",
-    color: "from-cyan-500/20 to-cyan-600/5", glow: "shadow-cyan-500/10",
+    color: "from-cyan-500/20 to-cyan-600/5",
+    glow: "shadow-cyan-500/10",
   },
   {
-    icon: Shield, title: "Safe Invest Guide",
+    icon: Shield,
+    title: "Safe Invest Guide",
     desc: "Zero-loss instruments (PPF, FD, NPS, KVP), SIP calculator, goal planner, and AI advisor for beginners",
-    color: "from-green-500/20 to-green-600/5", glow: "shadow-green-500/10",
+    color: "from-green-500/20 to-green-600/5",
+    glow: "shadow-green-500/10",
   },
   {
-    icon: GitCompare, title: "Stock Comparison",
+    icon: GitCompare,
+    title: "Stock Comparison",
     desc: "Side-by-side analysis of up to 6 stocks: normalized price overlay, technicals, and fundamentals",
-    color: "from-orange-500/20 to-orange-600/5", glow: "shadow-orange-500/10",
+    color: "from-orange-500/20 to-orange-600/5",
+    glow: "shadow-orange-500/10",
   },
 ];
 
-function FeatureCard({ feature, index }: { feature: typeof FEATURES[0]; index: number }) {
+function FeatureCard({ feature, index }: { feature: (typeof FEATURES)[0]; index: number }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-50px" });
   const Icon = feature.icon;
@@ -221,7 +295,8 @@ function FeatureCard({ feature, index }: { feature: typeof FEATURES[0]; index: n
         "group relative overflow-hidden rounded-2xl border border-white/[0.06] p-5 sm:p-6",
         "bg-gradient-to-br backdrop-blur-xl transition-all duration-500",
         "hover:border-white/[0.12] hover:shadow-2xl",
-        feature.color, feature.glow
+        feature.color,
+        feature.glow,
       )}
     >
       {/* Hover glow effect */}
@@ -248,9 +323,18 @@ const STATS = [
 
 /* ── Tech stack ──────────────────────────────────────────────────── */
 const TECH = [
-  "Next.js 14", "FastAPI", "PostgreSQL", "Redis",
-  "Groq LLM", "yfinance", "scipy", "Recharts",
-  "Framer Motion", "TailwindCSS", "GitHub Actions", "Playwright",
+  "Next.js 14",
+  "FastAPI",
+  "PostgreSQL",
+  "Redis",
+  "Groq LLM",
+  "yfinance",
+  "scipy",
+  "Recharts",
+  "Framer Motion",
+  "TailwindCSS",
+  "GitHub Actions",
+  "Playwright",
 ];
 
 /* ── Main Landing Page ───────────────────────────────────────────── */
@@ -273,7 +357,9 @@ export function LandingPage({ onEnter }: { onEnter: () => void }) {
           className="mb-6 inline-flex items-center gap-2 sm:mb-8 rounded-full border border-crimson-500/20 bg-crimson-500/5 px-4 py-1.5 backdrop-blur-sm"
         >
           <Sparkles size={14} className="text-crimson-400" />
-          <span className="text-xs font-medium text-crimson-300">AI-Powered Market Intelligence</span>
+          <span className="text-xs font-medium text-crimson-300">
+            AI-Powered Market Intelligence
+          </span>
         </motion.div>
 
         {/* Title */}
@@ -299,8 +385,8 @@ export function LandingPage({ onEnter }: { onEnter: () => void }) {
           transition={{ duration: 0.8, delay: 0.4 }}
           className="mt-5 max-w-2xl text-base text-white/50 sm:mt-6 sm:text-lg md:text-xl"
         >
-          A study of US and Indian stocks you can explore: how the two markets moved over the
-          past year, AI research, portfolio and strategy testing, and a safe investment guide.
+          A study of US and Indian stocks you can explore: how the two markets moved over the past
+          year, AI research, portfolio and strategy testing, and a safe investment guide.
         </motion.p>
 
         {/* CTA Buttons */}

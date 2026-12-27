@@ -10,7 +10,11 @@ let tokenPromise: Promise<string> | null = null;
 
 function readStoredToken(): string | null {
   if (TOKEN) return TOKEN;
-  try { TOKEN = window.localStorage.getItem(TOKEN_KEY); } catch { /* private mode */ }
+  try {
+    TOKEN = window.localStorage.getItem(TOKEN_KEY);
+  } catch {
+    /* private mode */
+  }
   return TOKEN;
 }
 
@@ -19,7 +23,9 @@ function storeToken(t: string | null) {
   try {
     if (t) window.localStorage.setItem(TOKEN_KEY, t);
     else window.localStorage.removeItem(TOKEN_KEY);
-  } catch { /* private mode: token lives for this tab only */ }
+  } catch {
+    /* private mode: token lives for this tab only */
+  }
 }
 
 /** True once this browser has an identity (i.e. has used a personal feature). */
@@ -38,14 +44,20 @@ async function ensureToken(): Promise<string> {
         storeToken(access_token);
         return access_token as string;
       })
-      .finally(() => { tokenPromise = null; });
+      .finally(() => {
+        tokenPromise = null;
+      });
   }
   return tokenPromise;
 }
 
 /** Thrown for non-2xx responses so callers can branch on status. */
 export class ApiError extends Error {
-  constructor(public path: string, public status: number, public detail?: string) {
+  constructor(
+    public path: string,
+    public status: number,
+    public detail?: string,
+  ) {
     super(detail || `API ${path} -> ${status}`);
   }
 }
@@ -54,7 +66,9 @@ async function req<T>(path: string, init: RequestInit = {}, authed = false): Pro
   // Only user-scoped calls carry a token. Public market-data requests stay
   // header-free so Vercel's edge cache can share them across visitors.
   const doFetch = async () => {
-    const auth: Record<string, string> = authed ? { Authorization: `Bearer ${await ensureToken()}` } : {};
+    const auth: Record<string, string> = authed
+      ? { Authorization: `Bearer ${await ensureToken()}` }
+      : {};
     return fetch(`${BASE}${path}`, {
       ...init,
       headers: { "Content-Type": "application/json", ...auth, ...(init.headers || {}) },
@@ -71,7 +85,9 @@ async function req<T>(path: string, init: RequestInit = {}, authed = false): Pro
     try {
       const body = await res.json();
       if (typeof body?.detail === "string") detail = body.detail;
-    } catch { /* non-JSON error body */ }
+    } catch {
+      /* non-JSON error body */
+    }
     throw new ApiError(path, res.status, detail);
   }
   if (res.status === 204) return undefined as T;
@@ -90,7 +106,11 @@ export async function redeemTransferCode(code: string): Promise<string> {
   });
   if (!res.ok) {
     let detail: string | undefined;
-    try { detail = (await res.json())?.detail; } catch { /* ignore */ }
+    try {
+      detail = (await res.json())?.detail;
+    } catch {
+      /* ignore */
+    }
     throw new ApiError("/auth/transfer/redeem", res.status, detail);
   }
   const { access_token, user_id } = await res.json();
@@ -139,7 +159,13 @@ export const api = {
   backtest: (symbol: string, strategy: string, params?: any, capital?: number, lookback?: number) =>
     req<any>("/backtest", {
       method: "POST",
-      body: JSON.stringify({ symbol, strategy, params, initial_capital: capital ?? 10000, lookback: lookback ?? 365 }),
+      body: JSON.stringify({
+        symbol,
+        strategy,
+        params,
+        initial_capital: capital ?? 10000,
+        lookback: lookback ?? 365,
+      }),
     }),
   screener: (filters: Record<string, any>) => {
     const params = new URLSearchParams();
@@ -155,10 +181,18 @@ export const api = {
     user.send<any>("/portfolio/saved", "POST", { name, symbols, weights }),
   deletePortfolio: (name: string) =>
     user.send<void>(`/portfolio/saved/${encodeURIComponent(name)}`, "DELETE"),
-  rebalance: (symbols: string[], targetWeights: Record<string, number>, portfolioValue: number = 100000) =>
+  rebalance: (
+    symbols: string[],
+    targetWeights: Record<string, number>,
+    portfolioValue: number = 100000,
+  ) =>
     req<any>("/portfolio/rebalance", {
       method: "POST",
-      body: JSON.stringify({ symbols, target_weights: targetWeights, portfolio_value: portfolioValue }),
+      body: JSON.stringify({
+        symbols,
+        target_weights: targetWeights,
+        portfolio_value: portfolioValue,
+      }),
     }),
 
   // --- Safe Invest ---
@@ -173,10 +207,22 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ question, ...context }),
     }),
-  investAllocate: (totalMonthly: number, allocations: Array<{instrument_id: string; pct: number}>, years: number, country = "IN", lumpSum = 0) =>
+  investAllocate: (
+    totalMonthly: number,
+    allocations: Array<{ instrument_id: string; pct: number }>,
+    years: number,
+    country = "IN",
+    lumpSum = 0,
+  ) =>
     req<any>("/invest/allocate", {
       method: "POST",
-      body: JSON.stringify({ total_monthly: totalMonthly, allocations, years, country, lump_sum: lumpSum }),
+      body: JSON.stringify({
+        total_monthly: totalMonthly,
+        allocations,
+        years,
+        country,
+        lump_sum: lumpSum,
+      }),
     }),
 
   // --- Alerts ---
@@ -191,10 +237,17 @@ export const api = {
   transferCode: () => user.send<{ code: string; expires_in: number }>("/auth/transfer", "POST"),
 
   // --- Mutual funds (India, AMFI NAVs) and broker holdings ---
-  mfSearch: (q: string) => get<Array<{ code: number; name: string }>>(`/invest/mf/search?q=${encodeURIComponent(q)}`),
+  mfSearch: (q: string) =>
+    get<Array<{ code: number; name: string }>>(`/invest/mf/search?q=${encodeURIComponent(q)}`),
   mfScheme: (code: number) => get<any>(`/invest/mf/${code}`),
-  holdingsValue: (market: "IN" | "US", holdings: Array<{ symbol: string; quantity: number; avg_cost: number }>) =>
-    req<any>("/portfolio/holdings/value", { method: "POST", body: JSON.stringify({ market, holdings }) }),
+  holdingsValue: (
+    market: "IN" | "US",
+    holdings: Array<{ symbol: string; quantity: number; avg_cost: number }>,
+  ) =>
+    req<any>("/portfolio/holdings/value", {
+      method: "POST",
+      body: JSON.stringify({ market, holdings }),
+    }),
 
   // --- Watchlists ---
   watchlists: () => user.get<any[]>("/watchlists"),
@@ -215,9 +268,11 @@ export const api = {
   paperHistory: () => user.get<any>("/paper/history"),
 
   // --- Web Push (alerts with the site closed) ---
-  pushStatus: () => user.get<{ enabled: boolean; public_key: string | null; devices: number }>("/alerts/push"),
+  pushStatus: () =>
+    user.get<{ enabled: boolean; public_key: string | null; devices: number }>("/alerts/push"),
   pushSubscribe: (sub: PushSubscriptionJSON) => user.send<any>("/alerts/push", "POST", sub),
-  pushUnsubscribe: (endpoint: string) => user.send<any>("/alerts/push/unsubscribe", "POST", { endpoint }),
+  pushUnsubscribe: (endpoint: string) =>
+    user.send<any>("/alerts/push/unsubscribe", "POST", { endpoint }),
   pushTest: () => user.send<{ sent: number }>("/alerts/push/test", "POST"),
 };
 

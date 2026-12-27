@@ -34,10 +34,21 @@ for (const [path, heading] of PAGES) {
 
 test("no page scrolls sideways on a phone @phone", async ({ page, isMobile }) => {
   test.skip(!isMobile, "phone-only check");
-  for (const path of ["/", "/heatmap", "/screener", "/study", "/stock/AAPL", "/invest", "/learn", "/watchlists"]) {
+  for (const path of [
+    "/",
+    "/heatmap",
+    "/screener",
+    "/study",
+    "/stock/AAPL",
+    "/invest",
+    "/learn",
+    "/watchlists",
+  ]) {
     await open(page, path);
     await page.waitForLoadState("networkidle").catch(() => {});
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
     expect(overflow, `${path} is wider than the screen`).toBeLessThanOrEqual(1);
   }
 });
@@ -54,7 +65,10 @@ test("phone tab bar, More drawer and folded cards @phone", async ({ page, isMobi
   await expect(page.getByRole("button", { name: /Show less/ }).first()).toBeVisible();
   // Every page is reachable from More.
   await tabs.getByRole("button", { name: "All pages" }).click();
-  await page.getByRole("dialog", { name: "Navigation" }).getByRole("link", { name: "Compare Stocks" }).click();
+  await page
+    .getByRole("dialog", { name: "Navigation" })
+    .getByRole("link", { name: "Compare Stocks" })
+    .click();
   await expect(page).toHaveURL(/\/compare/);
 });
 
@@ -109,11 +123,13 @@ test("broker CSV import parses a Zerodha-style file", async ({ page }) => {
   const csv = [
     "Instrument,Qty.,Avg. cost,LTP,Cur. val,P&L",
     "RELIANCE,10,1200.5,1400,14000,1995",
-    "\"INFY\",5,\"1,450.00\",1500,7500,250",
+    '"INFY",5,"1,450.00",1500,7500,250',
     "IDEA-EQ,100,8.2,9,900,80",
     "Total,,,,22400,",
   ].join("\n");
-  await page.locator('input[type="file"]').setInputFiles({ name: "holdings.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles({ name: "holdings.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
   for (const sym of ["RELIANCE", "INFY", "IDEA"]) {
     await expect(page.locator("td", { hasText: sym }).first()).toBeVisible();
   }
@@ -126,11 +142,13 @@ test("mutual fund transaction file is read in the browser", async ({ page }) => 
   await page.getByRole("button", { name: "My Mutual Funds" }).click();
   const csv = [
     "Date,Scheme Name,Transaction Type,Amount,Units",
-    "05-Jan-2024,Parag Parikh Flexi Cap Fund - Direct Plan - Growth,SIP Purchase,\"5,000.00\",70.123",
+    '05-Jan-2024,Parag Parikh Flexi Cap Fund - Direct Plan - Growth,SIP Purchase,"5,000.00",70.123',
     "05-Feb-2024,Parag Parikh Flexi Cap Fund - Direct Plan - Growth,SIP Purchase,5000,68.917",
     "10-Jun-2024,Parag Parikh Flexi Cap Fund - Direct Plan - Growth,Redemption,3000,40",
   ].join("\n");
-  await page.locator('input[aria-label="Transaction file"]').setInputFiles({ name: "txns.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+  await page
+    .locator('input[aria-label="Transaction file"]')
+    .setInputFiles({ name: "txns.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
   await expect(page.getByText("₹10,000").first()).toBeVisible();
   await expect(page.getByText("₹3,000").first()).toBeVisible();
   await expect(page.getByText(/3 transactions since Jan 2024 · 99.04 units/)).toBeVisible();
@@ -153,7 +171,9 @@ test("screener lists the stocks that match", async ({ page }) => {
   await open(page, "/screener");
   await page.getByRole("button", { name: "Screen", exact: true }).click();
   // No filters set: every stock comes back (the first run builds the table).
-  await expect(page.getByRole("heading", { name: /Results \([1-9]\d* of \d+ stocks\)/ })).toBeVisible({ timeout: 45_000 });
+  await expect(
+    page.getByRole("heading", { name: /Results \([1-9]\d* of \d+ stocks\)/ }),
+  ).toBeVisible({ timeout: 45_000 });
   const all = await page.locator("tbody tr").count();
   await page.getByLabel("Sector").selectOption("Energy");
   await page.getByRole("button", { name: "Screen", exact: true }).click();

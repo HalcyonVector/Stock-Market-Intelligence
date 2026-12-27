@@ -36,8 +36,12 @@ export default function HeatmapPage() {
     return (
       <div className="flex h-[60vh] flex-col items-center justify-center gap-3 text-center">
         <p className="text-sm text-ink-400">Couldn&apos;t load the heatmap right now.</p>
-        <button onClick={() => refetch()}
-          className="rounded-lg border border-white/10 px-4 py-1.5 text-sm text-ink-300 hover:bg-white/5">Retry</button>
+        <button
+          onClick={() => refetch()}
+          className="rounded-lg border border-white/10 px-4 py-1.5 text-sm text-ink-300 hover:bg-white/5"
+        >
+          Retry
+        </button>
       </div>
     );
   }
@@ -58,11 +62,12 @@ export default function HeatmapPage() {
   });
 
   const totalCap = sectorNames.reduce(
-    (s, sec) => s + sectors[sec].reduce((ss: number, x: any) => ss + (x.market_cap || 0), 0), 0
+    (s, sec) => s + sectors[sec].reduce((ss: number, x: any) => ss + (x.market_cap || 0), 0),
+    0,
   );
 
   const maxSingleCap = Math.max(
-    ...sectorNames.flatMap((s) => sectors[s].map((x: any) => x.market_cap || 0))
+    ...sectorNames.flatMap((s) => sectors[s].map((x: any) => x.market_cap || 0)),
   );
 
   return (
@@ -93,21 +98,30 @@ export default function HeatmapPage() {
           const stocks = sectors[sector];
           const sectorCap = stocks.reduce((s: number, x: any) => s + (x.market_cap || 0), 0);
           const sectorPct = totalCap > 0 ? (sectorCap / totalCap) * 100 : 0;
-          const avgChange = stocks.reduce((s: number, x: any) => s + (x.change_pct || 0), 0) / stocks.length;
+          const avgChange =
+            stocks.reduce((s: number, x: any) => s + (x.change_pct || 0), 0) / stocks.length;
 
           return (
-            <div key={sector} className="rounded-xl border border-white/5 bg-white/[0.01] overflow-hidden">
+            <div
+              key={sector}
+              className="rounded-xl border border-white/5 bg-white/[0.01] overflow-hidden"
+            >
               <div className="flex items-center justify-between border-b border-white/5 px-3 py-1.5">
                 <span className="text-xs font-medium text-ink-100">{sector}</span>
-                <span className={cn("text-[10px] font-mono",
-                  avgChange >= 0 ? "text-emerald-400" : "text-crimson-400"
-                )}>
-                  {avgChange >= 0 ? "+" : ""}{avgChange.toFixed(2)}% · {stocks.length} stocks · {sectorPct.toFixed(0)}%
+                <span
+                  className={cn(
+                    "text-[10px] font-mono",
+                    avgChange >= 0 ? "text-emerald-400" : "text-crimson-400",
+                  )}
+                >
+                  {avgChange >= 0 ? "+" : ""}
+                  {avgChange.toFixed(2)}% · {stocks.length} stocks · {sectorPct.toFixed(0)}%
                 </span>
               </div>
               <div className="flex flex-wrap gap-[2px] p-[2px]">
                 {stocks.map((stock: any) => {
-                  const weight = sectorCap > 0 ? (stock.market_cap || 0) / sectorCap : 1 / stocks.length;
+                  const weight =
+                    sectorCap > 0 ? (stock.market_cap || 0) / sectorCap : 1 / stocks.length;
                   // Min width based on weight, with a floor
                   const widthPct = Math.max(4, weight * 100);
 
@@ -117,7 +131,7 @@ export default function HeatmapPage() {
                       href={`/stock/${stock.symbol}`}
                       className={cn(
                         "group relative flex flex-col items-center justify-center rounded-md p-1.5 transition-all hover:ring-1 hover:ring-white/20",
-                        getColor(stock.change_pct)
+                        getColor(stock.change_pct),
                       )}
                       style={{
                         flexBasis: `${widthPct}%`,
@@ -127,17 +141,24 @@ export default function HeatmapPage() {
                         minWidth: 64,
                       }}
                     >
-                      <span className={cn("font-mono leading-tight text-white/90", getTextSize(stock.market_cap, maxSingleCap))}>
+                      <span
+                        className={cn(
+                          "font-mono leading-tight text-white/90",
+                          getTextSize(stock.market_cap, maxSingleCap),
+                        )}
+                      >
                         {stock.symbol}
                       </span>
                       <span className="text-[9px] font-mono text-white/70">
-                        {stock.change_pct >= 0 ? "+" : ""}{stock.change_pct.toFixed(2)}%
+                        {stock.change_pct >= 0 ? "+" : ""}
+                        {stock.change_pct.toFixed(2)}%
                       </span>
                       {/* Tooltip on hover */}
                       <div className="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 rounded-lg border border-white/10 bg-base-950/95 px-2.5 py-1.5 text-[10px] opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10">
                         <p className="font-medium text-ink-100">{stock.name}</p>
                         <p className="text-ink-500">
-                          ${stock.price?.toFixed(2)} · ${((stock.market_cap || 0) / 1e9).toFixed(0)}B
+                          ${stock.price?.toFixed(2)} · ${((stock.market_cap || 0) / 1e9).toFixed(0)}
+                          B
                         </p>
                       </div>
                     </Link>

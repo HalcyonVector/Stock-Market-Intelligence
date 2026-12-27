@@ -1,7 +1,14 @@
 "use client";
 import {
-  ScatterChart, Scatter, XAxis, YAxis, Tooltip, ResponsiveContainer,
-  ZAxis, Cell, ReferenceDot,
+  ScatterChart,
+  Scatter,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+  ZAxis,
+  Cell,
+  ReferenceDot,
 } from "recharts";
 import { BentoCard } from "@/components/ui/BentoCard";
 
@@ -58,26 +65,49 @@ export function EfficientFrontier({ frontier, strategies }: Props) {
   }));
 
   return (
-    <BentoCard span="col-span-12 lg:col-span-8" title="Efficient Frontier"
-      subtitle={`${frontier.cloud.returns.length.toLocaleString()} simulated portfolios · optimizer-traced curve`}>
+    <BentoCard
+      span="col-span-12 lg:col-span-8"
+      title="Efficient Frontier"
+      subtitle={`${frontier.cloud.returns.length.toLocaleString()} simulated portfolios · optimizer-traced curve`}
+    >
       <ResponsiveContainer width="100%" height={380}>
         <ScatterChart margin={{ top: 10, right: 30, bottom: 30, left: 20 }}>
           <XAxis
-            dataKey="risk" type="number" name="Risk"
+            dataKey="risk"
+            type="number"
+            name="Risk"
             tick={{ fill: "#8a7479", fontSize: 10 }}
-            label={{ value: "Annualized Volatility (%)", position: "bottom", fill: "#8a7479", fontSize: 10, dy: 15 }}
+            label={{
+              value: "Annualized Volatility (%)",
+              position: "bottom",
+              fill: "#8a7479",
+              fontSize: 10,
+              dy: 15,
+            }}
           />
           <YAxis
-            dataKey="ret" type="number" name="Return"
+            dataKey="ret"
+            type="number"
+            name="Return"
             tick={{ fill: "#8a7479", fontSize: 10 }}
-            label={{ value: "Annualized Return (%)", angle: -90, position: "left", fill: "#8a7479", fontSize: 10, dx: -10 }}
+            label={{
+              value: "Annualized Return (%)",
+              angle: -90,
+              position: "left",
+              fill: "#8a7479",
+              fontSize: 10,
+              dx: -10,
+            }}
           />
           <ZAxis dataKey="sharpe" range={[6, 6]} />
           <Tooltip
             cursor={{ strokeDasharray: "3 3", stroke: "rgba(255,255,255,0.1)" }}
             contentStyle={{
-              background: "rgba(10,5,6,0.95)", border: "1px solid rgba(255,255,255,0.1)",
-              borderRadius: 12, fontSize: 11, padding: "8px 12px",
+              background: "rgba(10,5,6,0.95)",
+              border: "1px solid rgba(255,255,255,0.1)",
+              borderRadius: 12,
+              fontSize: 11,
+              padding: "8px 12px",
             }}
             formatter={(val: number, name: string) => [
               name === "sharpe" ? val.toFixed(3) : `${val.toFixed(2)}%`,
@@ -91,7 +121,12 @@ export function EfficientFrontier({ frontier, strategies }: Props) {
             ))}
           </Scatter>
           {/* Efficient frontier curve */}
-          <Scatter data={curve} isAnimationActive={false} name="Frontier" line={{ stroke: "#ff3b5c", strokeWidth: 2 }}>
+          <Scatter
+            data={curve}
+            isAnimationActive={false}
+            name="Frontier"
+            line={{ stroke: "#ff3b5c", strokeWidth: 2 }}
+          >
             {curve.map((_, i) => (
               <Cell key={i} fill="#ff3b5c" fillOpacity={0.8} r={2} />
             ))}
@@ -99,8 +134,13 @@ export function EfficientFrontier({ frontier, strategies }: Props) {
           {/* Strategy markers */}
           {markers.map((m) => (
             <ReferenceDot
-              key={m.key} x={m.risk} y={m.ret}
-              r={6} fill={m.color} stroke="#fff" strokeWidth={1.5}
+              key={m.key}
+              x={m.risk}
+              y={m.ret}
+              r={6}
+              fill={m.color}
+              stroke="#fff"
+              strokeWidth={1.5}
               label={{ value: "", position: "top" }}
             />
           ))}

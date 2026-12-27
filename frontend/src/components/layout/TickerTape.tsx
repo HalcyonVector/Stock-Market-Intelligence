@@ -11,11 +11,7 @@ export function TickerTape() {
     queryFn: () => api.movers(market),
   });
 
-  const tickers = [
-    ...(data?.gainers ?? []),
-    ...(data?.losers ?? []),
-    ...(data?.most_active ?? []),
-  ];
+  const tickers = [...(data?.gainers ?? []), ...(data?.losers ?? []), ...(data?.most_active ?? [])];
 
   // Dedupe by symbol
   const seen = new Set<string>();
@@ -34,15 +30,10 @@ export function TickerTape() {
     <div className="relative z-40 overflow-hidden border-b border-white/5 bg-base-950/80 backdrop-blur-xl">
       <div className="ticker-scroll flex whitespace-nowrap py-1.5">
         {items.map((t, i) => (
-          <span
-            key={`${t.symbol}-${i}`}
-            className="inline-flex items-center gap-2 px-4 text-xs"
-          >
+          <span key={`${t.symbol}-${i}`} className="inline-flex items-center gap-2 px-4 text-xs">
             <span className="font-mono font-medium text-ink-100">{t.symbol}</span>
             <span className="text-ink-500">{money(t.price, t.currency ?? t.symbol)}</span>
-            <span className={cn("font-mono", changeColor(t.change_pct))}>
-              {pct(t.change_pct)}
-            </span>
+            <span className={cn("font-mono", changeColor(t.change_pct))}>{pct(t.change_pct)}</span>
             <span className="text-ink-700">|</span>
           </span>
         ))}

@@ -3,8 +3,18 @@ import { heightBySpan, type CardSpec } from "./layout";
 /* Natural card heights (px), measured on the live site with real data at a
  * 1440px-wide window (a span of 4 is ~380px wide, 7 is ~690px). Lists use the
  * height of their usual row count; they scroll if their row is shorter. */
-const spec = (id: string, w: number, kind: CardSpec["kind"], points: Record<number, number>, min?: number): CardSpec => ({
-  id, w, kind, min, h: heightBySpan(points),
+const spec = (
+  id: string,
+  w: number,
+  kind: CardSpec["kind"],
+  points: Record<number, number>,
+  min?: number,
+): CardSpec => ({
+  id,
+  w,
+  kind,
+  min,
+  h: heightBySpan(points),
 });
 
 export const CARD_SPECS: Record<string, CardSpec> = {

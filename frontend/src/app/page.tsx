@@ -12,14 +12,22 @@ export default function Home() {
 
   useEffect(() => {
     let seen = false;
-    try { seen = localStorage.getItem(SEEN_KEY) === "1"; } catch { /* private mode */ }
+    try {
+      seen = localStorage.getItem(SEEN_KEY) === "1";
+    } catch {
+      /* private mode */
+    }
     // ?welcome forces the landing page (linked from nowhere, handy for demos)
     if (new URLSearchParams(window.location.search).has("welcome")) seen = false;
     setShowLanding(!seen);
   }, []);
 
   const handleEnter = () => {
-    try { localStorage.setItem(SEEN_KEY, "1"); } catch { /* ignore */ }
+    try {
+      localStorage.setItem(SEEN_KEY, "1");
+    } catch {
+      /* ignore */
+    }
     setShowLanding(false);
   };
 
@@ -36,7 +44,10 @@ export default function Home() {
             exit={{ opacity: 0, scale: 0.95, filter: "blur(10px)" }}
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
             className="fixed inset-0 z-[100] overflow-y-auto"
-            style={{ background: "linear-gradient(180deg, #3d1018 0%, #2a0d12 15%, #1a0a0e 35%, #120709 55%, #0a0506 80%, #060304 100%)" }}
+            style={{
+              background:
+                "linear-gradient(180deg, #3d1018 0%, #2a0d12 15%, #1a0a0e 35%, #120709 55%, #0a0506 80%, #060304 100%)",
+            }}
           >
             <LandingPage onEnter={handleEnter} />
           </motion.div>

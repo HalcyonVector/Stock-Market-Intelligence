@@ -6,10 +6,15 @@ export type PushSupport = "supported" | "unsupported" | "needs-install";
 
 export function pushSupport(): PushSupport {
   if (typeof window === "undefined") return "unsupported";
-  const hasApis = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  const hasApis =
+    "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
   // iOS/iPadOS only allow Web Push for sites added to the Home Screen.
-  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  const standalone = window.matchMedia?.("(display-mode: standalone)").matches || (navigator as any).standalone === true;
+  const ios =
+    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const standalone =
+    window.matchMedia?.("(display-mode: standalone)").matches ||
+    (navigator as any).standalone === true;
   if (ios && !standalone) return "needs-install";
   return hasApis ? "supported" : "unsupported";
 }
@@ -37,7 +42,8 @@ export async function currentSubscription(): Promise<PushSubscription | null> {
 /** Ask permission, subscribe this browser and register it with the API. */
 export async function enablePush(publicKey: string): Promise<void> {
   const permission = await Notification.requestPermission();
-  if (permission !== "granted") throw new Error("Notifications are blocked for this site in your browser settings.");
+  if (permission !== "granted")
+    throw new Error("Notifications are blocked for this site in your browser settings.");
   const reg = await registerServiceWorker();
   if (!reg) throw new Error("This browser can't run the notification worker.");
   await navigator.serviceWorker.ready;
@@ -54,5 +60,9 @@ export async function enablePush(publicKey: string): Promise<void> {
 export async function disablePush(): Promise<void> {
   const sub = await currentSubscription();
   if (!sub) return;
-  try { await api.pushUnsubscribe(sub.endpoint); } finally { await sub.unsubscribe(); }
+  try {
+    await api.pushUnsubscribe(sub.endpoint);
+  } finally {
+    await sub.unsubscribe();
+  }
 }

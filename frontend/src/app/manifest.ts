@@ -6,7 +6,8 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "StockIntel: Stock Discovery & Intelligence",
     short_name: "StockIntel",
-    description: "Market dashboards, watchlists, price alerts and safe-investing tools. Educational use only.",
+    description:
+      "Market dashboards, watchlists, price alerts and safe-investing tools. Educational use only.",
     start_url: "/",
     scope: "/",
     display: "standalone",
@@ -15,7 +16,12 @@ export default function manifest(): MetadataRoute.Manifest {
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      {
+        src: "/icons/icon-maskable-512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "maskable",
+      },
     ],
     shortcuts: [
       { name: "Watchlists", url: "/watchlists" },

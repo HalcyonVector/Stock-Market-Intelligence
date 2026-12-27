@@ -9,19 +9,30 @@ import { BentoCard } from "@/components/ui/BentoCard";
 import { cn } from "@/lib/utils";
 
 function sentimentBadge(score: number) {
-  if (score > 0.15) return { label: "Bullish", cls: "bg-emerald-500/15 text-emerald-300 ring-emerald-500/20" };
-  if (score < -0.15) return { label: "Bearish", cls: "bg-crimson-600/15 text-crimson-300 ring-crimson-500/20" };
+  if (score > 0.15)
+    return { label: "Bullish", cls: "bg-emerald-500/15 text-emerald-300 ring-emerald-500/20" };
+  if (score < -0.15)
+    return { label: "Bearish", cls: "bg-crimson-600/15 text-crimson-300 ring-crimson-500/20" };
   return { label: "Neutral", cls: "bg-white/5 text-ink-300 ring-white/10" };
 }
 
 export function SentimentTrends() {
   const market = useMarket();
-  const { data, dataUpdatedAt, isError, refetch } = useQuery({ queryKey: ["trending", market], queryFn: () => api.trending(market) });
-  const sorted = [...(data ?? [])].sort((a: any, b: any) => (b.mention_volume ?? 0) - (a.mention_volume ?? 0));
-  const maxVolume = sorted.length > 0 ? Math.max(...sorted.map((r: any) => r.mention_volume ?? 0)) : 1;
+  const { data, dataUpdatedAt, isError, refetch } = useQuery({
+    queryKey: ["trending", market],
+    queryFn: () => api.trending(market),
+  });
+  const sorted = [...(data ?? [])].sort(
+    (a: any, b: any) => (b.mention_volume ?? 0) - (a.mention_volume ?? 0),
+  );
+  const maxVolume =
+    sorted.length > 0 ? Math.max(...sorted.map((r: any) => r.mention_volume ?? 0)) : 1;
 
   return (
-    <BentoCard error={isError && !data} onRetry={() => refetch()} updatedAt={dataUpdatedAt}
+    <BentoCard
+      error={isError && !data}
+      onRetry={() => refetch()}
+      updatedAt={dataUpdatedAt}
       span="col-span-12 lg:col-span-4"
       title="Retail Sentiment"
       subtitle="Attention & tone shifts"
@@ -61,15 +72,23 @@ export function SentimentTrends() {
                 <div className="relative flex-1">
                   <div className="h-1.5 w-full rounded-full bg-white/[0.04]">
                     <div
-                      className={cn("h-full rounded-full bg-gradient-to-r transition-all duration-500", barColor)}
+                      className={cn(
+                        "h-full rounded-full bg-gradient-to-r transition-all duration-500",
+                        barColor,
+                      )}
                       style={{ width: `${barWidth}%` }}
                     />
                   </div>
                   <span className="mt-0.5 block truncate text-[10px] tabular-nums text-ink-500">
                     {(r.mention_volume ?? 0).toLocaleString()} mentions
                     {typeof r.growth_rate === "number" && r.growth_rate !== 0 && (
-                      <span title="Change in attention vs its usual level" className={r.growth_rate > 0 ? "text-amber-300/80" : "text-ink-500"}>
-                        {" "}· {r.growth_rate > 0 ? "+" : ""}{Math.round(r.growth_rate)}%
+                      <span
+                        title="Change in attention vs its usual level"
+                        className={r.growth_rate > 0 ? "text-amber-300/80" : "text-ink-500"}
+                      >
+                        {" "}
+                        · {r.growth_rate > 0 ? "+" : ""}
+                        {Math.round(r.growth_rate)}%
                       </span>
                     )}
                   </span>
@@ -116,15 +135,24 @@ function ToneSummary({ rows }: { rows: any[] }) {
           <span>Tone across {rows.length} trending names</span>
           <span className="normal-case tracking-normal text-ink-400">{mood}</span>
         </div>
-        <div className="flex h-2 overflow-hidden rounded-full bg-white/5" aria-label={`${bull} bullish, ${neutral} neutral, ${bear} bearish`}>
+        <div
+          className="flex h-2 overflow-hidden rounded-full bg-white/5"
+          aria-label={`${bull} bullish, ${neutral} neutral, ${bear} bearish`}
+        >
           <div className="bg-emerald-500/60" style={{ width: pctOf(bull) }} />
           <div className="bg-ink-400/40" style={{ width: pctOf(neutral) }} />
           <div className="bg-crimson-500/60" style={{ width: pctOf(bear) }} />
         </div>
         <div className="mt-1 flex gap-3 text-[10px] text-ink-500">
-          <span><span className="text-emerald-300">{bull}</span> bullish</span>
-          <span><span className="text-ink-300">{neutral}</span> neutral</span>
-          <span><span className="text-crimson-300">{bear}</span> bearish</span>
+          <span>
+            <span className="text-emerald-300">{bull}</span> bullish
+          </span>
+          <span>
+            <span className="text-ink-300">{neutral}</span> neutral
+          </span>
+          <span>
+            <span className="text-crimson-300">{bear}</span> bearish
+          </span>
         </div>
       </div>
       <dl className="grid grid-cols-2 gap-2 text-[11px]">
@@ -137,14 +165,16 @@ function ToneSummary({ rows }: { rows: any[] }) {
             <dt className="text-ink-500">Fastest rising</dt>
             <dd className="font-mono text-sm text-ink-100">
               {rising.symbol}{" "}
-              <span className="text-[11px] text-amber-300/80">+{Math.round(rising.growth_rate ?? 0)}%</span>
+              <span className="text-[11px] text-amber-300/80">
+                +{Math.round(rising.growth_rate ?? 0)}%
+              </span>
             </dd>
           </div>
         )}
       </dl>
       <p className="text-[10px] leading-relaxed text-ink-500">
-        From StockTwits, Reddit and Google Trends. Only stocks with enough chatter to score are listed;
-        attention often spikes after a big move, not before it.
+        From StockTwits, Reddit and Google Trends. Only stocks with enough chatter to score are
+        listed; attention often spikes after a big move, not before it.
       </p>
     </div>
   );

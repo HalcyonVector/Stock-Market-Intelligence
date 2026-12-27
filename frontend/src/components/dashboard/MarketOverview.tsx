@@ -25,13 +25,16 @@ function formatLargeNumber(n: number): string {
 
 export function MarketOverview() {
   const market = useMarket();
-  const { data: movers } = useQuery({ queryKey: ["movers", market], queryFn: () => api.movers(market) });
-  const { data: discovery } = useQuery({ queryKey: ["discovery", market], queryFn: () => api.discovery(market) });
+  const { data: movers } = useQuery({
+    queryKey: ["movers", market],
+    queryFn: () => api.movers(market),
+  });
+  const { data: discovery } = useQuery({
+    queryKey: ["discovery", market],
+    queryFn: () => api.discovery(market),
+  });
 
-  const allQuotes = [
-    ...(movers?.gainers ?? []),
-    ...(movers?.losers ?? []),
-  ];
+  const allQuotes = [...(movers?.gainers ?? []), ...(movers?.losers ?? [])];
 
   // Deduplicate by symbol
   const seen = new Set<string>();
@@ -66,7 +69,14 @@ export function MarketOverview() {
     return () => clearInterval(id);
   }, []);
 
-  const stats: { icon: typeof Clock; label: string; value: string; sub: string; color: string; phone?: boolean }[] = [
+  const stats: {
+    icon: typeof Clock;
+    label: string;
+    value: string;
+    sub: string;
+    color: string;
+    phone?: boolean;
+  }[] = [
     {
       icon: BarChart3,
       label: "Tracked",
@@ -88,7 +98,12 @@ export function MarketOverview() {
       phone: true,
       value: `${advancers}↑ / ${decliners}↓`,
       sub: advancers > decliners ? "bullish" : advancers < decliners ? "bearish" : "neutral",
-      color: advancers > decliners ? "text-emerald-400" : advancers < decliners ? "text-crimson-400" : "text-ink-300",
+      color:
+        advancers > decliners
+          ? "text-emerald-400"
+          : advancers < decliners
+            ? "text-crimson-400"
+            : "text-ink-300",
     },
     {
       icon: TrendingUp,
@@ -107,13 +122,17 @@ export function MarketOverview() {
       color: "text-crimson-400",
     },
     // Market cap only when the quotes carry it (free sources often don't).
-    ...(totalMcap > 0 ? [{
-      icon: DollarSign,
-      label: "Mkt Cap",
-      value: "$" + formatLargeNumber(totalMcap),
-      sub: "total",
-      color: "text-ink-300",
-    }] : []),
+    ...(totalMcap > 0
+      ? [
+          {
+            icon: DollarSign,
+            label: "Mkt Cap",
+            value: "$" + formatLargeNumber(totalMcap),
+            sub: "total",
+            color: "text-ink-300",
+          },
+        ]
+      : []),
     {
       icon: Activity,
       label: "Volume",
@@ -135,12 +154,16 @@ export function MarketOverview() {
     // wider screens get the full strip.
     <div className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-2xl border border-white/5 bg-white/[0.02] px-4 py-3 backdrop-blur-xl sm:flex sm:flex-wrap sm:items-center sm:gap-6 sm:px-5">
       {stats.map((s) => (
-        <div key={s.label} className={cn("min-w-0 items-center gap-2", s.phone ? "flex" : "hidden sm:flex")}>
+        <div
+          key={s.label}
+          className={cn("min-w-0 items-center gap-2", s.phone ? "flex" : "hidden sm:flex")}
+        >
           <s.icon size={14} className="shrink-0 text-ink-500" />
           <div className="min-w-0">
             <p className="text-[10px] uppercase tracking-wider text-ink-500">{s.label}</p>
             <p className={cn("truncate font-mono text-sm font-semibold", s.color)}>
-              {s.value} <span className="block text-[10px] font-normal text-ink-500 sm:inline">{s.sub}</span>
+              {s.value}{" "}
+              <span className="block text-[10px] font-normal text-ink-500 sm:inline">{s.sub}</span>
             </p>
           </div>
         </div>

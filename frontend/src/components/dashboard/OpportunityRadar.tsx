@@ -31,7 +31,10 @@ function OpportunityRow({ r, rank }: { r: any; rank: number }) {
 
         {/* Symbol + change */}
         <div className="flex w-[92px] flex-shrink-0 flex-col">
-          <span className="truncate font-mono text-[13px] font-semibold tracking-tight text-ink-100" title={r.symbol}>
+          <span
+            className="truncate font-mono text-[13px] font-semibold tracking-tight text-ink-100"
+            title={r.symbol}
+          >
             {r.symbol}
           </span>
           <span className={cn("text-[10px] tabular-nums", changeColor(r.change_pct))}>
@@ -45,7 +48,7 @@ function OpportunityRow({ r, rank }: { r: any; rank: number }) {
             <div
               className={cn(
                 "absolute inset-y-0 left-0 rounded-full bg-gradient-to-r transition-all duration-500",
-                barColor(r.opportunity)
+                barColor(r.opportunity),
               )}
               style={{ width: `${Math.min(r.opportunity, 100)}%` }}
             />
@@ -61,11 +64,17 @@ function OpportunityRow({ r, rank }: { r: any; rank: number }) {
 
 export function OpportunityRadar() {
   const market = useMarket();
-  const { data, dataUpdatedAt, isError, refetch } = useQuery({ queryKey: ["discovery", market], queryFn: () => api.discovery(market) });
+  const { data, dataUpdatedAt, isError, refetch } = useQuery({
+    queryKey: ["discovery", market],
+    queryFn: () => api.discovery(market),
+  });
   const rows = (data ?? []).slice(0, 8);
 
   return (
-    <BentoCard error={isError && !data} onRetry={() => refetch()} updatedAt={dataUpdatedAt}
+    <BentoCard
+      error={isError && !data}
+      onRetry={() => refetch()}
+      updatedAt={dataUpdatedAt}
       span="col-span-12 lg:col-span-4"
       title="Opportunity Radar"
       subtitle="Ranked by composite score"
@@ -81,9 +90,18 @@ export function OpportunityRadar() {
         )}
       </ul>
       <div className="mt-3 flex items-center gap-3 border-t border-white/5 pt-3 text-[10px] text-ink-500">
-        <span className="flex items-center gap-1"><span className="h-1.5 w-3 rounded-full bg-emerald-400" />70+ strong</span>
-        <span className="flex items-center gap-1"><span className="h-1.5 w-3 rounded-full bg-amber-400" />45–70 mixed</span>
-        <span className="flex items-center gap-1"><span className="h-1.5 w-3 rounded-full bg-crimson-400" />&lt;45 weak</span>
+        <span className="flex items-center gap-1">
+          <span className="h-1.5 w-3 rounded-full bg-emerald-400" />
+          70+ strong
+        </span>
+        <span className="flex items-center gap-1">
+          <span className="h-1.5 w-3 rounded-full bg-amber-400" />
+          45–70 mixed
+        </span>
+        <span className="flex items-center gap-1">
+          <span className="h-1.5 w-3 rounded-full bg-crimson-400" />
+          &lt;45 weak
+        </span>
       </div>
     </BentoCard>
   );

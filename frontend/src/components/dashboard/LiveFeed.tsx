@@ -44,9 +44,7 @@ function PulseRadar() {
           transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
         />
       </div>
-      <p className="mt-4 text-xs tracking-wide text-ink-500">
-        Listening for activity...
-      </p>
+      <p className="mt-4 text-xs tracking-wide text-ink-500">Listening for activity...</p>
     </div>
   );
 }
@@ -66,15 +64,20 @@ export function LiveFeed() {
   const market = useMarket();
   // Shares the dashboard's cached movers query, so filling the card costs no
   // extra request.
-  const { data: movers } = useQuery({ queryKey: ["movers", market], queryFn: () => api.movers(market) });
+  const { data: movers } = useQuery({
+    queryKey: ["movers", market],
+    queryFn: () => api.movers(market),
+  });
   const visible = useMemo(() => {
     const seen = new Set<string>();
-    return events.filter((e) => {
-      const key = e.data.symbol ?? e.channel;
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    }).slice(0, MAX_ROWS);
+    return events
+      .filter((e) => {
+        const key = e.data.symbol ?? e.channel;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
+      .slice(0, MAX_ROWS);
   }, [events]);
 
   // When the feed is quiet, fill the card with the day's biggest movers that
@@ -147,7 +150,9 @@ export function LiveFeed() {
                       <span className="block font-mono text-sm font-bold tracking-tight text-ink-100">
                         {e.data.symbol ?? e.channel}
                       </span>
-                      <span className="block truncate text-[11px] text-ink-500">{describe(e.data)}</span>
+                      <span className="block truncate text-[11px] text-ink-500">
+                        {describe(e.data)}
+                      </span>
                     </Link>
 
                     <div className="flex shrink-0 items-center gap-2.5">
@@ -160,7 +165,8 @@ export function LiveFeed() {
                               : "bg-crimson-500/15 text-crimson-300",
                           )}
                         >
-                          {isPositive ? "+" : ""}{changePct.toFixed(2)}%
+                          {isPositive ? "+" : ""}
+                          {changePct.toFixed(2)}%
                         </span>
                       )}
                       <span className="text-[10px] tabular-nums text-ink-500">
@@ -181,14 +187,27 @@ export function LiveFeed() {
                 const up = q.change_pct >= 0;
                 const vr = q.avg_volume ? q.volume / q.avg_volume : null;
                 return (
-                  <Link key={q.symbol} href={`/stock/${q.symbol}`}
-                    className="flex items-center justify-between rounded-lg px-3 py-1.5 transition-colors hover:bg-white/[0.04]">
+                  <Link
+                    key={q.symbol}
+                    href={`/stock/${q.symbol}`}
+                    className="flex items-center justify-between rounded-lg px-3 py-1.5 transition-colors hover:bg-white/[0.04]"
+                  >
                     <span className="min-w-0">
-                      <span className="font-mono text-xs font-semibold text-ink-200">{q.symbol}</span>
-                      {vr && vr >= 1.2 && <span className="ml-2 text-[10px] text-ink-500">{vr.toFixed(1)}x vol</span>}
+                      <span className="font-mono text-xs font-semibold text-ink-200">
+                        {q.symbol}
+                      </span>
+                      {vr && vr >= 1.2 && (
+                        <span className="ml-2 text-[10px] text-ink-500">{vr.toFixed(1)}x vol</span>
+                      )}
                     </span>
-                    <span className={cn("font-mono text-[11px]", up ? "text-emerald-300" : "text-crimson-300")}>
-                      {up ? "+" : ""}{q.change_pct.toFixed(2)}%
+                    <span
+                      className={cn(
+                        "font-mono text-[11px]",
+                        up ? "text-emerald-300" : "text-crimson-300",
+                      )}
+                    >
+                      {up ? "+" : ""}
+                      {q.change_pct.toFixed(2)}%
                     </span>
                   </Link>
                 );

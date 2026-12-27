@@ -33,12 +33,19 @@ export function ServerStatus() {
         try {
           const h = await res.json();
           if (!cancelled) {
-            setSample(h?.data_mode === "mock" ? "demo" : h?.market?.mock_recent ? "fallback" : null);
+            setSample(
+              h?.data_mode === "mock" ? "demo" : h?.market?.mock_recent ? "fallback" : null,
+            );
           }
-        } catch { /* older backend: no sample info */ }
+        } catch {
+          /* older backend: no sample info */
+        }
       } catch {
         if (cancelled) return;
-        if (attempt >= 6) { setState("down"); return; }
+        if (attempt >= 6) {
+          setState("down");
+          return;
+        }
         setState("waking");
         await new Promise((r) => setTimeout(r, 5_000));
         return ping(attempt + 1);
@@ -48,11 +55,19 @@ export function ServerStatus() {
     };
 
     // Only show the banner if the first ping is slow.
-    slowTimer = setTimeout(() => { if (!cancelled) setState((s) => (s === "ok" ? "waking" : s)); }, 3_000);
+    slowTimer = setTimeout(() => {
+      if (!cancelled) setState((s) => (s === "ok" ? "waking" : s));
+    }, 3_000);
     ping(0).finally(() => clearTimeout(slowTimer));
     // Re-check the sample-data flag now and then while the tab is open.
-    const recheck = setInterval(() => { if (!document.hidden) ping(6); }, 10 * 60_000);
-    return () => { cancelled = true; clearTimeout(slowTimer); clearInterval(recheck); };
+    const recheck = setInterval(() => {
+      if (!document.hidden) ping(6);
+    }, 10 * 60_000);
+    return () => {
+      cancelled = true;
+      clearTimeout(slowTimer);
+      clearInterval(recheck);
+    };
   }, []);
 
   return (
@@ -87,12 +102,14 @@ export function ServerStatus() {
             {state === "waking" ? (
               <>
                 <Loader2 size={14} className="animate-spin" aria-hidden />
-                Waking up the server. Free hosting sleeps when idle, so this can take up to a minute.
+                Waking up the server. Free hosting sleeps when idle, so this can take up to a
+                minute.
               </>
             ) : (
               <>
                 <WifiOff size={14} aria-hidden />
-                The server isn&apos;t responding right now. Data shown may be missing or out of date.
+                The server isn&apos;t responding right now. Data shown may be missing or out of
+                date.
               </>
             )}
           </div>

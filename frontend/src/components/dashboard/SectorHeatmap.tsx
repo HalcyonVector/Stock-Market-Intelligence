@@ -8,19 +8,41 @@ import { BentoCard } from "@/components/ui/BentoCard";
 import { cn } from "@/lib/utils";
 
 function tileColor(momentum: number) {
-  if (momentum >= 60) return { border: "border-l-emerald-400", bg: "bg-emerald-500/8", text: "text-emerald-300", glow: "hover:shadow-emerald-500/10" };
-  if (momentum >= 45) return { border: "border-l-amber-400", bg: "bg-amber-500/8", text: "text-amber-300", glow: "hover:shadow-amber-500/10" };
-  return { border: "border-l-crimson-400", bg: "bg-crimson-500/8", text: "text-crimson-300", glow: "hover:shadow-crimson-500/10" };
+  if (momentum >= 60)
+    return {
+      border: "border-l-emerald-400",
+      bg: "bg-emerald-500/8",
+      text: "text-emerald-300",
+      glow: "hover:shadow-emerald-500/10",
+    };
+  if (momentum >= 45)
+    return {
+      border: "border-l-amber-400",
+      bg: "bg-amber-500/8",
+      text: "text-amber-300",
+      glow: "hover:shadow-amber-500/10",
+    };
+  return {
+    border: "border-l-crimson-400",
+    bg: "bg-crimson-500/8",
+    text: "text-crimson-300",
+    glow: "hover:shadow-crimson-500/10",
+  };
 }
-
 
 export function SectorHeatmap() {
   const market = useMarket();
-  const { data, dataUpdatedAt, isError, refetch } = useQuery({ queryKey: ["sectors", market], queryFn: () => api.sectors(market) });
+  const { data, dataUpdatedAt, isError, refetch } = useQuery({
+    queryKey: ["sectors", market],
+    queryFn: () => api.sectors(market),
+  });
   const sectors = (data ?? []).slice(0, 9);
 
   return (
-    <BentoCard error={isError && !data} onRetry={() => refetch()} updatedAt={dataUpdatedAt}
+    <BentoCard
+      error={isError && !data}
+      onRetry={() => refetch()}
+      updatedAt={dataUpdatedAt}
       span="col-span-12 lg:col-span-4"
       title="Sector Rotation"
       subtitle="Momentum score · today's average move · stocks up"
@@ -40,7 +62,9 @@ export function SectorHeatmap() {
                 "group relative rounded-xl border border-white/[0.06] border-l-[3px] p-3.5",
                 "cursor-default transition-all duration-200",
                 "hover:scale-[1.03] hover:shadow-lg",
-                c.border, c.bg, c.glow,
+                c.border,
+                c.bg,
+                c.glow,
               )}
             >
               {/* Gradient overlay */}
@@ -61,12 +85,17 @@ export function SectorHeatmap() {
                 )}
               </div>
 
-              <p className="relative mt-1 flex flex-col font-mono text-[10px] leading-tight text-ink-500"
-                title={`${s.advancers ?? 0} of ${s.constituents} stocks up today; momentum is a 0-100 score from recent price trend`}>
+              <p
+                className="relative mt-1 flex flex-col font-mono text-[10px] leading-tight text-ink-500"
+                title={`${s.advancers ?? 0} of ${s.constituents} stocks up today; momentum is a 0-100 score from recent price trend`}
+              >
                 <span className={up ? "text-emerald-300/80" : "text-crimson-300/80"}>
-                  {up ? "+" : ""}{(s.avg_change ?? 0).toFixed(2)}%
+                  {up ? "+" : ""}
+                  {(s.avg_change ?? 0).toFixed(2)}%
                 </span>
-                <span>{s.advancers ?? 0}/{s.constituents} up</span>
+                <span>
+                  {s.advancers ?? 0}/{s.constituents} up
+                </span>
               </p>
             </motion.div>
           );

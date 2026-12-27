@@ -29,12 +29,18 @@ export default function WatchlistsPage() {
 
   const createMut = useMutation({
     mutationFn: () => api.createWatchlist(newName),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["watchlists"] }); setNewName(""); },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["watchlists"] });
+      setNewName("");
+    },
   });
 
   const deleteMut = useMutation({
     mutationFn: (id: number) => api.deleteWatchlist(id),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["watchlists"] }); if (expanded) setExpanded(null); },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["watchlists"] });
+      if (expanded) setExpanded(null);
+    },
   });
 
   const addMut = useMutation({
@@ -56,7 +62,9 @@ export default function WatchlistsPage() {
   });
 
   const quotesMap: Record<string, any> = {};
-  (detail?.quotes ?? []).forEach((q: any) => { quotesMap[q.symbol] = q; });
+  (detail?.quotes ?? []).forEach((q: any) => {
+    quotesMap[q.symbol] = q;
+  });
 
   return (
     <div className="space-y-4">
@@ -73,7 +81,9 @@ export default function WatchlistsPage() {
           <input
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter" && newName.trim()) createMut.mutate(); }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && newName.trim()) createMut.mutate();
+            }}
             placeholder="Watchlist name (e.g. Tech Picks, Dividend Kings)"
             className="flex-1 rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-sm outline-none placeholder:text-ink-500 focus:border-crimson-500/40"
           />
@@ -108,12 +118,17 @@ export default function WatchlistsPage() {
               key={wl.id}
               className={cn(
                 "rounded-2xl border bg-white/[0.02] backdrop-blur-xl transition",
-                isExpanded ? "border-crimson-500/30 col-span-full" : "border-white/5 hover:border-white/10"
+                isExpanded
+                  ? "border-crimson-500/30 col-span-full"
+                  : "border-white/5 hover:border-white/10",
               )}
             >
               {/* Header */}
               <div className="flex items-center justify-between p-4">
-                <button onClick={() => setExpanded(isExpanded ? null : wl.id)} className="flex-1 text-left">
+                <button
+                  onClick={() => setExpanded(isExpanded ? null : wl.id)}
+                  className="flex-1 text-left"
+                >
                   <h3 className="font-medium text-ink-100">{wl.name}</h3>
                   <p className="text-xs text-ink-500">{wl.items.length} stocks</p>
                 </button>
@@ -137,7 +152,10 @@ export default function WatchlistsPage() {
               {!isExpanded && wl.items.length > 0 && (
                 <div className="flex flex-wrap gap-1 px-4 pb-3">
                   {wl.items.slice(0, 8).map((item: any) => (
-                    <span key={item.id} className="rounded-md border border-white/5 bg-black/20 px-2 py-0.5 font-mono text-[11px] text-ink-300">
+                    <span
+                      key={item.id}
+                      className="rounded-md border border-white/5 bg-black/20 px-2 py-0.5 font-mono text-[11px] text-ink-300"
+                    >
                       {item.symbol}
                     </span>
                   ))}
@@ -193,20 +211,38 @@ export default function WatchlistsPage() {
                           {wl.items.map((item: any) => {
                             const q = quotesMap[item.symbol];
                             return (
-                              <tr key={item.id} className="border-b border-white/[0.03] hover:bg-white/[0.02]">
+                              <tr
+                                key={item.id}
+                                className="border-b border-white/[0.03] hover:bg-white/[0.02]"
+                              >
                                 <td className="py-2">
-                                  <Link href={`/stock/${item.symbol}`} className="font-mono font-medium text-ink-100 hover:text-crimson-300 transition">
+                                  <Link
+                                    href={`/stock/${item.symbol}`}
+                                    className="font-mono font-medium text-ink-100 hover:text-crimson-300 transition"
+                                  >
                                     {item.symbol}
                                   </Link>
-                                  {q && <SourceBadge source={q.source} ts={q.ts} className="ml-1.5" />}
+                                  {q && (
+                                    <SourceBadge source={q.source} ts={q.ts} className="ml-1.5" />
+                                  )}
                                 </td>
                                 <td className="py-2 text-right font-mono text-ink-100">
                                   {q ? money(q.price, q.currency) : "—"}
                                 </td>
-                                <td className={cn("py-2 text-right font-mono", changeColor(q?.change ?? 0))}>
+                                <td
+                                  className={cn(
+                                    "py-2 text-right font-mono",
+                                    changeColor(q?.change ?? 0),
+                                  )}
+                                >
                                   {q ? `${q.change >= 0 ? "+" : ""}${q.change?.toFixed(2)}` : "—"}
                                 </td>
-                                <td className={cn("py-2 text-right font-mono", changeColor(q?.change_pct ?? 0))}>
+                                <td
+                                  className={cn(
+                                    "py-2 text-right font-mono",
+                                    changeColor(q?.change_pct ?? 0),
+                                  )}
+                                >
                                   {q ? pct(q.change_pct) : "—"}
                                 </td>
                                 <td className="py-2 text-right font-mono text-ink-300">
@@ -214,7 +250,9 @@ export default function WatchlistsPage() {
                                 </td>
                                 <td className="py-2 text-right">
                                   <button
-                                    onClick={() => removeMut.mutate({ id: wl.id, sym: item.symbol })}
+                                    onClick={() =>
+                                      removeMut.mutate({ id: wl.id, sym: item.symbol })
+                                    }
                                     className="text-ink-500 hover:text-crimson-400 transition"
                                   >
                                     <X size={12} />

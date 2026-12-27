@@ -25,7 +25,10 @@ export function EarningsCalendar() {
   };
 
   return (
-    <BentoCard error={isError && !data} onRetry={() => refetch()} updatedAt={dataUpdatedAt}
+    <BentoCard
+      error={isError && !data}
+      onRetry={() => refetch()}
+      updatedAt={dataUpdatedAt}
       span="col-span-12 lg:col-span-4"
       title="Upcoming Earnings"
       subtitle="Next 45 days · US and NSE · synced daily"
@@ -68,7 +71,8 @@ export function EarningsCalendar() {
                     {e.eps_estimate != null && (
                       <div className="mt-0.5 flex items-center gap-1">
                         <span className="text-[10px] font-mono text-ink-300">
-                          EPS est. {e.currency === "INR" ? "₹" : "$"}{e.eps_estimate?.toFixed(2)}
+                          EPS est. {e.currency === "INR" ? "₹" : "$"}
+                          {e.eps_estimate?.toFixed(2)}
                         </span>
                         {e.eps_low != null && e.eps_high != null && (
                           <span className="text-[9px] text-ink-500">
@@ -84,7 +88,7 @@ export function EarningsCalendar() {
                           "inline-block mt-0.5 rounded-full px-1.5 py-px text-[9px] font-mono font-medium",
                           surprise >= 0
                             ? "bg-emerald-500/10 text-emerald-400"
-                            : "bg-crimson-600/10 text-crimson-400"
+                            : "bg-crimson-600/10 text-crimson-400",
                         )}
                       >
                         Last: {surprise >= 0 ? "+" : ""}
@@ -102,7 +106,7 @@ export function EarningsCalendar() {
                           ? "bg-crimson-600/20 text-crimson-400 ring-1 ring-crimson-500/20"
                           : e.days_until <= 7
                             ? "bg-amber-500/15 text-amber-400 ring-1 ring-amber-500/20"
-                            : "bg-white/5 text-ink-300"
+                            : "bg-white/5 text-ink-300",
                       )}
                     >
                       {e.days_until === 0

@@ -22,12 +22,18 @@ export function MarketProvider({ children }: { children: React.ReactNode }) {
     try {
       const saved = localStorage.getItem(KEY) as Market | null;
       if (saved && MARKETS.some((m) => m.id === saved)) setMarketState(saved);
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
   }, []);
 
   const setMarket = (m: Market) => {
     setMarketState(m);
-    try { localStorage.setItem(KEY, m); } catch { /* ignore */ }
+    try {
+      localStorage.setItem(KEY, m);
+    } catch {
+      /* ignore */
+    }
   };
 
   return <MarketCtx.Provider value={{ market, setMarket }}>{children}</MarketCtx.Provider>;

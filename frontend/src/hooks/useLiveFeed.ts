@@ -25,7 +25,10 @@ export function useLiveFeed(limit = 40) {
       try {
         const socket = new WebSocket(WS_URL);
         ws.current = socket;
-        socket.onopen = () => { setConnected(true); delay = 4000; };
+        socket.onopen = () => {
+          setConnected(true);
+          delay = 4000;
+        };
         socket.onclose = () => {
           setConnected(false);
           if (ws.current !== socket || stopped || document.hidden) return;
@@ -37,9 +40,7 @@ export function useLiveFeed(limit = 40) {
         socket.onmessage = (e) => {
           try {
             const msg = JSON.parse(e.data);
-            setEvents((prev) =>
-              [{ ...msg, receivedAt: Date.now() }, ...prev].slice(0, limit)
-            );
+            setEvents((prev) => [{ ...msg, receivedAt: Date.now() }, ...prev].slice(0, limit));
           } catch {}
         };
       } catch {

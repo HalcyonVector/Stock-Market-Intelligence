@@ -4,7 +4,16 @@ import { useUrlSymbols } from "@/lib/urlState";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { useQueries } from "@tanstack/react-query";
 import { GitCompare, Plus, X, Loader2 } from "lucide-react";
-import { Line, LineChart, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from "recharts";
+import {
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+  Legend,
+} from "recharts";
 import { api } from "@/lib/api";
 import { BentoCard } from "@/components/ui/BentoCard";
 import { CompareRisk } from "@/components/compare/CompareRisk";
@@ -60,7 +69,8 @@ export default function ComparePage() {
     })),
   });
 
-  const allLoaded = fundQueries.every((q) => !q.isLoading) && candleQueries.every((q) => !q.isLoading);
+  const allLoaded =
+    fundQueries.every((q) => !q.isLoading) && candleQueries.every((q) => !q.isLoading);
 
   // Build normalized price chart data (base 100)
   const priceData: any[] = [];
@@ -106,7 +116,10 @@ export default function ComparePage() {
   ];
 
   const tooltipStyle = {
-    background: "rgba(10,5,6,0.95)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 12, fontSize: 11,
+    background: "rgba(10,5,6,0.95)",
+    border: "1px solid rgba(255,255,255,0.1)",
+    borderRadius: 12,
+    fontSize: 11,
   };
 
   return (
@@ -137,7 +150,10 @@ export default function ComparePage() {
             className="flex-1 rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-sm outline-none placeholder:text-ink-500 focus:border-crimson-500/40"
           />
           <button
-            onClick={() => { input.split(",").forEach((s) => addSymbol(s)); setInput(""); }}
+            onClick={() => {
+              input.split(",").forEach((s) => addSymbol(s));
+              setInput("");
+            }}
             disabled={symbols.length >= 6}
             className="rounded-lg border border-white/10 px-3 py-2 text-ink-300 hover:bg-white/5 transition disabled:opacity-30"
           >
@@ -146,10 +162,16 @@ export default function ComparePage() {
         </div>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {symbols.map((s, i) => (
-            <span key={s} className="group flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1 text-xs font-mono">
+            <span
+              key={s}
+              className="group flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1 text-xs font-mono"
+            >
               <span className="h-2 w-2 rounded-full" style={{ backgroundColor: COLORS[i] }} />
               {s}
-              <button onClick={() => setSymbols(symbols.filter((x) => x !== s))} className="text-ink-500 hover:text-crimson-400">
+              <button
+                onClick={() => setSymbols(symbols.filter((x) => x !== s))}
+                className="text-ink-500 hover:text-crimson-400"
+              >
                 <X size={12} />
               </button>
             </span>
@@ -196,7 +218,10 @@ export default function ComparePage() {
                     {symbols.map((s, i) => (
                       <th key={s} className="py-2 text-right font-medium">
                         <span className="inline-flex items-center gap-1">
-                          <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: COLORS[i] }} />
+                          <span
+                            className="h-1.5 w-1.5 rounded-full"
+                            style={{ backgroundColor: COLORS[i] }}
+                          />
                           {s}
                         </span>
                       </th>
@@ -211,17 +236,36 @@ export default function ComparePage() {
                         const signals = q.data?.signals ?? {};
                         let val = "—";
                         let signal = "";
-                        if (metric === "RSI") { val = signals.rsi?.value?.toFixed(0) ?? "—"; signal = signals.rsi?.signal ?? ""; }
-                        if (metric === "MACD Signal") { val = signals.macd?.value?.toFixed(2) ?? "—"; signal = signals.macd?.signal ?? ""; }
-                        if (metric === "Stochastic %K") { val = signals.stochastic?.k?.toFixed(0) ?? "—"; signal = signals.stochastic?.signal ?? ""; }
-                        if (metric === "Trend") { val = signals.trend?.above_sma20 ? "Above" : "Below"; signal = signals.trend?.signal ?? ""; }
+                        if (metric === "RSI") {
+                          val = signals.rsi?.value?.toFixed(0) ?? "—";
+                          signal = signals.rsi?.signal ?? "";
+                        }
+                        if (metric === "MACD Signal") {
+                          val = signals.macd?.value?.toFixed(2) ?? "—";
+                          signal = signals.macd?.signal ?? "";
+                        }
+                        if (metric === "Stochastic %K") {
+                          val = signals.stochastic?.k?.toFixed(0) ?? "—";
+                          signal = signals.stochastic?.signal ?? "";
+                        }
+                        if (metric === "Trend") {
+                          val = signals.trend?.above_sma20 ? "Above" : "Below";
+                          signal = signals.trend?.signal ?? "";
+                        }
                         return (
-                          <td key={i} className={cn("py-2 text-right font-mono",
-                            signal === "bullish" || signal === "neutral" ? "text-emerald-400"
-                            : signal === "oversold" ? "text-amber-400"
-                            : signal === "bearish" || signal === "overbought" ? "text-crimson-400"
-                            : "text-ink-300"
-                          )}>
+                          <td
+                            key={i}
+                            className={cn(
+                              "py-2 text-right font-mono",
+                              signal === "bullish" || signal === "neutral"
+                                ? "text-emerald-400"
+                                : signal === "oversold"
+                                  ? "text-amber-400"
+                                  : signal === "bearish" || signal === "overbought"
+                                    ? "text-crimson-400"
+                                    : "text-ink-300",
+                            )}
+                          >
                             {val}
                           </td>
                         );
@@ -243,7 +287,10 @@ export default function ComparePage() {
                     {symbols.map((s, i) => (
                       <th key={s} className="py-2 text-right font-medium">
                         <span className="inline-flex items-center gap-1">
-                          <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: COLORS[i] }} />
+                          <span
+                            className="h-1.5 w-1.5 rounded-full"
+                            style={{ backgroundColor: COLORS[i] }}
+                          />
                           {s}
                         </span>
                       </th>
@@ -256,9 +303,11 @@ export default function ComparePage() {
                       <td className="py-2 text-ink-500">{m.label}</td>
                       {fundQueries.map((q, i) => {
                         const v = q.data?.[m.key];
-                        const display = m.key === "recommendation" ? (v || "—") : fmt(v, m.fmt);
+                        const display = m.key === "recommendation" ? v || "—" : fmt(v, m.fmt);
                         return (
-                          <td key={i} className="py-2 text-right font-mono text-ink-100">{display}</td>
+                          <td key={i} className="py-2 text-right font-mono text-ink-100">
+                            {display}
+                          </td>
                         );
                       })}
                     </tr>

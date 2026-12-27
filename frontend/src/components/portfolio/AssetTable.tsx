@@ -27,8 +27,11 @@ export function AssetTable({ assets }: Props) {
   const sorted = [...assets].sort((a, b) => b.sharpe - a.sharpe);
 
   return (
-    <BentoCard span="col-span-12" title="Individual Asset Analytics"
-      subtitle="Comprehensive risk-return profile for each asset">
+    <BentoCard
+      span="col-span-12"
+      title="Individual Asset Analytics"
+      subtitle="Comprehensive risk-return profile for each asset"
+    >
       <div className="overflow-x-auto">
         <table className="w-full text-[11px]">
           <thead>
@@ -52,34 +55,86 @@ export function AssetTable({ assets }: Props) {
             {sorted.map((a) => (
               <tr key={a.symbol} className="border-b border-white/[0.03] hover:bg-white/[0.02]">
                 <td className="py-1.5 sticky left-0 bg-base-950/80">
-                  <Link href={`/stock/${a.symbol}`} className="font-mono font-medium text-ink-100 hover:text-crimson-300">
+                  <Link
+                    href={`/stock/${a.symbol}`}
+                    className="font-mono font-medium text-ink-100 hover:text-crimson-300"
+                  >
                     {a.symbol}
                   </Link>
                 </td>
-                <td className={cn("py-1.5 text-right font-mono px-2", a.annual_return >= 0 ? "text-emerald-400" : "text-crimson-400")}>
+                <td
+                  className={cn(
+                    "py-1.5 text-right font-mono px-2",
+                    a.annual_return >= 0 ? "text-emerald-400" : "text-crimson-400",
+                  )}
+                >
                   {(a.annual_return * 100).toFixed(1)}%
                 </td>
-                <td className="py-1.5 text-right font-mono text-ink-300 px-2">{(a.annual_volatility * 100).toFixed(1)}%</td>
-                <td className={cn("py-1.5 text-right font-mono px-2", a.sharpe >= 1 ? "text-emerald-400" : a.sharpe >= 0 ? "text-ink-300" : "text-crimson-400")}>
+                <td className="py-1.5 text-right font-mono text-ink-300 px-2">
+                  {(a.annual_volatility * 100).toFixed(1)}%
+                </td>
+                <td
+                  className={cn(
+                    "py-1.5 text-right font-mono px-2",
+                    a.sharpe >= 1
+                      ? "text-emerald-400"
+                      : a.sharpe >= 0
+                        ? "text-ink-300"
+                        : "text-crimson-400",
+                  )}
+                >
                   {a.sharpe.toFixed(2)}
                 </td>
-                <td className={cn("py-1.5 text-right font-mono px-2", a.sortino >= 1.5 ? "text-emerald-400" : "text-ink-300")}>
+                <td
+                  className={cn(
+                    "py-1.5 text-right font-mono px-2",
+                    a.sortino >= 1.5 ? "text-emerald-400" : "text-ink-300",
+                  )}
+                >
                   {a.sortino.toFixed(2)}
                 </td>
-                <td className="py-1.5 text-right font-mono text-crimson-300 px-2">{(a.cvar_95 * 100).toFixed(1)}%</td>
-                <td className="py-1.5 text-right font-mono text-crimson-300 px-2">{(a.max_drawdown * 100).toFixed(1)}%</td>
-                <td className={cn("py-1.5 text-right font-mono px-2", a.calmar >= 1 ? "text-emerald-400" : "text-ink-300")}>
+                <td className="py-1.5 text-right font-mono text-crimson-300 px-2">
+                  {(a.cvar_95 * 100).toFixed(1)}%
+                </td>
+                <td className="py-1.5 text-right font-mono text-crimson-300 px-2">
+                  {(a.max_drawdown * 100).toFixed(1)}%
+                </td>
+                <td
+                  className={cn(
+                    "py-1.5 text-right font-mono px-2",
+                    a.calmar >= 1 ? "text-emerald-400" : "text-ink-300",
+                  )}
+                >
                   {a.calmar.toFixed(2)}
                 </td>
-                <td className={cn("py-1.5 text-right font-mono px-2", a.skewness > 0 ? "text-emerald-400" : "text-crimson-300")}>
+                <td
+                  className={cn(
+                    "py-1.5 text-right font-mono px-2",
+                    a.skewness > 0 ? "text-emerald-400" : "text-crimson-300",
+                  )}
+                >
                   {a.skewness.toFixed(2)}
                 </td>
-                <td className={cn("py-1.5 text-right font-mono px-2", a.kurtosis > 3 ? "text-amber-400" : "text-ink-300")}>
+                <td
+                  className={cn(
+                    "py-1.5 text-right font-mono px-2",
+                    a.kurtosis > 3 ? "text-amber-400" : "text-ink-300",
+                  )}
+                >
                   {a.kurtosis.toFixed(1)}
                 </td>
-                <td className="py-1.5 text-right font-mono text-emerald-400 px-2">+{(a.best_day * 100).toFixed(1)}%</td>
-                <td className="py-1.5 text-right font-mono text-crimson-400 px-2">{(a.worst_day * 100).toFixed(1)}%</td>
-                <td className={cn("py-1.5 text-right font-mono px-2", a.positive_days_pct > 52 ? "text-emerald-400" : "text-ink-300")}>
+                <td className="py-1.5 text-right font-mono text-emerald-400 px-2">
+                  +{(a.best_day * 100).toFixed(1)}%
+                </td>
+                <td className="py-1.5 text-right font-mono text-crimson-400 px-2">
+                  {(a.worst_day * 100).toFixed(1)}%
+                </td>
+                <td
+                  className={cn(
+                    "py-1.5 text-right font-mono px-2",
+                    a.positive_days_pct > 52 ? "text-emerald-400" : "text-ink-300",
+                  )}
+                >
                   {a.positive_days_pct.toFixed(0)}%
                 </td>
               </tr>

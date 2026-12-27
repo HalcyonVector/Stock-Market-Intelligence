@@ -8,11 +8,17 @@ import { SourceBadge } from "@/components/ui/SourceBadge";
 import { cn, pct } from "@/lib/utils";
 
 const fmt = (v: number | null | undefined, cur: string) =>
-  v == null ? "-" : `${cur === "INR" ? "₹" : "$"}${Math.round(v).toLocaleString(cur === "INR" ? "en-IN" : "en-US")}`;
+  v == null
+    ? "-"
+    : `${cur === "INR" ? "₹" : "$"}${Math.round(v).toLocaleString(cur === "INR" ? "en-IN" : "en-US")}`;
 
 /** Upload a broker holdings CSV, see what it's worth now, then send the
  *  stocks into the optimizer below. The file is read in the browser only. */
-export function BrokerImport({ onAnalyze }: { onAnalyze: (symbols: string[], weights: Record<string, number>) => void }) {
+export function BrokerImport({
+  onAnalyze,
+}: {
+  onAnalyze: (symbols: string[], weights: Record<string, number>) => void;
+}) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [market, setMarket] = useState<"IN" | "US">("IN");
   const [result, setResult] = useState<any>(null);
@@ -20,7 +26,8 @@ export function BrokerImport({ onAnalyze }: { onAnalyze: (symbols: string[], wei
   const [busy, setBusy] = useState(false);
 
   const onFile = async (f: File) => {
-    setBusy(true); setResult(null);
+    setBusy(true);
+    setResult(null);
     try {
       const { holdings, warnings } = parseHoldingsCsv(await f.text());
       setWarnings(warnings);
@@ -37,29 +44,51 @@ export function BrokerImport({ onAnalyze }: { onAnalyze: (symbols: string[], wei
   const priced = rows.filter((r) => r.value != null).map((r) => r.symbol);
 
   return (
-    <BentoCard span="col-span-12" title="Analyse your own holdings"
-      subtitle="Import a holdings CSV from your broker (Zerodha, Upstox, Groww with symbols, or any CSV with symbol, quantity and average cost)">
+    <BentoCard
+      span="col-span-12"
+      title="Analyse your own holdings"
+      subtitle="Import a holdings CSV from your broker (Zerodha, Upstox, Groww with symbols, or any CSV with symbol, quantity and average cost)"
+    >
       <div className="flex flex-wrap items-center gap-2">
         <div className="flex gap-1 rounded-lg bg-white/5 p-0.5 text-xs">
           {(["IN", "US"] as const).map((m) => (
-            <button key={m} onClick={() => setMarket(m)}
-              className={cn("rounded-md px-2.5 py-1", market === m ? "bg-white/10 text-ink-100" : "text-ink-400")}>
+            <button
+              key={m}
+              onClick={() => setMarket(m)}
+              className={cn(
+                "rounded-md px-2.5 py-1",
+                market === m ? "bg-white/10 text-ink-100" : "text-ink-400",
+              )}
+            >
               {m === "IN" ? "Indian broker" : "US broker"}
             </button>
           ))}
         </div>
-        <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden"
-          onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])} />
-        <button onClick={() => fileRef.current?.click()} disabled={busy}
-          className="flex items-center gap-1.5 rounded-lg bg-crimson-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-crimson-500 disabled:opacity-50">
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".csv,text/csv"
+          className="hidden"
+          onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])}
+        />
+        <button
+          onClick={() => fileRef.current?.click()}
+          disabled={busy}
+          className="flex items-center gap-1.5 rounded-lg bg-crimson-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-crimson-500 disabled:opacity-50"
+        >
           {busy ? <Loader2 size={13} className="animate-spin" /> : <FileUp size={13} />} Choose CSV
         </button>
         <span className="flex items-center gap-1 text-[11px] text-ink-500">
-          <Info size={12} /> Read in your browser; only tickers and quantities are sent to price them, and nothing is saved.
+          <Info size={12} /> Read in your browser; only tickers and quantities are sent to price
+          them, and nothing is saved.
         </span>
       </div>
 
-      {warnings.map((w) => <p key={w} className="mt-2 text-xs text-amber-300/90">{w}</p>)}
+      {warnings.map((w) => (
+        <p key={w} className="mt-2 text-xs text-amber-300/90">
+          {w}
+        </p>
+      ))}
 
       {rows.length > 0 && (
         <div className="mt-3 space-y-3">
@@ -68,9 +97,18 @@ export function BrokerImport({ onAnalyze }: { onAnalyze: (symbols: string[], wei
               <div key={cur} className="rounded-xl bg-white/5 px-3 py-2">
                 <p className="text-[10px] uppercase tracking-wide text-ink-500">{cur} holdings</p>
                 <p className="font-mono text-lg font-semibold">{fmt(t.value, cur)}</p>
-                <p className={cn("text-[11px]", (t.pnl_pct ?? 0) >= 0 ? "text-emerald-400" : "text-red-400")}>
-                  {t.pnl_pct != null ? `${pct(t.pnl_pct)} on ${fmt(t.invested, cur)} invested` : "no cost data"}
-                  {t.unpriced ? <span className="text-ink-500"> · {t.unpriced} not priced yet</span> : null}
+                <p
+                  className={cn(
+                    "text-[11px]",
+                    (t.pnl_pct ?? 0) >= 0 ? "text-emerald-400" : "text-red-400",
+                  )}
+                >
+                  {t.pnl_pct != null
+                    ? `${pct(t.pnl_pct)} on ${fmt(t.invested, cur)} invested`
+                    : "no cost data"}
+                  {t.unpriced ? (
+                    <span className="text-ink-500"> · {t.unpriced} not priced yet</span>
+                  ) : null}
                 </p>
               </div>
             ))}
@@ -92,14 +130,35 @@ export function BrokerImport({ onAnalyze }: { onAnalyze: (symbols: string[], wei
                 {rows.map((r) => (
                   <tr key={r.symbol} className="border-b border-white/[0.03]">
                     <td className="py-1.5 font-mono font-medium">
-                      {r.symbol} {r.price_source && <SourceBadge source={r.price_source} className="ml-1" />}
+                      {r.symbol}{" "}
+                      {r.price_source && <SourceBadge source={r.price_source} className="ml-1" />}
                     </td>
                     <td className="py-1.5 text-right font-mono">{r.quantity}</td>
-                    <td className="py-1.5 text-right font-mono text-ink-400">{fmt(r.avg_cost, r.currency)}</td>
-                    <td className="py-1.5 text-right font-mono">{r.price != null ? fmt(r.price, r.currency) : <span className="text-ink-500" title="No free price yet; it's added to the next daily sync">pending</span>}</td>
+                    <td className="py-1.5 text-right font-mono text-ink-400">
+                      {fmt(r.avg_cost, r.currency)}
+                    </td>
+                    <td className="py-1.5 text-right font-mono">
+                      {r.price != null ? (
+                        fmt(r.price, r.currency)
+                      ) : (
+                        <span
+                          className="text-ink-500"
+                          title="No free price yet; it's added to the next daily sync"
+                        >
+                          pending
+                        </span>
+                      )}
+                    </td>
                     <td className="py-1.5 text-right font-mono">{fmt(r.value, r.currency)}</td>
-                    <td className="py-1.5 text-right font-mono text-ink-400">{r.weight_pct != null ? `${r.weight_pct.toFixed(1)}%` : "-"}</td>
-                    <td className={cn("py-1.5 text-right font-mono", (r.pnl ?? 0) >= 0 ? "text-emerald-400" : "text-red-400")}>
+                    <td className="py-1.5 text-right font-mono text-ink-400">
+                      {r.weight_pct != null ? `${r.weight_pct.toFixed(1)}%` : "-"}
+                    </td>
+                    <td
+                      className={cn(
+                        "py-1.5 text-right font-mono",
+                        (r.pnl ?? 0) >= 0 ? "text-emerald-400" : "text-red-400",
+                      )}
+                    >
                       {r.pnl_pct != null ? pct(r.pnl_pct) : "-"}
                     </td>
                   </tr>
@@ -108,8 +167,20 @@ export function BrokerImport({ onAnalyze }: { onAnalyze: (symbols: string[], wei
             </table>
           </div>
           {priced.length >= 2 && (
-            <button onClick={() => onAnalyze(priced.slice(0, 30), Object.fromEntries(rows.filter((r) => r.value != null).slice(0, 30).map((r) => [r.symbol, r.value])))}
-              className="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-ink-200 hover:bg-white/5">
+            <button
+              onClick={() =>
+                onAnalyze(
+                  priced.slice(0, 30),
+                  Object.fromEntries(
+                    rows
+                      .filter((r) => r.value != null)
+                      .slice(0, 30)
+                      .map((r) => [r.symbol, r.value]),
+                  ),
+                )
+              }
+              className="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-ink-200 hover:bg-white/5"
+            >
               Run the optimizer, risk and stress tests on these {Math.min(priced.length, 30)} stocks
             </button>
           )}

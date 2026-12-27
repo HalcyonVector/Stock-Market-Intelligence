@@ -15,8 +15,7 @@ export function MarketBriefing() {
     queryFn: () => api.briefing(market),
     // When the briefing is still pending (placeholder), poll faster (5s) so
     // the card updates as soon as the AI finishes generating.
-    refetchInterval: (query) =>
-      query.state.data?.pending ? 5_000 : 30_000,
+    refetchInterval: (query) => (query.state.data?.pending ? 5_000 : 30_000),
   });
 
   // Phones show the first six lines; the rest is a tap away.
@@ -31,7 +30,10 @@ export function MarketBriefing() {
       : null;
 
   return (
-    <BentoCard error={isError && !data} onRetry={() => refetch()} updatedAt={dataUpdatedAt}
+    <BentoCard
+      error={isError && !data}
+      onRetry={() => refetch()}
+      updatedAt={dataUpdatedAt}
       span="col-span-12 lg:col-span-7"
       title="AI Market Briefing"
       subtitle="Synthesised from movers, sectors and discovery scores"
@@ -75,13 +77,20 @@ export function MarketBriefing() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
             >
-              <p className={cn("max-w-[72ch] text-sm font-light leading-relaxed text-ink-300 sm:text-[15px] sm:leading-[1.7]",
-                !full && long && "max-lg:line-clamp-6")}>
+              <p
+                className={cn(
+                  "max-w-[72ch] text-sm font-light leading-relaxed text-ink-300 sm:text-[15px] sm:leading-[1.7]",
+                  !full && long && "max-lg:line-clamp-6",
+                )}
+              >
                 {data.briefing}
               </p>
               {long && (
-                <button onClick={() => setFull((v) => !v)} aria-expanded={full}
-                  className="mt-2 text-xs font-medium text-crimson-300 hover:text-crimson-200 lg:hidden">
+                <button
+                  onClick={() => setFull((v) => !v)}
+                  aria-expanded={full}
+                  className="mt-2 text-xs font-medium text-crimson-300 hover:text-crimson-200 lg:hidden"
+                >
                   {full ? "Show less" : "Read more"}
                 </button>
               )}
