@@ -26,26 +26,24 @@ def _run(coro):
 
 
 # --------------------------------------------------------------------------- Groq
-class _Models:
-    def __init__(self, ids):
-        self.ids = ids
+class _RateLimited(Exception):
+    """Shaped like openai.RateLimitError."""
 
-    def list(self):
-        ids = self.ids
+    status_code = 429
 
-        async def gen():
-            for i in ids:
-                yield SimpleNamespace(id=i)
-
-        return gen()
+    def __init__(self, retry_after):
+        super().__init__("Error code: 429 - Rate limit reached: requests per day (RPD)")
+        self.response = SimpleNamespace(headers={} if retry_after is None else {"retry-after": str(retry_after)})
 
 
 class _Completions:
-    def __init__(self, retired, answer="Real AI answer."):
-        self.retired, self.answer, self.calls = retired, answer, []
+    def __init__(self, retired, limited, answer="Real AI answer."):
+        self.retired, self.limited, self.answer, self.calls = retired, limited, answer, []
 
     async def create(self, model, **kw):
         self.calls.append((model, kw.get("extra_body")))
+        if model in self.limited:
+            raise _RateLimited(self.limited[model])
         if model in self.retired:
             raise RuntimeError(
                 "Error code: 404 - {{'error': {{'message': 'The model `{}` does not exist', "
@@ -56,42 +54,74 @@ class _Completions:
 
 
 class _Client:
-    def __init__(self, retired, available):
-        self.chat = SimpleNamespace(completions=_Completions(retired))
-        self.models = _Models(available)
+    def __init__(self, retired=(), limited=None):
+        self.chat = SimpleNamespace(completions=_Completions(retired, limited or {}))
+
+    @property
+    def asked(self):
+        return [model for model, _ in self.chat.completions.calls]
 
 
 def _groq(monkeypatch, client, model="llama-3.3-70b-versatile"):
     monkeypatch.setattr(ai_mod.settings, "GROQ_MODEL", model)
-    monkeypatch.setattr(ai_mod.GroqAIProvider, "_model", None)
+    monkeypatch.setattr(ai_mod.GroqAIProvider, "_retired", set())
+    monkeypatch.setattr(ai_mod.GroqAIProvider, "_limited_until", {})
     p = ai_mod.GroqAIProvider()
     monkeypatch.setattr(p, "_client", lambda: client)
     return p
 
 
 def test_groq_switches_off_retired_model(monkeypatch):
-    client = _Client(retired={"llama-3.3-70b-versatile"}, available=["openai/gpt-oss-120b", "whisper-large-v3"])
+    client = _Client(retired={"llama-3.3-70b-versatile"})
     p = _groq(monkeypatch, client)
     out = _run(p.explain("sys", "prompt"))
     assert out == "Real AI answer."  # <think> stripped
-    models = [m for m, _ in client.chat.completions.calls]
-    assert models == ["llama-3.3-70b-versatile", "openai/gpt-oss-120b"]
+    assert client.asked == ["llama-3.3-70b-versatile", "openai/gpt-oss-120b"]
     assert client.chat.completions.calls[1][1] == {"reasoning_effort": "low"}
     assert ai_mod.ai_status["degraded"] is False and ai_mod.ai_status["model"] == "openai/gpt-oss-120b"
     # Sticky: the next call goes straight to the replacement.
     _run(p.explain("sys", "prompt"))
-    assert client.chat.completions.calls[-1][0] == "openai/gpt-oss-120b"
+    assert client.asked[2:] == ["openai/gpt-oss-120b"]
 
 
 def test_groq_failure_says_so_and_reports_degraded(monkeypatch):
     client = _Client(
         retired={"llama-3.3-70b-versatile", "openai/gpt-oss-120b", "qwen/qwen3.6-27b", "openai/gpt-oss-20b"},
-        available=[],
     )
     p = _groq(monkeypatch, client)
     out = _run(p.explain("sys", "prompt"))
     assert out == ai_mod.AI_UNAVAILABLE
     assert ai_mod.ai_status["degraded"] is True and "model_not_found" in ai_mod.ai_status["last_error"]
+    ai_mod.ai_status.update(degraded=False, last_error=None)
+
+
+def test_groq_asks_the_next_model_when_one_reaches_its_limit(monkeypatch):
+    client = _Client(limited={"openai/gpt-oss-120b": 3600})
+    p = _groq(monkeypatch, client, model="openai/gpt-oss-120b")
+    assert _run(p.explain("sys", "prompt")) == "Real AI answer."
+    assert client.asked == ["openai/gpt-oss-120b", "qwen/qwen3.6-27b"]
+    assert client.chat.completions.calls[1][1] == {"reasoning_format": "hidden"}
+    assert ai_mod.ai_status["degraded"] is False and ai_mod.ai_status["model"] == "qwen/qwen3.6-27b"
+    # The limited model is left alone until its limit resets...
+    _run(p.explain("sys", "prompt"))
+    assert client.asked[2:] == ["qwen/qwen3.6-27b"]
+    # ...and is the first choice again after that.
+    client.chat.completions.limited = {}
+    now = ai_mod.time.monotonic()
+    monkeypatch.setattr(ai_mod, "time", SimpleNamespace(monotonic=lambda: now + 3601))
+    _run(p.explain("sys", "prompt"))
+    assert client.asked[3:] == ["openai/gpt-oss-120b"]
+
+
+def test_groq_says_so_only_when_every_model_is_limited(monkeypatch):
+    client = _Client(limited=dict.fromkeys(ai_mod.GROQ_PREFERRED_MODELS))
+    p = _groq(monkeypatch, client, model="openai/gpt-oss-120b")
+    assert _run(p.explain("sys", "prompt")) == ai_mod.AI_UNAVAILABLE
+    assert client.asked == ai_mod.GROQ_PREFERRED_MODELS
+    assert ai_mod.ai_status["degraded"] is True and "429" in ai_mod.ai_status["last_error"]
+    # No further requests are spent while all of them are limited.
+    assert _run(p.explain("sys", "prompt")) == ai_mod.AI_UNAVAILABLE
+    assert len(client.asked) == len(ai_mod.GROQ_PREFERRED_MODELS)
     ai_mod.ai_status.update(degraded=False, last_error=None)
 
 

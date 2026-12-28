@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import time
 
 from app.adapters.base import AIProvider
 from app.adapters.mock import MockAIProvider
@@ -95,8 +96,9 @@ ai_status: dict = {"model": None, "degraded": False, "last_error": None}
 
 # Groq retires models from the free tier periodically (llama-3.3-70b-versatile
 # went away on 2026-08-16, after which every call 404'd and the app quietly
-# served mock text for months). On "model not found / decommissioned" we
-# switch to the first of these that the account can actually see.
+# served mock text for months). Each model also has its own daily request and
+# token limit. So these are tried in order after GROQ_MODEL, skipping any that
+# are gone or have reached their limit.
 GROQ_PREFERRED_MODELS = [
     "openai/gpt-oss-120b",
     "qwen/qwen3.6-27b",
@@ -123,17 +125,33 @@ def _is_model_gone(err: Exception) -> bool:
     return "model_not_found" in msg or "decommissioned" in msg or "does not exist" in msg
 
 
+def _is_rate_limited(err: Exception) -> bool:
+    return getattr(err, "status_code", None) == 429
+
+
+def _limit_wait_seconds(err: Exception) -> float:
+    """How long Groq asks us to leave a model alone after a 429."""
+    headers = getattr(getattr(err, "response", None), "headers", None) or {}
+    try:
+        return max(float(headers.get("retry-after")), 1.0)
+    except (TypeError, ValueError):
+        return 60.0
+
+
 class GroqAIProvider(AIProvider):
     """Use Groq's LPU inference via its OpenAI-compatible API (free tier)."""
 
     name = "groq"
-    # Process-wide: once we've switched off a retired model, stay switched.
-    _model: str | None = None
+    # Process-wide, so one request's failure spares the next one the same call.
+    _retired: set[str] = set()
+    _limited_until: dict[str, float] = {}
 
     def _client(self):
         from openai import AsyncOpenAI
 
-        return AsyncOpenAI(base_url=settings.GROQ_BASE_URL, api_key=settings.GROQ_API_KEY, timeout=30.0)
+        # The library's own retries wait and ask the same model again. Asking the
+        # next model instead is faster, and works when the limit is a daily one.
+        return AsyncOpenAI(base_url=settings.GROQ_BASE_URL, api_key=settings.GROQ_API_KEY, timeout=30.0, max_retries=0)
 
     @staticmethod
     def _extra_body(model: str) -> dict:
@@ -146,16 +164,11 @@ class GroqAIProvider(AIProvider):
             return {"reasoning_format": "hidden"}
         return {}
 
-    async def _pick_replacement(self, client, current: str) -> str | None:
-        try:
-            available = {m.id async for m in client.models.list()}
-        except Exception as e:  # noqa: BLE001
-            log.warning("groq.models_list_failed", error=str(e))
-            available = set()
-        for m in GROQ_PREFERRED_MODELS:
-            if m != current and (not available or m in available):
-                return m
-        return None
+    def _usable_models(self) -> list[str]:
+        """The configured model, then the preferred ones, without those known to be gone or limited."""
+        now = time.monotonic()
+        models = dict.fromkeys([settings.GROQ_MODEL, *GROQ_PREFERRED_MODELS])
+        return [m for m in models if m not in self._retired and self._limited_until.get(m, 0) <= now]
 
     async def _complete(self, client, model: str, system: str, prompt: str) -> str:
         resp = await client.chat.completions.create(
@@ -172,28 +185,31 @@ class GroqAIProvider(AIProvider):
             raise RuntimeError(f"empty completion from {model}")
         return text
 
+    def _note_failure(self, model: str, err: Exception) -> None:
+        if _is_model_gone(err):
+            self._retired.add(model)
+        elif _is_rate_limited(err):
+            self._limited_until[model] = time.monotonic() + _limit_wait_seconds(err)
+        log.warning("groq.model_failed", model=model, error=str(err))
+
     async def explain(self, system: str, prompt: str) -> str:
-        model = GroqAIProvider._model or settings.GROQ_MODEL
+        last_error = "every model is at its limit or retired"
         try:
             client = self._client()
-            try:
-                text = await self._complete(client, model, system, prompt)
-            except Exception as e:  # noqa: BLE001
-                if not _is_model_gone(e):
-                    raise
-                replacement = await self._pick_replacement(client, model)
-                if not replacement:
-                    raise
-                log.warning("groq.model_retired", old=model, new=replacement, error=str(e))
-                model = replacement
-                text = await self._complete(client, model, system, prompt)
-                GroqAIProvider._model = model
-            ai_status.update(model=model, degraded=False, last_error=None)
-            return text
+            for model in self._usable_models():
+                try:
+                    text = await self._complete(client, model, system, prompt)
+                except Exception as e:  # noqa: BLE001
+                    self._note_failure(model, e)
+                    last_error = str(e)
+                    continue
+                ai_status.update(model=model, degraded=False, last_error=None)
+                return text
         except Exception as e:  # noqa: BLE001
-            log.warning("groq.fallback", model=model, error=str(e))
-            ai_status.update(model=model, degraded=True, last_error=str(e)[:300])
-            return AI_UNAVAILABLE
+            last_error = str(e)
+        log.warning("groq.fallback", error=last_error)
+        ai_status.update(degraded=True, last_error=last_error[:300])
+        return AI_UNAVAILABLE
 
 
 def ai_cache_ttl(normal: int) -> int:
