@@ -69,7 +69,7 @@ export function MarketStrip({
   ];
 
   return (
-    <dl className="grid grid-cols-2 bg-gradient-to-r from-[#7d351a] via-[#a34d27] to-[#7d351a] text-ink-50 sm:grid-cols-4 xl:grid-cols-7">
+    <dl className="grid grid-cols-2 index-band text-ink-50 sm:grid-cols-4 xl:grid-cols-7">
       {cells.map((c) => (
         <div
           key={c.label}

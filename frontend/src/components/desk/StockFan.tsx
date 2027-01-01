@@ -4,7 +4,7 @@ import { pct } from "@/lib/utils";
 import { useWidth } from "@/lib/useWidth";
 
 type Path = (number | null)[];
-const COLOUR: Record<string, string> = { US: "#fff0dc", IN: "#ffb648" };
+const COLOUR: Record<string, string> = { US: "#f5eef0", IN: "#f5a524" };
 const RULES = [-50, 0, 100, 300];
 const LABELS = 118;
 const BOTTOM = 22;
@@ -119,7 +119,7 @@ export function StockFan({ study, height }: { study: any; height: number }) {
           ))}
           {medians.map((m) => (
             <g key={m.market} fill="none" strokeLinejoin="round">
-              <polyline points={points(m.path)} stroke="#3a150b" strokeWidth={8} opacity={0.55} />
+              <polyline points={points(m.path)} stroke="#0a0506" strokeWidth={8} opacity={0.55} />
               <polyline points={points(m.path)} stroke={COLOUR[m.market]} strokeWidth={3.5} />
             </g>
           ))}

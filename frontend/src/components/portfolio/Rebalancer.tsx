@@ -229,19 +229,19 @@ export function Rebalancer({ symbols, currency, owned }: Props) {
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
                     <XAxis
                       type="number"
-                      tick={{ fill: "#a98468", fontSize: 11 }}
+                      tick={{ fill: "#a08a8f", fontSize: 11 }}
                       tickFormatter={(v) => `${v}%`}
                     />
                     <YAxis
                       type="category"
                       dataKey="symbol"
-                      tick={{ fill: "#d0a98a", fontSize: 11 }}
+                      tick={{ fill: "#a9969b", fontSize: 11 }}
                       width={55}
                     />
                     <ReferenceLine x={0} stroke="rgba(255,255,255,0.2)" />
                     <Tooltip
                       contentStyle={{
-                        background: "#2c170f",
+                        background: "#1a0b0e",
                         border: "1px solid rgba(255,255,255,0.1)",
                         borderRadius: 12,
                       }}
@@ -252,7 +252,7 @@ export function Rebalancer({ symbols, currency, owned }: Props) {
                         <Cell
                           key={i}
                           fill={
-                            a.drift_pct > 0 ? "#ff7a59" : a.drift_pct < 0 ? "#7fdc9b" : "#a98468"
+                            a.drift_pct > 0 ? "#ff4d6a" : a.drift_pct < 0 ? "#34d399" : "#a08a8f"
                           }
                         />
                       ))}

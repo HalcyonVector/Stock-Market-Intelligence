@@ -56,7 +56,7 @@ export function OpportunityRadar() {
                     <td
                       key={p}
                       className="pr-2"
-                      style={{ background: `rgb(184 89 47 / ${tint.toFixed(2)})` }}
+                      style={{ background: `rgb(225 29 58 / ${tint.toFixed(2)})` }}
                     >
                       {value == null ? "" : value.toFixed(0)}
                     </td>

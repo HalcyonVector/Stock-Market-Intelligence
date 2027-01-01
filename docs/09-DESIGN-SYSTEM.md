@@ -1,15 +1,14 @@
 # Design System
 
-**Identity:** a warm, dark trading screen. Brown surfaces, a copper strip across the top of the
-dashboard, and charts that fill the width. Colour is kept for meaning.
+**Identity:** a near-black and red trading screen. A red strip runs under the menu, and charts that fill the width. Colour is kept for meaning.
 
 ## Tokens (`frontend/tailwind.config.ts`)
 
 | Token | Use |
 |-------|-----|
-| `base.950` to `base.700` | Dark brown surfaces, and the hairlines between panels |
-| `clay` | Brand, active tab, links and buttons (400 is the gold, 500 and 600 the copper) |
-| `ink.50` to `ink.700` | Cream text, from headings to quiet labels |
+| `base.950` to `base.700` | Near-black surfaces, and the hairlines between panels |
+| `clay` | Brand, open tab, chosen options, buttons (600) and links (300) |
+| `ink.50` to `ink.700` | Off-white text, from headings to quiet labels |
 | `emerald` | Rising prices only |
 | `crimson` | Falling prices and errors only |
 | `tide` | Second series in a chart, usually the US against India in gold |
@@ -17,7 +16,7 @@ dashboard, and charts that fill the width. Colour is kept for meaning.
 
 ## Layout
 
-- `layout/TopBar.tsx` lists every page in one row (two rows below 1720px). Phones and tablets get
+- `layout/TopBar.tsx` lists every page as a tab. Below 1280px it gives way to
   `layout/PhoneNav.tsx`: a header, a tab bar and a drawer. Both read `layout/nav.ts`.
 - The dashboard is full width. Panels are separated by hairlines (`.dash`, `.dash-row`), not boxes.
 - `dashboard/layout.ts` packs the cards into rows. Their heights are in `dashboard/cardSpecs.ts`,

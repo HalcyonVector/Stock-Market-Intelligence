@@ -45,7 +45,7 @@ export function FearGreedGauge() {
           <span className="font-mono text-3xl font-bold leading-none text-ink-50">{score}</span>
           <span className="mt-1 h-0 w-0 border-x-[7px] border-t-[9px] border-x-transparent border-t-clay-300" />
         </div>
-        <div className="h-5 bg-gradient-to-r from-[#e0573a] via-[#8a6450] to-[#55b87a]" />
+        <div className="h-5 bg-gradient-to-r from-[#e11d3a] via-[#5b4a4f] to-[#10b981]" />
       </div>
       <div className="mt-1 flex justify-between text-xs text-ink-300">
         <span>Fear</span>

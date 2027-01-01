@@ -118,28 +118,28 @@ export function SIPTab({ cur }: { cur: string }) {
               <AreaChart data={data.yearly_data} margin={{ top: 5, right: 5, left: 5, bottom: 5 }}>
                 <defs>
                   <linearGradient id="investGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#7fdc9b" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#7fdc9b" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#34d399" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="#34d399" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="gainGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#8fc6d6" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#8fc6d6" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#60a5fa" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="#60a5fa" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
                 <XAxis
                   dataKey="year"
-                  tick={{ fill: "#a98468", fontSize: 11 }}
+                  tick={{ fill: "#a08a8f", fontSize: 11 }}
                   tickFormatter={(v) => `Y${v}`}
                 />
                 <YAxis
-                  tick={{ fill: "#a98468", fontSize: 11 }}
+                  tick={{ fill: "#a08a8f", fontSize: 11 }}
                   tickFormatter={(v: number) => fmt(v, cur)}
                   width={80}
                 />
                 <Tooltip
                   contentStyle={{
-                    background: "#2c170f",
+                    background: "#1a0b0e",
                     border: "1px solid rgba(255,255,255,0.1)",
                     borderRadius: 12,
                   }}
@@ -149,14 +149,14 @@ export function SIPTab({ cur }: { cur: string }) {
                 <Area
                   type="monotone"
                   dataKey="invested"
-                  stroke="#8fc6d6"
+                  stroke="#60a5fa"
                   fill="url(#gainGrad)"
                   name="Invested"
                 />
                 <Area
                   type="monotone"
                   dataKey="value"
-                  stroke="#7fdc9b"
+                  stroke="#34d399"
                   fill="url(#investGrad)"
                   name="Value"
                 />

@@ -162,7 +162,7 @@ export function YearFan({
                 <path
                   d={line(med[m].map((v, i) => [X(m, i), Y(v)]))}
                   fill="none"
-                  stroke="#170c08"
+                  stroke="#0a0506"
                   strokeWidth={7}
                 />
                 <path
@@ -195,7 +195,7 @@ export function YearFan({
                   y={Y(l.last) + 4}
                   textAnchor={l.market === "US" ? "end" : "start"}
                   fontSize={phone ? 10 : 11}
-                  fill="#e6c6a8"
+                  fill="#c9b8bd"
                   className="font-mono"
                 >
                   {phone ? l.symbol.slice(0, 8) : `${l.symbol} ${signed(l.last, 0)}`}
@@ -211,18 +211,18 @@ export function YearFan({
                     <path
                       d={line(h.path.map((v, i) => [X(h.market, i), Y(v)]))}
                       fill="none"
-                      stroke="#f7e6d2"
+                      stroke="#f5eef0"
                       strokeWidth={2}
                     />
-                    <circle cx={x} cy={y} r={3.5} fill="#f7e6d2" />
+                    <circle cx={x} cy={y} r={3.5} fill="#f5eef0" />
                     <text
                       x={x + (us ? 8 : -8)}
                       y={Math.max(14, y - 10)}
                       textAnchor={us ? "start" : "end"}
                       fontSize={14}
                       fontWeight={600}
-                      fill="#f7e6d2"
-                      stroke="#170c08"
+                      fill="#f5eef0"
+                      stroke="#0a0506"
                       strokeWidth={4}
                       paintOrder="stroke"
                       className="font-mono"
@@ -246,10 +246,10 @@ export function YearFan({
                 </text>
               )),
             )}
-            <text x={mid} y={H - 8} textAnchor="middle" fontSize={11} fill="#f7e6d2">
+            <text x={mid} y={H - 8} textAnchor="middle" fontSize={11} fill="#f5eef0">
               {date(weekly.dates[0], { month: "short", year: "2-digit" })}
             </text>
-            <circle cx={mid} cy={Y(0)} r={4} fill="#f7e6d2" />
+            <circle cx={mid} cy={Y(0)} r={4} fill="#f5eef0" />
           </svg>
         )}
         {!w && <div style={{ height: 560 }} />}

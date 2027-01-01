@@ -42,7 +42,7 @@ export default function BacktestPage() {
   const cur = result?.costs?.currency === "INR" ? "₹" : "$";
   const pct = (v: number) => `${v >= 0 ? "+" : ""}${v}%`;
   const tooltipStyle = {
-    background: "rgba(23,12,8,0.95)",
+    background: "rgba(10,5,6,0.95)",
     border: "1px solid rgba(255,255,255,0.1)",
     borderRadius: 12,
     fontSize: 11,
@@ -202,8 +202,8 @@ export default function BacktestPage() {
             <ResponsiveContainer width="100%" height={300}>
               <ComposedChart data={result.equity_curve}>
                 <CartesianGrid stroke="rgba(255,255,255,0.03)" vertical={false} />
-                <XAxis dataKey="t" tick={{ fill: "#d0a98a", fontSize: 11 }} />
-                <YAxis tick={{ fill: "#d0a98a", fontSize: 11 }} width={55} />
+                <XAxis dataKey="t" tick={{ fill: "#a9969b", fontSize: 11 }} />
+                <YAxis tick={{ fill: "#a9969b", fontSize: 11 }} width={55} />
                 <Tooltip contentStyle={tooltipStyle} />
                 <Legend />
                 <ReferenceLine
@@ -213,14 +213,14 @@ export default function BacktestPage() {
                 />
                 <Line
                   dataKey="value"
-                  stroke="#ff7a59"
+                  stroke="#ff4d6a"
                   strokeWidth={2}
                   dot={false}
                   name="Strategy (after costs)"
                 />
                 <Line
                   dataKey="gross"
-                  stroke="#ff7a59"
+                  stroke="#ff4d6a"
                   strokeOpacity={0.35}
                   strokeWidth={1}
                   dot={false}
@@ -228,7 +228,7 @@ export default function BacktestPage() {
                 />
                 <Line
                   dataKey="benchmark"
-                  stroke="#a5ebb8"
+                  stroke="#6ee7b7"
                   strokeWidth={1}
                   dot={false}
                   name="Buy & Hold"

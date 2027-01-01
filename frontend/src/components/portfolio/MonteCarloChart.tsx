@@ -91,29 +91,29 @@ export function MonteCarloChart({ monteCarlo }: Props) {
         <AreaChart data={bandData} margin={{ top: 5, right: 20, bottom: 25, left: 15 }}>
           <defs>
             <linearGradient id="mc90" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#ff7a59" stopOpacity={0.08} />
-              <stop offset="100%" stopColor="#ff7a59" stopOpacity={0.02} />
+              <stop offset="0%" stopColor="#ff4d6a" stopOpacity={0.08} />
+              <stop offset="100%" stopColor="#ff4d6a" stopOpacity={0.02} />
             </linearGradient>
             <linearGradient id="mc50" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#ffcf87" stopOpacity={0.12} />
-              <stop offset="100%" stopColor="#ffcf87" stopOpacity={0.02} />
+              <stop offset="0%" stopColor="#fbbf24" stopOpacity={0.12} />
+              <stop offset="100%" stopColor="#fbbf24" stopOpacity={0.02} />
             </linearGradient>
           </defs>
           <XAxis
             dataKey="day"
-            tick={{ fill: "#d0a98a", fontSize: 11 }}
+            tick={{ fill: "#a9969b", fontSize: 11 }}
             label={{
               value: "Trading Days",
               position: "bottom",
-              fill: "#d0a98a",
+              fill: "#a9969b",
               fontSize: 11,
               dy: 12,
             }}
           />
-          <YAxis tick={{ fill: "#d0a98a", fontSize: 11 }} tickFormatter={fmt} width={55} />
+          <YAxis tick={{ fill: "#a9969b", fontSize: 11 }} tickFormatter={fmt} width={55} />
           <Tooltip
             contentStyle={{
-              background: "rgba(23,12,8,0.95)",
+              background: "rgba(10,5,6,0.95)",
               border: "1px solid rgba(255,255,255,0.1)",
               borderRadius: 12,
               fontSize: 11,
@@ -122,26 +122,26 @@ export function MonteCarloChart({ monteCarlo }: Props) {
           />
           <ReferenceLine
             y={initial}
-            stroke="#573729"
+            stroke="#6a585c"
             strokeDasharray="4 4"
-            label={{ value: "Initial", fill: "#573729", fontSize: 11 }}
+            label={{ value: "Initial", fill: "#6a585c", fontSize: 11 }}
           />
           {/* 5-95 band */}
           <Area dataKey="p95" stroke="none" fill="url(#mc90)" stackId="outer" />
-          <Area dataKey="p5" stroke="#ff7a59" strokeWidth={0.5} strokeDasharray="2 2" fill="none" />
+          <Area dataKey="p5" stroke="#ff4d6a" strokeWidth={0.5} strokeDasharray="2 2" fill="none" />
           <Area
             dataKey="p95"
-            stroke="#7fdc9b"
+            stroke="#34d399"
             strokeWidth={0.5}
             strokeDasharray="2 2"
             fill="none"
           />
           {/* 25-75 band */}
           <Area dataKey="p75" stroke="none" fill="url(#mc50)" />
-          <Area dataKey="p25" stroke="#ff9a80" strokeWidth={0.5} dot={false} fill="none" />
-          <Area dataKey="p75" stroke="#a5ebb8" strokeWidth={0.5} dot={false} fill="none" />
+          <Area dataKey="p25" stroke="#ff7f92" strokeWidth={0.5} dot={false} fill="none" />
+          <Area dataKey="p75" stroke="#6ee7b7" strokeWidth={0.5} dot={false} fill="none" />
           {/* Median */}
-          <Line type="monotone" dataKey="p50" stroke="#ffcf87" strokeWidth={2} dot={false} />
+          <Line type="monotone" dataKey="p50" stroke="#fbbf24" strokeWidth={2} dot={false} />
         </AreaChart>
       </ResponsiveContainer>
 

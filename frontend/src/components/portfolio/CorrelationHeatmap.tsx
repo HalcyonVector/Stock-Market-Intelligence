@@ -13,9 +13,9 @@ function corrColor(v: number): string {
   if (v >= 0.4) return "rgba(52,211,153,0.3)";
   if (v >= 0.1) return "rgba(52,211,153,0.1)";
   if (v >= -0.1) return "rgba(255,255,255,0.03)";
-  if (v >= -0.4) return "rgba(255,122,89,0.15)";
-  if (v >= -0.7) return "rgba(255,122,89,0.3)";
-  return "rgba(255,122,89,0.5)";
+  if (v >= -0.4) return "rgba(255,77,106,0.15)";
+  if (v >= -0.7) return "rgba(255,77,106,0.3)";
+  return "rgba(255,77,106,0.5)";
 }
 
 export function CorrelationHeatmap({ correlation }: Props) {

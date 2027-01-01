@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 // viewportFit "cover" lets env(safe-area-inset-*) keep the phone tab bar above the home indicator.
-export const viewport: Viewport = { themeColor: "#170c08", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#0a0506", viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

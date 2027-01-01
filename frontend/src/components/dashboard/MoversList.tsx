@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { useMarket } from "@/lib/market";
 import { BentoCard } from "@/components/ui/BentoCard";
+import { Segmented } from "@/components/ui/Segmented";
 import { Sparkline } from "@/components/desk/Sparkline";
 import { changeColor, cn, money, pct } from "@/lib/utils";
 
@@ -97,26 +98,7 @@ export function MoversList() {
       onRetry={() => refetch()}
       updatedAt={dataUpdatedAt}
       title="Market movers"
-      action={
-        <div role="radiogroup" aria-label="Movers view" className="flex gap-1">
-          {VIEWS.map((v) => (
-            <button
-              key={v.id}
-              role="radio"
-              aria-checked={view === v.id}
-              onClick={() => setView(v.id)}
-              className={cn(
-                "border-b-2 px-2 py-0.5 text-[13px]",
-                view === v.id
-                  ? "border-clay-400 font-semibold text-ink-50"
-                  : "border-transparent text-ink-400 hover:text-ink-100",
-              )}
-            >
-              {v.label}
-            </button>
-          ))}
-        </div>
-      }
+      action={<Segmented label="Movers view" options={VIEWS} value={view} onPick={setView} />}
     >
       {!data ? (
         <p className="py-6 text-center text-sm text-ink-400">Loading today&apos;s moves...</p>

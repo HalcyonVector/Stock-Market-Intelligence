@@ -18,9 +18,9 @@ type Row = {
 type Data = { rows: Row[]; skipped: string[]; benchmarks: Record<string, string> };
 
 const PARTS = [
-  { key: "market", label: "Market", color: "#8fc6d6" },
-  { key: "sector", label: "Sector", color: "#ffb648" },
-  { key: "stock", label: "Stock", color: "#9fd8c0" },
+  { key: "market", label: "Market", color: "#60a5fa" },
+  { key: "sector", label: "Sector", color: "#f5a524" },
+  { key: "stock", label: "Stock", color: "#2dd4bf" },
 ] as const;
 const signed = (v: number, d = 1) => `${v >= 0 ? "+" : ""}${v.toFixed(d)}%`;
 

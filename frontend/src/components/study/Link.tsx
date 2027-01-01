@@ -81,10 +81,10 @@ export function Forest({ t }: { t: LinkTests }) {
           ))}
           <text x={0} y={head - 8} fontSize={11} fill={C.axis}>
             By Indian sector: <tspan fill={C.IN}>ten years</tspan>,{" "}
-            <tspan fill="#f7e6d2">past year</tspan>
+            <tspan fill="#f5eef0">past year</tspan>
           </text>
           {rows.map((r, i) => {
-            const c = r.a.lo > 0 ? C.IN : "#d0a98a",
+            const c = r.a.lo > 0 ? C.IN : "#a9969b",
               yy = y(i);
             return (
               <g key={r.label + i}>
@@ -92,7 +92,7 @@ export function Forest({ t }: { t: LinkTests }) {
                   x={0}
                   y={yy + 4}
                   fontSize={r.strong ? 13 : 12}
-                  fill={r.strong ? "#f7e6d2" : "#e6c6a8"}
+                  fill={r.strong ? "#f5eef0" : "#c9b8bd"}
                 >
                   {r.label}
                   {r.sub && w >= 560 && (
@@ -125,11 +125,11 @@ export function Forest({ t }: { t: LinkTests }) {
                       x2={X(r.b.hi)}
                       y1={yy + 6}
                       y2={yy + 6}
-                      stroke="#f7e6d2"
+                      stroke="#f5eef0"
                       strokeOpacity={0.35}
                       strokeWidth={1.5}
                     />
-                    <circle cx={X(r.b.corr)} cy={yy + 6} r={2.5} fill="#f7e6d2" />
+                    <circle cx={X(r.b.corr)} cy={yy + 6} r={2.5} fill="#f5eef0" />
                   </>
                 )}
                 <text
@@ -137,7 +137,7 @@ export function Forest({ t }: { t: LinkTests }) {
                   y={yy + 4}
                   textAnchor="end"
                   fontSize={12}
-                  fill="#f0dcc6"
+                  fill="#e0d3d7"
                   className="font-mono"
                 >
                   {r.a.corr.toFixed(2)}

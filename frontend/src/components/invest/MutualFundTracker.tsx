@@ -164,11 +164,11 @@ export function MutualFundTracker() {
                     <LineChart data={s.history}>
                       <YAxis hide domain={["auto", "auto"]} />
                       <Tooltip
-                        contentStyle={{ background: "#2c170f", border: "none", fontSize: 11 }}
+                        contentStyle={{ background: "#1a0b0e", border: "none", fontSize: 11 }}
                         formatter={(v: number) => `₹${v.toFixed(2)}`}
                         labelFormatter={() => ""}
                       />
-                      <Line dataKey="nav" dot={false} stroke="#7fdc9b" strokeWidth={1.5} />
+                      <Line dataKey="nav" dot={false} stroke="#34d399" strokeWidth={1.5} />
                     </LineChart>
                   </ResponsiveContainer>
                 </div>

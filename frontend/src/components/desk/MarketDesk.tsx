@@ -2,9 +2,9 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Segmented } from "@/components/ui/Segmented";
 import { api } from "@/lib/api";
 import { useMarket } from "@/lib/market";
-import { cn } from "@/lib/utils";
 import { CandleChart, type Bar } from "./CandleChart";
 import { MarketMap } from "./MarketMap";
 import { MarketStrip } from "./MarketStrip";
@@ -13,9 +13,9 @@ import { StockFan } from "./StockFan";
 import { WatchPanel } from "./WatchPanel";
 
 const RANGES = [
-  { label: "1M", days: 30 },
-  { label: "3M", days: 90 },
-  { label: "1Y", days: 365 },
+  { id: 30, label: "1M" },
+  { id: 90, label: "3M" },
+  { id: 365, label: "1Y" },
 ];
 const INDEX = {
   US: { symbol: "SPY", title: "S&P 500 fund (SPY)" },
@@ -31,29 +31,6 @@ function useCandles(symbol: string, days: number) {
   // Days a source has not filled in yet arrive without a close.
   const bars = ((data ?? []) as Bar[]).filter((b) => b.close != null);
   return { bars, isLoading };
-}
-
-function RangePicker({ days, onPick }: { days: number; onPick: (days: number) => void }) {
-  return (
-    <div role="radiogroup" aria-label="Chart range" className="flex gap-1">
-      {RANGES.map((r) => (
-        <button
-          key={r.days}
-          role="radio"
-          aria-checked={days === r.days}
-          onClick={() => onPick(r.days)}
-          className={cn(
-            "border-b-2 px-2 py-0.5 text-[13px]",
-            days === r.days
-              ? "border-clay-400 font-semibold text-ink-50"
-              : "border-transparent text-ink-400 hover:text-ink-100",
-          )}
-        >
-          {r.label}
-        </button>
-      ))}
-    </div>
-  );
 }
 
 const range = (bars: Bar[]) => {
@@ -91,7 +68,7 @@ export function MarketDesk() {
       <MarketStrip market={market} spy={daily.US} nifty={daily.IN} study={study.data} />
 
       <div className="dash-row grid grid-cols-1 lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1.15fr)_minmax(250px,0.8fr)]">
-        <section className="min-w-0 bg-[radial-gradient(120%_130%_at_20%_0,#5c2c1a,#2c170f_75%)] px-4 py-3.5 sm:px-5">
+        <section className="min-w-0 bg-[radial-gradient(120%_130%_at_20%_0,#3a1017,#1a0b0e_75%)] px-4 py-3.5 sm:px-5">
           <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <h2 className="text-lg font-bold text-ink-50">{INDEX[lead].title}</h2>
             {main.bars.length > 1 && (
@@ -99,7 +76,7 @@ export function MarketDesk() {
                 {range(main.bars)}
               </p>
             )}
-            <RangePicker days={days} onPick={setDays} />
+            <Segmented label="Chart range" options={RANGES} value={days} onPick={setDays} />
           </div>
           {main.bars.length > 1 ? (
             <CandleChart bars={main.bars} height={470} name={INDEX[lead].title} />

@@ -99,17 +99,17 @@ export function SipVsLumpSum({ cur }: { cur: string }) {
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
               <XAxis
                 dataKey="month"
-                tick={{ fill: "#a98468", fontSize: 11 }}
+                tick={{ fill: "#a08a8f", fontSize: 11 }}
                 tickFormatter={(m) => `${Math.round((m / 12) * 10) / 10}y`}
               />
               <YAxis
-                tick={{ fill: "#a98468", fontSize: 11 }}
+                tick={{ fill: "#a08a8f", fontSize: 11 }}
                 tickFormatter={(v: number) => fmtMoney(v, cur)}
                 width={72}
               />
               <Tooltip
                 contentStyle={{
-                  background: "#2c170f",
+                  background: "#1a0b0e",
                   border: "1px solid rgba(255,255,255,0.1)",
                   borderRadius: 12,
                 }}
@@ -121,7 +121,7 @@ export function SipVsLumpSum({ cur }: { cur: string }) {
                 type="monotone"
                 dataKey="lump"
                 name="All now"
-                stroke="#7fdc9b"
+                stroke="#34d399"
                 dot={false}
                 strokeWidth={2}
               />
@@ -129,7 +129,7 @@ export function SipVsLumpSum({ cur }: { cur: string }) {
                 type="monotone"
                 dataKey="sip"
                 name={`Spread over ${spread} mo`}
-                stroke="#8fc6d6"
+                stroke="#60a5fa"
                 dot={false}
                 strokeWidth={2}
               />

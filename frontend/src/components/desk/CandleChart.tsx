@@ -135,7 +135,7 @@ export function CandleChart({
             const tone =
               b.close >= b.open
                 ? "fill-emerald-400 stroke-emerald-400"
-                : "fill-[#ff7a59] stroke-[#ff7a59]";
+                : "fill-[#ff4d6a] stroke-[#ff4d6a]";
             return (
               <g key={b.ts}>
                 <rect

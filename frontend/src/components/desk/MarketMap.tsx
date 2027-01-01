@@ -12,11 +12,11 @@ export type MapStock = {
   market_cap: number;
 };
 
-const FLAT = [107, 74, 56];
-const RISING = [63, 154, 99];
-const FALLING = [214, 69, 47];
+const FLAT = [62, 46, 51];
+const RISING = [14, 148, 104];
+const FALLING = [214, 28, 56];
 
-/** Brown at no change, full green or red from a 3% move. */
+/** Grey at no change, full green or red from a 3% move. */
 export function moveColour(change: number): string {
   const strength = Math.sqrt(Math.min(1, Math.abs(change) / 3));
   const target = change >= 0 ? RISING : FALLING;

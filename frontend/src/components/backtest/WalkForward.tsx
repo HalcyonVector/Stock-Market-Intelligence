@@ -43,10 +43,10 @@ const NAMES: Record<string, string> = {
   std_dev: "bands",
 };
 const RESULTS: [string, string, string][] = [
-  ["walk_forward", "Tuned as you go", "#ff7a59"],
-  ["default", "Default settings", "#e6c6a8"],
-  ["buy_hold", "Buy and hold", "#a5ebb8"],
-  ["hindsight", "Best with hindsight", "#d0a98a"],
+  ["walk_forward", "Tuned as you go", "#ff4d6a"],
+  ["default", "Default settings", "#c9b8bd"],
+  ["buy_hold", "Buy and hold", "#6ee7b7"],
+  ["hindsight", "Best with hindsight", "#a9969b"],
 ];
 
 /** Settings chosen on one stretch, scored on the next: was the good backtest

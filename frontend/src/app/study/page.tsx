@@ -348,7 +348,7 @@ export default function StudyPage() {
                   .replace("FD", "a fixed deposit at")
                   .replace("PPF", "the Public Provident Fund at")
                   .replace("at 30% slab", "in the 30% tax slab")}{" "}
-                {v < 0 ? "loses" : "gains"} <B c={v < 0 ? "#ff9a80" : "#a5ebb8"}>{Math.abs(v)}%</B>{" "}
+                {v < 0 ? "loses" : "gains"} <B c={v < 0 ? "#ff7f92" : "#6ee7b7"}>{Math.abs(v)}%</B>{" "}
                 a year
               </span>
             ))}
@@ -430,7 +430,7 @@ export default function StudyPage() {
                         ["members", `${sc[m].index} (${sc[m].members.stocks})`],
                       ].map(([k, label]) => (
                         <tr key={m + k} className={ROW}>
-                          <td className={TD} style={{ color: k === "tracked" ? C[m] : "#d0a98a" }}>
+                          <td className={TD} style={{ color: k === "tracked" ? C[m] : "#a9969b" }}>
                             {label}
                           </td>
                           <td className={NUM}>{signed(sc[m][k].median_return_pct)}</td>

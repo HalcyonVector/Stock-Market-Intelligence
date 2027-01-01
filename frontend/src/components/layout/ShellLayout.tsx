@@ -12,10 +12,12 @@ export function ShellLayout({ children }: { children: React.ReactNode }) {
   const onDashboard = usePathname() === "/";
   return (
     <>
-      <TopBar />
       {/* pt-14 and pb-tabbar clear the phone header and tab bar. */}
-      <div className="pb-tabbar flex min-h-screen min-w-0 flex-col overflow-x-clip pt-14 lg:pt-0">
+      <div className="pt-14 xl:pt-0">
         <ServerStatus />
+      </div>
+      <TopBar />
+      <div className="pb-tabbar flex min-h-screen min-w-0 flex-col overflow-x-clip">
         {!onDashboard && <TickerTape />}
         <main className="flex-1 px-4 py-4 sm:px-6 sm:py-6">{children}</main>
         <SiteFooter />

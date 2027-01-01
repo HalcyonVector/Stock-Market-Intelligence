@@ -34,10 +34,10 @@ export function LandingPage({ onEnter }: { onEnter: () => void }) {
   });
   const ready = !!study?.weekly?.paths && !!study?.stocks;
   const button =
-    "rounded bg-clay-400 px-6 py-3 text-base font-bold text-base-950 hover:bg-clay-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay-200";
+    "rounded bg-clay-600 px-6 py-3 text-base font-bold text-ink-50 hover:bg-clay-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay-200";
 
   return (
-    <div className="flex min-h-full flex-col bg-[radial-gradient(110%_90%_at_70%_0,#7a3617,#3a1d12_45%,#24140e_80%)]">
+    <div className="flex min-h-full flex-col bg-[radial-gradient(110%_90%_at_70%_0,#5c0e1b,#2a0d12_45%,#120709_80%)]">
       <div className="mx-auto w-full max-w-[1500px] flex-1 px-5 sm:px-10">
         <section className="grid items-center gap-x-14 gap-y-8 py-10 lg:min-h-[78svh] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
           <div>

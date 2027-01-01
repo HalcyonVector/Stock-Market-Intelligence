@@ -64,15 +64,15 @@ export function BacktestChart({ backtests, strategyColors }: Props) {
           <ResponsiveContainer width="100%" height={200}>
             <LineChart data={cumulativeData} margin={{ top: 5, right: 10, bottom: 5, left: 10 }}>
               <CartesianGrid stroke="rgba(255,255,255,0.03)" vertical={false} />
-              <XAxis dataKey="day" tick={{ fill: "#d0a98a", fontSize: 11 }} />
+              <XAxis dataKey="day" tick={{ fill: "#a9969b", fontSize: 11 }} />
               <YAxis
-                tick={{ fill: "#d0a98a", fontSize: 11 }}
+                tick={{ fill: "#a9969b", fontSize: 11 }}
                 tickFormatter={(v) => `${v}%`}
                 width={45}
               />
               <Tooltip
                 contentStyle={{
-                  background: "rgba(23,12,8,0.95)",
+                  background: "rgba(10,5,6,0.95)",
                   border: "1px solid rgba(255,255,255,0.1)",
                   borderRadius: 12,
                   fontSize: 11,
@@ -86,7 +86,7 @@ export function BacktestChart({ backtests, strategyColors }: Props) {
                 <Line
                   key={name}
                   dataKey={name}
-                  stroke={strategyColors[name] ?? "#ff7a59"}
+                  stroke={strategyColors[name] ?? "#ff4d6a"}
                   strokeWidth={1.5}
                   dot={false}
                   connectNulls
@@ -101,15 +101,15 @@ export function BacktestChart({ backtests, strategyColors }: Props) {
           <p className="mb-1 text-[11px] text-ink-500">Drawdown (%)</p>
           <ResponsiveContainer width="100%" height={120}>
             <AreaChart data={drawdownData} margin={{ top: 5, right: 10, bottom: 5, left: 10 }}>
-              <XAxis dataKey="day" tick={{ fill: "#d0a98a", fontSize: 11 }} />
+              <XAxis dataKey="day" tick={{ fill: "#a9969b", fontSize: 11 }} />
               <YAxis
-                tick={{ fill: "#d0a98a", fontSize: 11 }}
+                tick={{ fill: "#a9969b", fontSize: 11 }}
                 tickFormatter={(v) => `${v}%`}
                 width={45}
               />
               <Tooltip
                 contentStyle={{
-                  background: "rgba(23,12,8,0.95)",
+                  background: "rgba(10,5,6,0.95)",
                   border: "1px solid rgba(255,255,255,0.1)",
                   borderRadius: 12,
                   fontSize: 11,
@@ -123,8 +123,8 @@ export function BacktestChart({ backtests, strategyColors }: Props) {
                 <Area
                   key={name}
                   dataKey={name}
-                  stroke={strategyColors[name] ?? "#ff7a59"}
-                  fill={strategyColors[name] ?? "#ff7a59"}
+                  stroke={strategyColors[name] ?? "#ff4d6a"}
+                  fill={strategyColors[name] ?? "#ff4d6a"}
                   fillOpacity={0.1}
                   strokeWidth={1}
                   dot={false}
@@ -146,7 +146,7 @@ export function BacktestChart({ backtests, strategyColors }: Props) {
               >
                 <span
                   className="h-2 w-2 rounded-full"
-                  style={{ backgroundColor: strategyColors[name] ?? "#ff7a59" }}
+                  style={{ backgroundColor: strategyColors[name] ?? "#ff4d6a" }}
                 />
                 <span className="text-ink-300">{name.replace(/_/g, " ")}</span>
                 <span

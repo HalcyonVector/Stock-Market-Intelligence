@@ -77,7 +77,7 @@ export function PriceForecast({ symbol }: { symbol: string }) {
   if (!data || data.error) return null;
 
   const tooltipStyle = {
-    background: "rgba(23,12,8,0.95)",
+    background: "rgba(10,5,6,0.95)",
     border: "1px solid rgba(255,255,255,0.1)",
     borderRadius: 12,
     fontSize: 11,
@@ -133,8 +133,8 @@ export function PriceForecast({ symbol }: { symbol: string }) {
       <ResponsiveContainer width="100%" height={300}>
         <ComposedChart data={data.chart_data}>
           <CartesianGrid stroke="rgba(255,255,255,0.03)" vertical={false} />
-          <XAxis dataKey="t" tick={{ fill: "#d0a98a", fontSize: 11 }} />
-          <YAxis domain={["auto", "auto"]} tick={{ fill: "#d0a98a", fontSize: 11 }} width={55} />
+          <XAxis dataKey="t" tick={{ fill: "#a9969b", fontSize: 11 }} />
+          <YAxis domain={["auto", "auto"]} tick={{ fill: "#a9969b", fontSize: 11 }} width={55} />
           <Tooltip contentStyle={tooltipStyle} />
           <ReferenceLine
             y={data.current_price}
@@ -148,10 +148,10 @@ export function PriceForecast({ symbol }: { symbol: string }) {
           <Area dataKey="upper_80" stroke="none" fill="rgba(139,92,246,0.12)" />
           <Area dataKey="lower_80" stroke="none" fill="none" />
           {/* Lines */}
-          <Line dataKey="actual" stroke="#ff7a59" strokeWidth={1.5} dot={false} name="Actual" />
+          <Line dataKey="actual" stroke="#ff4d6a" strokeWidth={1.5} dot={false} name="Actual" />
           <Line
             dataKey="forecast"
-            stroke="#d9a0c4"
+            stroke="#b794f6"
             strokeWidth={2}
             dot={false}
             strokeDasharray="6 3"
@@ -176,10 +176,10 @@ export function PriceForecast({ symbol }: { symbol: string }) {
 
       <div className="mt-2 flex gap-4 text-[11px]">
         <span className="flex items-center gap-1">
-          <span className="h-0.5 w-3 bg-[#ff7a59]" /> Historical
+          <span className="h-0.5 w-3 bg-[#ff4d6a]" /> Historical
         </span>
         <span className="flex items-center gap-1">
-          <span className="h-0.5 w-3 bg-[#d9a0c4]" style={{ borderBottom: "2px dashed" }} />{" "}
+          <span className="h-0.5 w-3 bg-[#b794f6]" style={{ borderBottom: "2px dashed" }} />{" "}
           Forecast
         </span>
         <span className="flex items-center gap-1 text-ink-500">

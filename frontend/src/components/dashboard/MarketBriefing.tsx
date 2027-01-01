@@ -34,7 +34,7 @@ export function MarketBriefing() {
       onRetry={() => refetch()}
       updatedAt={dataUpdatedAt}
       span="col-span-12 lg:col-span-7"
-      className="h-full bg-gradient-to-br from-[#8f4220] to-[#5f2a15]"
+      className="h-full bg-gradient-to-br from-[#8d1023] to-[#3a0a12]"
       title="The market in words"
       subtitle="Written by AI from the movers, sectors and scores"
     >

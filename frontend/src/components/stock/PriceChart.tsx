@@ -105,12 +105,12 @@ export function PriceChart({ symbol, currency }: { symbol: string; currency?: st
             <linearGradient id={`grad-${symbol}`} x1="0" y1="0" x2="0" y2="1">
               <stop
                 offset="0%"
-                stopColor={changePct >= 0 ? "#7fdc9b" : "#d6452f"}
+                stopColor={changePct >= 0 ? "#34d399" : "#e11d3a"}
                 stopOpacity={0.35}
               />
               <stop
                 offset="100%"
-                stopColor={changePct >= 0 ? "#7fdc9b" : "#d6452f"}
+                stopColor={changePct >= 0 ? "#34d399" : "#e11d3a"}
                 stopOpacity={0}
               />
             </linearGradient>
@@ -119,18 +119,18 @@ export function PriceChart({ symbol, currency }: { symbol: string; currency?: st
           <XAxis
             dataKey="t"
             hide={series.length > 30}
-            tick={{ fill: "#d0a98a", fontSize: 11 }}
+            tick={{ fill: "#a9969b", fontSize: 11 }}
             tickFormatter={(v) => v.slice(5)}
           />
           <YAxis
             domain={[minPrice, maxPrice]}
-            tick={{ fill: "#d0a98a", fontSize: 11 }}
+            tick={{ fill: "#a9969b", fontSize: 11 }}
             tickFormatter={(v) => v.toFixed(0)}
             width={50}
           />
           <Tooltip
             contentStyle={{
-              background: "rgba(23,12,8,0.95)",
+              background: "rgba(10,5,6,0.95)",
               border: "1px solid rgba(255,255,255,0.1)",
               borderRadius: 12,
               fontSize: 12,
@@ -147,7 +147,7 @@ export function PriceChart({ symbol, currency }: { symbol: string; currency?: st
           <Area
             type="monotone"
             dataKey="close"
-            stroke={changePct >= 0 ? "#7fdc9b" : "#ff7a59"}
+            stroke={changePct >= 0 ? "#34d399" : "#ff4d6a"}
             strokeWidth={2}
             fill={`url(#grad-${symbol})`}
           />
@@ -157,7 +157,7 @@ export function PriceChart({ symbol, currency }: { symbol: string; currency?: st
       {/* Volume chart */}
       <ResponsiveContainer width="100%" height={50}>
         <BarChart data={series}>
-          <Bar dataKey="volume" fill="rgba(214,69,47,0.2)" radius={[1, 1, 0, 0]} />
+          <Bar dataKey="volume" fill="rgba(225,29,58,0.2)" radius={[1, 1, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>

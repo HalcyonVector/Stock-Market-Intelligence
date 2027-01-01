@@ -29,11 +29,11 @@ interface Props {
 }
 
 function sharpeToColor(s: number): string {
-  if (s >= 2.0) return "#7fdc9b";
-  if (s >= 1.5) return "#a5ebb8";
-  if (s >= 1.0) return "#ffcf87";
-  if (s >= 0.5) return "#ff9a80";
-  return "#ff7a59";
+  if (s >= 2.0) return "#34d399";
+  if (s >= 1.5) return "#6ee7b7";
+  if (s >= 1.0) return "#fbbf24";
+  if (s >= 0.5) return "#ff7f92";
+  return "#ff4d6a";
 }
 
 export function EfficientFrontier({ frontier, strategies }: Props) {
@@ -76,11 +76,11 @@ export function EfficientFrontier({ frontier, strategies }: Props) {
             dataKey="risk"
             type="number"
             name="Risk"
-            tick={{ fill: "#d0a98a", fontSize: 11 }}
+            tick={{ fill: "#a9969b", fontSize: 11 }}
             label={{
               value: "Annualized Volatility (%)",
               position: "bottom",
-              fill: "#d0a98a",
+              fill: "#a9969b",
               fontSize: 11,
               dy: 15,
             }}
@@ -89,12 +89,12 @@ export function EfficientFrontier({ frontier, strategies }: Props) {
             dataKey="ret"
             type="number"
             name="Return"
-            tick={{ fill: "#d0a98a", fontSize: 11 }}
+            tick={{ fill: "#a9969b", fontSize: 11 }}
             label={{
               value: "Annualized Return (%)",
               angle: -90,
               position: "left",
-              fill: "#d0a98a",
+              fill: "#a9969b",
               fontSize: 11,
               dx: -10,
             }}
@@ -103,7 +103,7 @@ export function EfficientFrontier({ frontier, strategies }: Props) {
           <Tooltip
             cursor={{ strokeDasharray: "3 3", stroke: "rgba(255,255,255,0.1)" }}
             contentStyle={{
-              background: "rgba(23,12,8,0.95)",
+              background: "rgba(10,5,6,0.95)",
               border: "1px solid rgba(255,255,255,0.1)",
               borderRadius: 12,
               fontSize: 11,
@@ -125,10 +125,10 @@ export function EfficientFrontier({ frontier, strategies }: Props) {
             data={curve}
             isAnimationActive={false}
             name="Frontier"
-            line={{ stroke: "#ff7a59", strokeWidth: 2 }}
+            line={{ stroke: "#ff4d6a", strokeWidth: 2 }}
           >
             {curve.map((_, i) => (
-              <Cell key={i} fill="#ff7a59" fillOpacity={0.8} r={2} />
+              <Cell key={i} fill="#ff4d6a" fillOpacity={0.8} r={2} />
             ))}
           </Scatter>
           {/* Strategy markers */}

@@ -24,13 +24,13 @@ export function PhoneNav({ onSearch, onSync }: Props) {
   }, []);
 
   const inTabs = TABS.some((t) => isActive(t.href, pathname));
-  const tab = "flex h-14 flex-col items-center justify-center gap-0.5 text-[11px]";
+  const tab = "flex h-14 flex-col items-center justify-center gap-0.5 border-t-[3px] text-xs";
   const drawerButton =
     "flex w-full items-center gap-3 rounded px-3 py-2.5 text-sm text-ink-300 hover:bg-base-800";
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-50 flex h-14 items-center justify-between border-b border-base-700 bg-base-950 px-4 lg:hidden">
+      <header className="fixed inset-x-0 top-0 z-50 flex h-14 items-center justify-between border-b border-base-700 bg-base-950 px-4 xl:hidden">
         <Logo />
         <div className="flex items-center gap-1">
           <MarketSwitch compact />
@@ -46,7 +46,7 @@ export function PhoneNav({ onSearch, onSync }: Props) {
 
       <nav
         aria-label="Quick"
-        className="fixed inset-x-0 bottom-0 z-50 border-t border-base-700 bg-base-950 pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-50 border-t border-base-700 bg-base-950 pb-[env(safe-area-inset-bottom)] xl:hidden"
       >
         <div className="grid grid-cols-5">
           {TABS.map(({ href, icon: Icon, label }) => {
@@ -56,7 +56,12 @@ export function PhoneNav({ onSearch, onSync }: Props) {
                 key={href}
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={cn(tab, active ? "font-semibold text-clay-400" : "text-ink-400")}
+                className={cn(
+                  tab,
+                  active
+                    ? "border-clay-400 bg-base-700 font-semibold text-ink-50"
+                    : "border-transparent text-ink-300",
+                )}
               >
                 <Icon size={20} aria-hidden />
                 {label}
@@ -67,7 +72,12 @@ export function PhoneNav({ onSearch, onSync }: Props) {
             onClick={() => setOpen(true)}
             aria-label="All pages"
             aria-expanded={open}
-            className={cn(tab, open || !inTabs ? "font-semibold text-clay-400" : "text-ink-400")}
+            className={cn(
+              tab,
+              open || !inTabs
+                ? "border-clay-400 bg-base-700 font-semibold text-ink-50"
+                : "border-transparent text-ink-300",
+            )}
           >
             <MoreHorizontal size={20} aria-hidden />
             More
@@ -84,7 +94,7 @@ export function PhoneNav({ onSearch, onSync }: Props) {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setOpen(false)}
-              className="fixed inset-0 z-[60] bg-black/60 lg:hidden"
+              className="fixed inset-0 z-[60] bg-black/60 xl:hidden"
             />
             <motion.aside
               key="drawer"
@@ -95,7 +105,7 @@ export function PhoneNav({ onSearch, onSync }: Props) {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "tween", duration: 0.22 }}
-              className="fixed inset-y-0 left-0 z-[70] flex w-64 flex-col overscroll-contain border-r border-base-700 bg-base-950 lg:hidden"
+              className="fixed inset-y-0 left-0 z-[70] flex w-64 flex-col overscroll-contain border-r border-base-700 bg-base-950 xl:hidden"
             >
               <div className="flex items-center justify-between border-b border-base-700 px-4 py-3">
                 <Logo />

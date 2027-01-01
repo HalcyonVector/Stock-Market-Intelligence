@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils";
 type Bar = { ts: string; close: number };
 type Pair = { usDate: string; us: number; inDate: string | null; india: number | null };
 
-const US = "#8fc6d6",
-  IN = "#ffb648"; // same colours as the Market Study
+const US = "#60a5fa",
+  IN = "#f5a524"; // same colours as the Market Study
 const SHOWN = 12;
 
 const signed = (v: number, d = 2) => `${v >= 0 ? "+" : ""}${v.toFixed(d)}%`;

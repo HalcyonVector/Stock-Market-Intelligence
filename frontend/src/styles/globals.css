@@ -7,7 +7,9 @@
 }
 
 body {
-  @apply bg-base-900 font-sans text-ink-100 antialiased;
+  @apply bg-base-950 font-sans text-ink-100 antialiased;
+  background: linear-gradient(135deg, #2e0e14, #1e0a0e 25%, #120709 50%, #0a0506 75%, #1a0b0e) fixed
+    #0a0506;
 }
 
 /* Numbers line up in columns without switching to a typewriter face. */
@@ -17,7 +19,7 @@ table .font-mono {
 
 /* A flat panel. Dashboard rows draw hairlines between panels instead. */
 .glass {
-  @apply rounded border border-base-700 bg-base-800;
+  @apply rounded border border-base-700 bg-base-950/50;
 }
 .dash .glass {
   @apply rounded-none border-0 bg-transparent;
@@ -145,8 +147,13 @@ table .font-mono {
 .pb-tabbar {
   padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
 }
-@media (min-width: 1024px) {
+@media (min-width: 1280px) {
   .pb-tabbar {
     padding-bottom: 0;
   }
+}
+
+/* The strip under the menu: market figures on the dashboard, the ticker elsewhere. */
+.index-band {
+  background: linear-gradient(to right, #6d0b19, #b01228, #6d0b19);
 }

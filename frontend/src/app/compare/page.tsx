@@ -19,7 +19,7 @@ import { BentoCard } from "@/components/ui/BentoCard";
 import { CompareRisk } from "@/components/compare/CompareRisk";
 import { amount, bigAmount, cn, pct, changeColor } from "@/lib/utils";
 
-const COLORS = ["#ff7a59", "#a5ebb8", "#ffcf87", "#d9a0c4", "#8fc6d6", "#d9a0c4"];
+const COLORS = ["#ff4d6a", "#6ee7b7", "#fbbf24", "#b794f6", "#60a5fa", "#b794f6"];
 
 function fmt(v: any, type: "pct" | "ratio" = "ratio"): string {
   if (v === null || v === undefined) return "—";
@@ -118,7 +118,7 @@ export default function ComparePage() {
   ];
 
   const tooltipStyle = {
-    background: "rgba(23,12,8,0.95)",
+    background: "rgba(10,5,6,0.95)",
     border: "1px solid rgba(255,255,255,0.1)",
     borderRadius: 12,
     fontSize: 11,
@@ -192,8 +192,8 @@ export default function ComparePage() {
             <ResponsiveContainer width="100%" height={300}>
               <LineChart data={priceData}>
                 <CartesianGrid stroke="rgba(255,255,255,0.03)" vertical={false} />
-                <XAxis dataKey="t" tick={{ fill: "#d0a98a", fontSize: 11 }} />
-                <YAxis tick={{ fill: "#d0a98a", fontSize: 11 }} width={40} />
+                <XAxis dataKey="t" tick={{ fill: "#a9969b", fontSize: 11 }} />
+                <YAxis tick={{ fill: "#a9969b", fontSize: 11 }} width={40} />
                 <Tooltip contentStyle={tooltipStyle} />
                 <Legend />
                 {symbols.map((s, i) => (

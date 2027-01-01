@@ -94,7 +94,7 @@ export function EquityCurve({ version }: { version: number }) {
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
               <XAxis
                 dataKey="date"
-                tick={{ fill: "#a98468", fontSize: 11 }}
+                tick={{ fill: "#a08a8f", fontSize: 11 }}
                 minTickGap={32}
                 tickFormatter={(d: string) =>
                   new Date(d + "T00:00:00").toLocaleDateString(undefined, {
@@ -104,14 +104,14 @@ export function EquityCurve({ version }: { version: number }) {
                 }
               />
               <YAxis
-                tick={{ fill: "#a98468", fontSize: 11 }}
+                tick={{ fill: "#a08a8f", fontSize: 11 }}
                 width={64}
                 domain={["auto", "auto"]}
                 tickFormatter={(v: number) => short(v, cur!)}
               />
               <Tooltip
                 contentStyle={{
-                  background: "#2c170f",
+                  background: "#1a0b0e",
                   border: "1px solid rgba(255,255,255,0.1)",
                   borderRadius: 12,
                 }}
@@ -122,7 +122,7 @@ export function EquityCurve({ version }: { version: number }) {
                 type="monotone"
                 dataKey="equity"
                 name="You"
-                stroke="#ff7a59"
+                stroke="#ff4d6a"
                 dot={false}
                 strokeWidth={2}
               />
@@ -131,7 +131,7 @@ export function EquityCurve({ version }: { version: number }) {
                   type="monotone"
                   dataKey="benchmark"
                   name={c.benchmark}
-                  stroke="#d0a98a"
+                  stroke="#a9969b"
                   dot={false}
                   strokeDasharray="4 3"
                 />

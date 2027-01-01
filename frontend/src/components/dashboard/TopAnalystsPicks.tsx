@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { Segmented } from "@/components/ui/Segmented";
 import { BentoCard } from "@/components/ui/BentoCard";
 import { cn } from "@/lib/utils";
 
@@ -68,20 +69,7 @@ export function TopAnalystsPicks() {
       title="Analyst Consensus"
       subtitle={`Wall Street ratings for ${data?.length ?? "tracked"} US stocks${period && period !== "sample" ? `, ${new Date(period + "T00:00:00").toLocaleDateString(undefined, { month: "short", year: "numeric" })}` : ""}`}
     >
-      <div className="mb-2 flex gap-1 rounded-lg bg-white/5 p-0.5 text-[11px]">
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            onClick={() => setTab(t.id)}
-            className={cn(
-              "flex-1 rounded-md py-1",
-              tab === t.id ? "bg-white/10 text-ink-100" : "text-ink-400 hover:text-ink-200",
-            )}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+      <Segmented label="Ratings view" options={TABS} value={tab} onPick={setTab} className="mb-3" />
 
       {isLoading ? (
         <div className="space-y-2">
