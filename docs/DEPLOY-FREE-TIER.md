@@ -128,6 +128,8 @@ Render free services sleep after 15 minutes of inactivity. To keep the in-proces
 
 > **Why 10 minutes, not 5?** Render sleeps after 15 min idle, so 10-min pings still comfortably prevent that. Every ping is a handful of Redis commands per snapshot; halving the frequency roughly halves that load. Upstash's free tier caps at 500K commands/month -- combined with the frontend's own polling (each open dashboard tab re-queries independently), 5-min pings leave much less headroom. If you already have a 5-min job configured, just widen the interval.
 
+**Backup pinger:** `.github/workflows/keep-warm.yml` also pings `/health` every 4 minutes. If it fails five times in a row, it opens a GitHub issue, which GitHub emails to the owner, and closes it on recovery. cron-job.org can stop a job that keeps failing, so turn on its failure and disabled-job notifications too.
+
 **Alternative pingers:** UptimeRobot (free, 5-min intervals, 10 if supported), Kuma (self-hosted).
 
 ### 4e. Get told when live data breaks (optional)
