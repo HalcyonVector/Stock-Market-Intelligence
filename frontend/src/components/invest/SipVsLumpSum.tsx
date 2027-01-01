@@ -99,17 +99,17 @@ export function SipVsLumpSum({ cur }: { cur: string }) {
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
               <XAxis
                 dataKey="month"
-                tick={{ fill: "#6b7280", fontSize: 11 }}
+                tick={{ fill: "#a98468", fontSize: 11 }}
                 tickFormatter={(m) => `${Math.round((m / 12) * 10) / 10}y`}
               />
               <YAxis
-                tick={{ fill: "#6b7280", fontSize: 11 }}
+                tick={{ fill: "#a98468", fontSize: 11 }}
                 tickFormatter={(v: number) => fmtMoney(v, cur)}
                 width={72}
               />
               <Tooltip
                 contentStyle={{
-                  background: "#1a1a2e",
+                  background: "#2c170f",
                   border: "1px solid rgba(255,255,255,0.1)",
                   borderRadius: 12,
                 }}
@@ -121,7 +121,7 @@ export function SipVsLumpSum({ cur }: { cur: string }) {
                 type="monotone"
                 dataKey="lump"
                 name="All now"
-                stroke="#10b981"
+                stroke="#7fdc9b"
                 dot={false}
                 strokeWidth={2}
               />
@@ -129,7 +129,7 @@ export function SipVsLumpSum({ cur }: { cur: string }) {
                 type="monotone"
                 dataKey="sip"
                 name={`Spread over ${spread} mo`}
-                stroke="#60a5fa"
+                stroke="#8fc6d6"
                 dot={false}
                 strokeWidth={2}
               />
@@ -137,12 +137,12 @@ export function SipVsLumpSum({ cur }: { cur: string }) {
           </ResponsiveContainer>
           <div className="mt-2 grid grid-cols-2 gap-2 text-center">
             <div className="rounded-xl bg-white/5 p-2">
-              <p className="text-[10px] text-ink-500">All now</p>
+              <p className="text-[11px] text-ink-500">All now</p>
               <p className="font-semibold text-emerald-400">{fmtMoney(lump, cur)}</p>
             </div>
             <div className="rounded-xl bg-white/5 p-2">
-              <p className="text-[10px] text-ink-500">Spread out</p>
-              <p className="font-semibold text-blue-400">{fmtMoney(sip, cur)}</p>
+              <p className="text-[11px] text-ink-500">Spread out</p>
+              <p className="font-semibold text-tide-400">{fmtMoney(sip, cur)}</p>
             </div>
           </div>
           <p className="mt-3 text-xs text-ink-400">

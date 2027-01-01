@@ -35,8 +35,8 @@ export const LIQUIDITY_LABELS: Record<string, string> = {
   very_low: "Long lock-in",
 };
 export const LIQUIDITY_COLORS: Record<string, string> = {
-  very_high: "text-blue-400",
-  high: "text-cyan-400",
+  very_high: "text-tide-400",
+  high: "text-tide-400",
   medium: "text-yellow-400",
   low: "text-orange-400",
   very_low: "text-red-400",

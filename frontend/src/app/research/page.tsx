@@ -2,7 +2,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
-  Newspaper,
   Rss,
   TrendingUp,
   MessageCircle,
@@ -36,24 +35,24 @@ function NewsFeed() {
               href={n.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="group block rounded-lg border border-white/[0.03] bg-black/10 p-3 transition hover:border-crimson-500/20 hover:bg-white/[0.02]"
+              className="group block rounded-lg border border-white/[0.03] bg-black/10 p-3 transition hover:border-clay-500/20 hover:bg-white/[0.02]"
             >
               <div className="flex items-start justify-between gap-2">
-                <h4 className="text-sm font-medium text-ink-100 group-hover:text-crimson-300 transition">
+                <h4 className="text-sm font-medium text-ink-100 group-hover:text-clay-300 transition">
                   {n.headline}
                 </h4>
                 <ExternalLink
                   size={12}
-                  className="mt-1 shrink-0 text-ink-700 group-hover:text-crimson-400"
+                  className="mt-1 shrink-0 text-ink-700 group-hover:text-clay-400"
                 />
               </div>
               {n.summary && <p className="mt-1 text-xs text-ink-500 line-clamp-2">{n.summary}</p>}
-              <div className="mt-2 flex items-center gap-3 text-[10px] text-ink-500">
+              <div className="mt-2 flex items-center gap-3 text-[11px] text-ink-500">
                 <span className="flex items-center gap-1">
                   <Rss size={10} /> {n.source}
                 </span>
                 {n.symbol && (
-                  <span className="rounded bg-crimson-600/10 px-1.5 py-0.5 font-mono text-crimson-300">
+                  <span className="rounded bg-clay-600/10 px-1.5 py-0.5 font-mono text-clay-300">
                     {n.symbol}
                   </span>
                 )}
@@ -108,7 +107,7 @@ function SentimentRadar() {
                 r.sentiment_score > 0.15
                   ? "text-emerald-400 bg-emerald-500/10"
                   : r.sentiment_score < -0.15
-                    ? "text-crimson-400 bg-crimson-600/10"
+                    ? "text-clay-400 bg-clay-600/10"
                     : "text-ink-300 bg-white/5";
               const attBar = Math.min(100, r.attention_score ?? 0);
               return (
@@ -119,7 +118,7 @@ function SentimentRadar() {
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-sm font-medium text-ink-100">{r.symbol}</span>
                     <span
-                      className={cn("rounded-full px-2 py-0.5 text-[10px] font-mono", sentColor)}
+                      className={cn("rounded-full px-2 py-0.5 text-[11px] font-mono", sentColor)}
                     >
                       {r.sentiment_score > 0 ? "+" : ""}
                       {r.sentiment_score?.toFixed(2) ?? "0.00"}
@@ -129,23 +128,23 @@ function SentimentRadar() {
                     <div className="flex-1">
                       <div className="h-1 rounded-full bg-white/5 overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-crimson-500/40 transition-all"
+                          className="h-full rounded-full bg-clay-500/40 transition-all"
                           style={{ width: `${attBar}%` }}
                         />
                       </div>
                     </div>
-                    <span className="text-[10px] text-ink-500">
+                    <span className="text-[11px] text-ink-500">
                       {r.mention_volume?.toLocaleString("en-US")}{" "}
                       {r.mention_volume === 1 ? "post" : "posts"} a week
                     </span>
                   </div>
                   {typeof r.growth_rate === "number" && (
-                    <p className="mt-1 text-[10px] text-ink-500">
+                    <p className="mt-1 text-[11px] text-ink-500">
                       Growth:{" "}
                       <span
                         className={cn(
                           "font-mono",
-                          r.growth_rate > 0 ? "text-emerald-400" : "text-crimson-400",
+                          r.growth_rate > 0 ? "text-emerald-400" : "text-clay-400",
                         )}
                       >
                         {r.growth_rate > 0 ? "+" : ""}
@@ -175,7 +174,7 @@ function SentimentRadar() {
                   className={cn(
                     "h-6 w-6 rounded text-[11px] font-mono transition",
                     i === page
-                      ? "bg-crimson-600/30 text-crimson-300 font-semibold"
+                      ? "bg-clay-600/30 text-clay-300 font-semibold"
                       : "text-ink-500 hover:bg-white/5 hover:text-ink-200",
                   )}
                 >
@@ -220,15 +219,15 @@ function DiscoveryBuckets() {
               <p className="text-xs font-medium text-ink-300 capitalize">
                 {bucket.replace(/_/g, " ")}
               </p>
-              <p className="font-mono text-lg font-semibold text-crimson-300">{stocks.length}</p>
+              <p className="font-mono text-lg font-semibold text-clay-300">{stocks.length}</p>
               <div className="mt-1 flex flex-wrap gap-1">
                 {stocks.slice(0, 4).map((s: any) => (
-                  <span key={s.symbol} className="text-[10px] text-ink-500">
+                  <span key={s.symbol} className="text-[11px] text-ink-500">
                     {s.symbol}
                   </span>
                 ))}
                 {stocks.length > 4 && (
-                  <span className="text-[10px] text-ink-700">+{stocks.length - 4}</span>
+                  <span className="text-[11px] text-ink-700">+{stocks.length - 4}</span>
                 )}
               </div>
             </div>
@@ -243,9 +242,7 @@ export default function ResearchPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
-          <Newspaper size={24} className="text-crimson-400" /> Research
-        </h1>
+        <h1 className="text-2xl font-bold text-ink-50">Research</h1>
         <p className="text-sm text-ink-500">
           Market news, social sentiment, and trend intelligence.
         </p>

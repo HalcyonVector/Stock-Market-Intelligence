@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Briefcase, Loader2, AlertCircle } from "lucide-react";
+import { Loader2, AlertCircle } from "lucide-react";
 import { api } from "@/lib/api";
 import { PortfolioBuilder } from "@/components/portfolio/PortfolioBuilder";
 import { EfficientFrontier } from "@/components/portfolio/EfficientFrontier";
@@ -89,11 +89,9 @@ export default function PortfolioPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
-            <Briefcase size={24} className="text-crimson-400" /> Portfolio Optimizer
-          </h1>
+          <h1 className="text-2xl font-bold text-ink-50">Portfolio Optimizer</h1>
           <p className="text-sm text-ink-500">
-            Mean-variance optimization · scipy SLSQP · fat-tail Monte Carlo · stress testing
+            Mean-variance optimization, scipy SLSQP, fat-tail Monte Carlo, stress testing
           </p>
         </div>
         {analyzeSymbols && <ShareButton />}
@@ -120,13 +118,13 @@ export default function PortfolioPage() {
       {(isLoading || isFetching) && (
         <div className="flex h-60 items-center justify-center">
           <div className="flex flex-col items-center gap-3 text-ink-500">
-            <Loader2 size={36} className="animate-spin text-crimson-400" />
+            <Loader2 size={36} className="animate-spin text-clay-400" />
             <p className="text-sm font-medium">Running portfolio optimization…</p>
             <div className="space-y-0.5 text-center text-xs text-ink-500">
               <p>Fetching {selectedSymbols.length} asset histories (252 days)</p>
               <p>15,000-point Monte Carlo cloud + optimizer-traced frontier</p>
               <p>2,000-path Student-t fat-tail growth simulation</p>
-              <p>6 historical crash stress tests · 5 strategy backtests</p>
+              <p>6 historical crash stress tests, 5 strategy backtests</p>
             </div>
           </div>
         </div>
@@ -148,8 +146,8 @@ export default function PortfolioPage() {
       {!isLoading && !isFetching && data && !data.error && (
         <>
           <div className="rounded-xl border border-white/5 bg-white/[0.02] px-4 py-2 text-xs text-ink-500">
-            {data.n_assets} assets analyzed · {data.data_days} trading days · rf=
-            {data.risk_free_rate * 100}% · Generated{" "}
+            {data.n_assets} assets analyzed, {data.data_days} trading days, rf=
+            {data.risk_free_rate * 100}%, Generated{" "}
             {new Date(data.generated_at).toLocaleTimeString()}
           </div>
           <div className="bento">
@@ -184,7 +182,7 @@ export default function PortfolioPage() {
       {analyzeSymbols === null && (
         <div className="flex h-40 items-center justify-center rounded-2xl border border-dashed border-white/10">
           <p className="text-sm text-ink-500">
-            Select assets above and click <span className="text-crimson-400">Analyze</span> to run
+            Select assets above and click <span className="text-clay-400">Analyze</span> to run
             optimization
           </p>
         </div>

@@ -44,7 +44,7 @@ export function NumField({
         />
         {suffix && <span className="pr-3 text-xs text-ink-500">{suffix}</span>}
       </div>
-      {hint && <span className="mt-1 block text-[10px] text-ink-500">{hint}</span>}
+      {hint && <span className="mt-1 block text-[11px] text-ink-500">{hint}</span>}
     </label>
   );
 }

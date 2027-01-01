@@ -76,7 +76,7 @@ export function Rebalancer({ symbols, currency, owned }: Props) {
         {/* Controls row */}
         <div className="flex flex-wrap items-end gap-4">
           <div>
-            <label htmlFor="rebalance-cash" className="text-[10px] text-ink-500 uppercase">
+            <label htmlFor="rebalance-cash" className="text-[11px] text-ink-500">
               Cash to invest
             </label>
             <div className="mt-1 flex items-center gap-1 rounded-xl border border-white/10 bg-white/5 px-3 py-2">
@@ -93,7 +93,7 @@ export function Rebalancer({ symbols, currency, owned }: Props) {
           </div>
 
           <div>
-            <label className="text-[10px] text-ink-500 uppercase">Strategy</label>
+            <label className="text-[11px] text-ink-500">Strategy</label>
             <div className="mt-1 flex gap-1">
               {(["equal", "custom"] as const).map((s) => (
                 <button
@@ -123,7 +123,7 @@ export function Rebalancer({ symbols, currency, owned }: Props) {
             disabled={
               mutation.isPending || (strategy === "custom" && Math.abs(totalCustom - 100) > 1)
             }
-            className="flex items-center gap-2 rounded-xl bg-crimson-500/15 px-5 py-2.5 text-sm font-medium text-crimson-300 transition hover:bg-crimson-500/25 disabled:opacity-40"
+            className="flex items-center gap-2 rounded-xl bg-crimson-500/15 px-5 py-2.5 text-sm font-medium text-crimson-300 transition hover:bg-clay-500/25 disabled:opacity-40"
           >
             {mutation.isPending ? (
               <Loader2 size={14} className="animate-spin" />
@@ -157,7 +157,7 @@ export function Rebalancer({ symbols, currency, owned }: Props) {
                   : "border-red-500/20 bg-red-500/5",
               )}
             >
-              <span className="text-[10px] text-ink-500">Total</span>
+              <span className="text-[11px] text-ink-500">Total</span>
               <span
                 className={cn(
                   "text-sm font-semibold",
@@ -229,19 +229,19 @@ export function Rebalancer({ symbols, currency, owned }: Props) {
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
                     <XAxis
                       type="number"
-                      tick={{ fill: "#6b7280", fontSize: 11 }}
+                      tick={{ fill: "#a98468", fontSize: 11 }}
                       tickFormatter={(v) => `${v}%`}
                     />
                     <YAxis
                       type="category"
                       dataKey="symbol"
-                      tick={{ fill: "#9ca3af", fontSize: 11 }}
+                      tick={{ fill: "#d0a98a", fontSize: 11 }}
                       width={55}
                     />
                     <ReferenceLine x={0} stroke="rgba(255,255,255,0.2)" />
                     <Tooltip
                       contentStyle={{
-                        background: "#1a1a2e",
+                        background: "#2c170f",
                         border: "1px solid rgba(255,255,255,0.1)",
                         borderRadius: 12,
                       }}
@@ -252,7 +252,7 @@ export function Rebalancer({ symbols, currency, owned }: Props) {
                         <Cell
                           key={i}
                           fill={
-                            a.drift_pct > 0 ? "#ef4444" : a.drift_pct < 0 ? "#10b981" : "#6b7280"
+                            a.drift_pct > 0 ? "#ff7a59" : a.drift_pct < 0 ? "#7fdc9b" : "#a98468"
                           }
                         />
                       ))}
@@ -291,7 +291,7 @@ export function Rebalancer({ symbols, currency, owned }: Props) {
                           <span className="text-sm font-semibold text-ink-100">{t.symbol}</span>
                           <span
                             className={cn(
-                              "ml-2 rounded px-1.5 py-0.5 text-[10px] font-semibold",
+                              "ml-2 rounded px-1.5 py-0.5 text-[11px] font-semibold",
                               t.action === "BUY"
                                 ? "bg-emerald-500/20 text-emerald-300"
                                 : "bg-red-500/20 text-red-300",
@@ -304,7 +304,7 @@ export function Rebalancer({ symbols, currency, owned }: Props) {
                           <p className="text-sm font-medium text-ink-200">
                             {t.shares.toFixed(1)} shares
                           </p>
-                          <p className="text-[10px] text-ink-500">{whole(t.value)}</p>
+                          <p className="text-[11px] text-ink-500">{whole(t.value)}</p>
                         </div>
                       </div>
                     ))}
@@ -356,7 +356,7 @@ export function Rebalancer({ symbols, currency, owned }: Props) {
                         <td className="py-2 text-center">
                           <span
                             className={cn(
-                              "rounded px-1.5 py-0.5 text-[10px] font-semibold",
+                              "rounded px-1.5 py-0.5 text-[11px] font-semibold",
                               a.action === "BUY"
                                 ? "bg-emerald-500/20 text-emerald-300"
                                 : a.action === "SELL"

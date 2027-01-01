@@ -51,8 +51,8 @@ export function RiskProfiles({ profiles }: Props) {
                   <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: p.color }} />
                   <span className="text-sm font-medium">{p.label}</span>
                 </span>
-                <span className="text-[10px] text-ink-500">
-                  λ={p.lambda} · σ target={p.target_vol * 100}%
+                <span className="text-[11px] text-ink-500">
+                  λ={p.lambda}, σ target={p.target_vol * 100}%
                 </span>
               </div>
 
@@ -113,12 +113,12 @@ export function RiskProfiles({ profiles }: Props) {
                 </div>
                 <div className="mt-1 flex flex-wrap gap-x-1.5 gap-y-0.5">
                   {p.holdings.slice(0, 4).map((h) => (
-                    <span key={h.symbol} className="text-[9px] text-ink-500">
+                    <span key={h.symbol} className="text-[11px] text-ink-500">
                       {h.symbol} {(h.weight * 100).toFixed(0)}%
                     </span>
                   ))}
                   {p.holdings.length > 4 && (
-                    <span className="text-[9px] text-ink-700">+{p.holdings.length - 4}</span>
+                    <span className="text-[11px] text-ink-700">+{p.holdings.length - 4}</span>
                   )}
                 </div>
               </div>

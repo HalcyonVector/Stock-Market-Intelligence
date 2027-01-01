@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useUrlSymbols } from "@/lib/urlState";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { useQueries } from "@tanstack/react-query";
-import { GitCompare, Plus, X, Loader2 } from "lucide-react";
+import { Plus, X, Loader2 } from "lucide-react";
 import {
   Line,
   LineChart,
@@ -19,7 +19,7 @@ import { BentoCard } from "@/components/ui/BentoCard";
 import { CompareRisk } from "@/components/compare/CompareRisk";
 import { amount, bigAmount, cn, pct, changeColor } from "@/lib/utils";
 
-const COLORS = ["#ff3b5c", "#6ee7b7", "#fbbf24", "#8b5cf6", "#38bdf8", "#f472b6"];
+const COLORS = ["#ff7a59", "#a5ebb8", "#ffcf87", "#d9a0c4", "#8fc6d6", "#d9a0c4"];
 
 function fmt(v: any, type: "pct" | "ratio" = "ratio"): string {
   if (v === null || v === undefined) return "—";
@@ -118,7 +118,7 @@ export default function ComparePage() {
   ];
 
   const tooltipStyle = {
-    background: "rgba(10,5,6,0.95)",
+    background: "rgba(23,12,8,0.95)",
     border: "1px solid rgba(255,255,255,0.1)",
     borderRadius: 12,
     fontSize: 11,
@@ -128,9 +128,7 @@ export default function ComparePage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
-            <GitCompare size={24} className="text-crimson-400" /> Stock Comparison
-          </h1>
+          <h1 className="text-2xl font-bold text-ink-50">Stock Comparison</h1>
           <p className="text-sm text-ink-500">Compare up to 6 stocks side-by-side</p>
         </div>
         {symbols.length >= 2 && <ShareButton />}
@@ -149,7 +147,7 @@ export default function ComparePage() {
               }
             }}
             placeholder="Add ticker (max 6)"
-            className="flex-1 rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-sm outline-none placeholder:text-ink-500 focus:border-crimson-500/40"
+            className="flex-1 rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-sm outline-none placeholder:text-ink-500 focus:border-clay-500/40"
           />
           <button
             onClick={() => {
@@ -172,7 +170,7 @@ export default function ComparePage() {
               {s}
               <button
                 onClick={() => setSymbols(symbols.filter((x) => x !== s))}
-                className="text-ink-500 hover:text-crimson-400"
+                className="text-ink-500 hover:text-clay-400"
               >
                 <X size={12} />
               </button>
@@ -183,7 +181,7 @@ export default function ComparePage() {
 
       {!allLoaded && symbols.length > 0 && (
         <div className="flex h-40 items-center justify-center">
-          <Loader2 className="animate-spin text-crimson-400" />
+          <Loader2 className="animate-spin text-clay-400" />
         </div>
       )}
 
@@ -194,8 +192,8 @@ export default function ComparePage() {
             <ResponsiveContainer width="100%" height={300}>
               <LineChart data={priceData}>
                 <CartesianGrid stroke="rgba(255,255,255,0.03)" vertical={false} />
-                <XAxis dataKey="t" tick={{ fill: "#8a7479", fontSize: 9 }} />
-                <YAxis tick={{ fill: "#8a7479", fontSize: 9 }} width={40} />
+                <XAxis dataKey="t" tick={{ fill: "#d0a98a", fontSize: 11 }} />
+                <YAxis tick={{ fill: "#d0a98a", fontSize: 11 }} width={40} />
                 <Tooltip contentStyle={tooltipStyle} />
                 <Legend />
                 {symbols.map((s, i) => (

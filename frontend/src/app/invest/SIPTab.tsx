@@ -118,28 +118,28 @@ export function SIPTab({ cur }: { cur: string }) {
               <AreaChart data={data.yearly_data} margin={{ top: 5, right: 5, left: 5, bottom: 5 }}>
                 <defs>
                   <linearGradient id="investGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#7fdc9b" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="#7fdc9b" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="gainGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#8fc6d6" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="#8fc6d6" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
                 <XAxis
                   dataKey="year"
-                  tick={{ fill: "#6b7280", fontSize: 11 }}
+                  tick={{ fill: "#a98468", fontSize: 11 }}
                   tickFormatter={(v) => `Y${v}`}
                 />
                 <YAxis
-                  tick={{ fill: "#6b7280", fontSize: 11 }}
+                  tick={{ fill: "#a98468", fontSize: 11 }}
                   tickFormatter={(v: number) => fmt(v, cur)}
                   width={80}
                 />
                 <Tooltip
                   contentStyle={{
-                    background: "#1a1a2e",
+                    background: "#2c170f",
                     border: "1px solid rgba(255,255,255,0.1)",
                     borderRadius: 12,
                   }}
@@ -149,14 +149,14 @@ export function SIPTab({ cur }: { cur: string }) {
                 <Area
                   type="monotone"
                   dataKey="invested"
-                  stroke="#3b82f6"
+                  stroke="#8fc6d6"
                   fill="url(#gainGrad)"
                   name="Invested"
                 />
                 <Area
                   type="monotone"
                   dataKey="value"
-                  stroke="#10b981"
+                  stroke="#7fdc9b"
                   fill="url(#investGrad)"
                   name="Value"
                 />
@@ -168,7 +168,7 @@ export function SIPTab({ cur }: { cur: string }) {
           {data && (
             <div className="mt-2 flex items-center justify-center gap-8">
               <div className="flex items-center gap-2">
-                <span className="h-3 w-3 rounded-full bg-blue-500" />
+                <span className="h-3 w-3 rounded-full bg-tide-500" />
                 <span className="text-xs text-ink-400">
                   Invested: {fmt(data.total_invested, cur)}
                 </span>
@@ -194,9 +194,9 @@ export function SIPTab({ cur }: { cur: string }) {
             const r = computeSIP(1000, s.rate, s.years);
             return (
               <div key={s.label} className="rounded-xl bg-white/5 p-3 text-center">
-                <p className="text-[10px] text-ink-500">{s.label}</p>
+                <p className="text-[11px] text-ink-500">{s.label}</p>
                 <p className="mt-1 text-lg font-bold text-emerald-400">{fmt(r.value, cur)}</p>
-                <p className="text-[10px] text-ink-500">invested {fmt(r.invested, cur)}</p>
+                <p className="text-[11px] text-ink-500">invested {fmt(r.invested, cur)}</p>
                 <p className="text-xs text-emerald-400/70">+{r.gainsPct}% gains</p>
               </div>
             );

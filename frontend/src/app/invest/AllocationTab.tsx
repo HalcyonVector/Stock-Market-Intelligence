@@ -111,14 +111,14 @@ export function AllocationTab({ country, cur }: { country: string; cur: string }
   ];
 
   const PIE_COLORS = [
-    "#10b981",
-    "#3b82f6",
-    "#f59e0b",
-    "#ef4444",
-    "#8b5cf6",
-    "#ec4899",
-    "#06b6d4",
-    "#f97316",
+    "#7fdc9b",
+    "#8fc6d6",
+    "#ffb648",
+    "#ff7a59",
+    "#d9a0c4",
+    "#d9a0c4",
+    "#8fc6d6",
+    "#ff9a4a",
   ];
 
   return (
@@ -169,7 +169,7 @@ export function AllocationTab({ country, cur }: { country: string; cur: string }
                 format={(v) => `${v} years`}
               />
               {lumpSum > 0 && totalMonthly > 0 && (
-                <p className="text-[10px] text-ink-500">
+                <p className="text-[11px] text-ink-500">
                   {cur}
                   {groupDigits(lumpSum, cur)} invested upfront + {cur}
                   {groupDigits(totalMonthly, cur)}/mo, both split by the weights below.
@@ -219,7 +219,7 @@ export function AllocationTab({ country, cur }: { country: string; cur: string }
                         {alloc.pct}%
                       </span>
                     </div>
-                    <div className="mt-1 flex items-center justify-between text-[10px] text-ink-500">
+                    <div className="mt-1 flex items-center justify-between text-[11px] text-ink-500">
                       <span>
                         {cur}
                         {Math.round((totalMonthly * alloc.pct) / 100)}/mo
@@ -295,18 +295,18 @@ export function AllocationTab({ country, cur }: { country: string; cur: string }
                     RISK_BG[result.max_risk],
                   )}
                 >
-                  <p className="text-[10px] text-ink-500">Portfolio Risk</p>
+                  <p className="text-[11px] text-ink-500">Portfolio Risk</p>
                   <p className={cn("text-sm font-semibold", RISK_COLORS[result.max_risk])}>
                     {RISK_LABELS[result.max_risk]}
                   </p>
                 </div>
                 <div className="flex-1 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3 text-center">
-                  <p className="text-[10px] text-ink-500">Guaranteed Portion</p>
+                  <p className="text-[11px] text-ink-500">Guaranteed Portion</p>
                   <p className="text-sm font-semibold text-emerald-400">{result.guaranteed_pct}%</p>
                 </div>
-                <div className="flex-1 rounded-xl border border-blue-500/20 bg-blue-500/5 p-3 text-center">
-                  <p className="text-[10px] text-ink-500">Accessible Anytime</p>
-                  <p className="text-sm font-semibold text-blue-400">
+                <div className="flex-1 rounded-xl border border-tide-500/20 bg-tide-500/5 p-3 text-center">
+                  <p className="text-[11px] text-ink-500">Accessible Anytime</p>
+                  <p className="text-sm font-semibold text-tide-400">
                     {result.liquidity?.liquid_now_pct ?? 0}%
                   </p>
                 </div>
@@ -332,7 +332,7 @@ export function AllocationTab({ country, cur }: { country: string; cur: string }
                       </span>
                       <span
                         className={cn(
-                          "text-[10px] shrink-0",
+                          "text-[11px] shrink-0",
                           LIQUIDITY_COLORS[inst.liquidity] ?? "text-ink-500",
                         )}
                       >
@@ -349,7 +349,7 @@ export function AllocationTab({ country, cur }: { country: string; cur: string }
                     </p>
                   )}
                   {result.rates_as_of && (
-                    <p className="text-[10px] text-ink-600">
+                    <p className="text-[11px] text-ink-600">
                       Rates as of {result.rates_as_of}. Govt small-savings rates are official;
                       market-linked rates are estimates.
                     </p>
@@ -382,7 +382,7 @@ export function AllocationTab({ country, cur }: { country: string; cur: string }
                       </Pie>
                       <Tooltip
                         contentStyle={{
-                          background: "#1a1a2e",
+                          background: "#2c170f",
                           border: "1px solid rgba(255,255,255,0.1)",
                           borderRadius: 12,
                         }}
@@ -422,28 +422,28 @@ export function AllocationTab({ country, cur }: { country: string; cur: string }
                   >
                     <defs>
                       <linearGradient id="allocInvestGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
-                        <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                        <stop offset="5%" stopColor="#8fc6d6" stopOpacity={0.3} />
+                        <stop offset="95%" stopColor="#8fc6d6" stopOpacity={0} />
                       </linearGradient>
                       <linearGradient id="allocValGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
-                        <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                        <stop offset="5%" stopColor="#7fdc9b" stopOpacity={0.3} />
+                        <stop offset="95%" stopColor="#7fdc9b" stopOpacity={0} />
                       </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
                     <XAxis
                       dataKey="year"
-                      tick={{ fill: "#6b7280", fontSize: 11 }}
+                      tick={{ fill: "#a98468", fontSize: 11 }}
                       tickFormatter={(v) => `Y${v}`}
                     />
                     <YAxis
-                      tick={{ fill: "#6b7280", fontSize: 11 }}
+                      tick={{ fill: "#a98468", fontSize: 11 }}
                       tickFormatter={(v: number) => fmt(v, cur)}
                       width={80}
                     />
                     <Tooltip
                       contentStyle={{
-                        background: "#1a1a2e",
+                        background: "#2c170f",
                         border: "1px solid rgba(255,255,255,0.1)",
                         borderRadius: 12,
                       }}
@@ -453,14 +453,14 @@ export function AllocationTab({ country, cur }: { country: string; cur: string }
                     <Area
                       type="monotone"
                       dataKey="invested"
-                      stroke="#3b82f6"
+                      stroke="#8fc6d6"
                       fill="url(#allocInvestGrad)"
                       name="Invested"
                     />
                     <Area
                       type="monotone"
                       dataKey="value"
-                      stroke="#10b981"
+                      stroke="#7fdc9b"
                       fill="url(#allocValGrad)"
                       name="Value"
                     />

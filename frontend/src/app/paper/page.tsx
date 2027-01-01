@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Wallet, Loader2, RotateCcw, ArrowUpRight, ArrowDownRight } from "lucide-react";
+import { Loader2, RotateCcw, ArrowUpRight, ArrowDownRight } from "lucide-react";
 import { api } from "@/lib/api";
 import { BentoCard } from "@/components/ui/BentoCard";
 import { toast } from "@/components/ui/Toaster";
@@ -25,7 +25,7 @@ function AccountCard({ cur, a }: { cur: string; a: any }) {
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[11px] uppercase tracking-wider text-ink-500">Total value</p>
+          <p className="text-[11px] text-ink-500">Total value</p>
           <p className="font-mono text-2xl font-bold text-ink-100">{fmtMoney(a.equity, cur)}</p>
           <p className={cn("font-mono text-xs", changeColor(a.total_return_pct))}>
             {pct(a.total_return_pct)} since start ({fmtMoney(a.starting_cash, cur)})
@@ -69,7 +69,7 @@ function OrderTicket({ initialSymbol, accounts }: { initialSymbol: string; accou
     onSuccess: (r: any) => {
       qc.invalidateQueries({ queryKey: ["paper"] });
       toast(`${r.side === "buy" ? "Bought" : "Sold"} ${r.quantity} ${r.symbol}`, {
-        body: `at ${money(r.price, r.currency)}${r.side === "sell" ? ` · realized ${fmtMoney(r.realized_pnl, r.currency)}` : ""}`,
+        body: `at ${money(r.price, r.currency)}${r.side === "sell" ? `, realized ${fmtMoney(r.realized_pnl, r.currency)}` : ""}`,
         tone: "success",
       });
     },
@@ -118,7 +118,7 @@ function OrderTicket({ initialSymbol, accounts }: { initialSymbol: string; accou
             value={symbol}
             onChange={(e) => setSymbol(e.target.value.toUpperCase())}
             placeholder="AAPL or RELIANCE.NS"
-            className="mt-1 w-full rounded-lg border border-white/10 bg-black/20 px-3 py-2 font-mono text-sm text-ink-100 outline-none placeholder:text-ink-600 focus:border-crimson-500/40"
+            className="mt-1 w-full rounded-lg border border-white/10 bg-black/20 px-3 py-2 font-mono text-sm text-ink-100 outline-none placeholder:text-ink-600 focus:border-clay-500/40"
           />
         </label>
         <div className="flex flex-wrap gap-1">
@@ -126,7 +126,7 @@ function OrderTicket({ initialSymbol, accounts }: { initialSymbol: string; accou
             <button
               key={s}
               onClick={() => setSymbol(s)}
-              className="rounded-md border border-white/10 px-2 py-0.5 text-[10px] text-ink-400 hover:text-ink-100"
+              className="rounded-md border border-white/10 px-2 py-0.5 text-[11px] text-ink-400 hover:text-ink-100"
             >
               {s}
             </button>
@@ -141,7 +141,7 @@ function OrderTicket({ initialSymbol, accounts }: { initialSymbol: string; accou
             step="any"
             value={qty}
             onChange={(e) => setQty(e.target.value === "" ? "" : Number(e.target.value))}
-            className="mt-1 w-full rounded-lg border border-white/10 bg-black/20 px-3 py-2 font-mono text-sm text-ink-100 outline-none focus:border-crimson-500/40"
+            className="mt-1 w-full rounded-lg border border-white/10 bg-black/20 px-3 py-2 font-mono text-sm text-ink-100 outline-none focus:border-clay-500/40"
           />
         </label>
 
@@ -177,7 +177,7 @@ function OrderTicket({ initialSymbol, accounts }: { initialSymbol: string; accou
             "flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-medium transition disabled:opacity-40",
             side === "buy"
               ? "bg-emerald-500/20 text-emerald-200 hover:bg-emerald-500/30"
-              : "bg-crimson-600/25 text-crimson-200 hover:bg-crimson-600/35",
+              : "bg-crimson-600/25 text-crimson-200 hover:bg-clay-600/35",
           )}
         >
           {order.isPending && <Loader2 size={14} className="animate-spin" />}
@@ -210,11 +210,9 @@ export default function PaperTradingPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
-            <Wallet size={24} className="text-crimson-400" /> Paper Trading
-          </h1>
+          <h1 className="text-2xl font-bold text-ink-50">Paper Trading</h1>
           <p className="text-sm text-ink-500">
-            Practice with virtual money — $100,000 and ₹10,00,000 to start. No real orders, no
+            Practice with virtual money: $100,000 and ₹10,00,000 to start. No real orders, no
             sign-up.
           </p>
         </div>
@@ -273,7 +271,7 @@ export default function PaperTradingPage() {
                         <td className="py-2">
                           <Link
                             href={`/stock/${p.symbol}`}
-                            className="font-mono font-medium text-ink-100 hover:text-crimson-300"
+                            className="font-mono font-medium text-ink-100 hover:text-clay-300"
                           >
                             {p.symbol}
                           </Link>

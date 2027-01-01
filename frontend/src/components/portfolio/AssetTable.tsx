@@ -57,7 +57,7 @@ export function AssetTable({ assets }: Props) {
                 <td className="py-1.5 sticky left-0 bg-base-950/80">
                   <Link
                     href={`/stock/${a.symbol}`}
-                    className="font-mono font-medium text-ink-100 hover:text-crimson-300"
+                    className="font-mono font-medium text-ink-100 hover:text-clay-300"
                   >
                     {a.symbol}
                   </Link>

@@ -3,7 +3,6 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
-import { Sparkles } from "lucide-react";
 import { api } from "@/lib/api";
 import { useMarket } from "@/lib/market";
 import { BentoCard } from "@/components/ui/BentoCard";
@@ -35,29 +34,12 @@ export function MarketBriefing() {
       onRetry={() => refetch()}
       updatedAt={dataUpdatedAt}
       span="col-span-12 lg:col-span-7"
-      title="AI Market Briefing"
-      subtitle="Synthesised from movers, sectors and discovery scores"
-      action={
-        <motion.div
-          animate={{
-            boxShadow: [
-              "0 0 8px rgba(255,59,92,0.3)",
-              "0 0 20px rgba(255,59,92,0.6)",
-              "0 0 8px rgba(255,59,92,0.3)",
-            ],
-          }}
-          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-          className="rounded-full p-1.5 bg-crimson-500/10"
-        >
-          <Sparkles size={14} className="text-crimson-400" />
-        </motion.div>
-      }
+      className="h-full bg-gradient-to-br from-[#8f4220] to-[#5f2a15]"
+      title="The market in words"
+      subtitle="Written by AI from the movers, sectors and scores"
     >
       <div className="relative flex flex-1 flex-col">
-        {/* Left gradient border accent */}
-        <div className="absolute left-0 top-0 bottom-0 w-[3px] rounded-full bg-gradient-to-b from-crimson-400 via-crimson-500/60 to-transparent" />
-
-        <div className="flex flex-1 flex-col pl-5">
+        <div className="flex flex-1 flex-col">
           {isLoading ? (
             <div className="space-y-3">
               {[1, 2, 3].map((i) => (
@@ -79,7 +61,7 @@ export function MarketBriefing() {
             >
               <p
                 className={cn(
-                  "max-w-[72ch] text-sm font-light leading-relaxed text-ink-300 sm:text-[15px] sm:leading-[1.7]",
+                  "max-w-[72ch] text-[15px] leading-relaxed text-ink-50",
                   !full && long && "max-lg:line-clamp-6",
                 )}
               >
@@ -89,7 +71,7 @@ export function MarketBriefing() {
                 <button
                   onClick={() => setFull((v) => !v)}
                   aria-expanded={full}
-                  className="mt-2 text-xs font-medium text-crimson-300 hover:text-crimson-200 lg:hidden"
+                  className="mt-2 text-xs font-medium text-clay-300 hover:text-clay-200 lg:hidden"
                 >
                   {full ? "Show less" : "Read more"}
                 </button>
@@ -101,15 +83,7 @@ export function MarketBriefing() {
               animate={{ opacity: 1 }}
               className="flex items-center gap-3 py-4"
             >
-              <motion.div
-                animate={{ scale: [1, 1.2, 1], opacity: [0.5, 1, 0.5] }}
-                transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-              >
-                <Sparkles size={18} className="text-crimson-400" />
-              </motion.div>
-              <span className="text-sm text-ink-500 italic">
-                AI is generating your market briefing...
-              </span>
+              <span className="text-sm text-ink-200">Writing today&apos;s summary...</span>
             </motion.div>
           )}
 
@@ -119,7 +93,7 @@ export function MarketBriefing() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.6 }}
-              className="mt-auto pt-4 font-mono text-[11px] tracking-wide text-ink-500"
+              className="mt-auto pt-4 text-xs text-ink-200"
             >
               Generated at {generatedAt}
             </motion.p>

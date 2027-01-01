@@ -3,20 +3,22 @@
 ## Layout
 | Component | File | Role |
 |-----------|------|------|
-| TopBar | `layout/TopBar.tsx` | Brand, ⌘K trigger, sticky glass header |
+| TopBar | `layout/TopBar.tsx` | Brand, market switch, every page link, search (Ctrl K) |
+| PhoneNav | `layout/PhoneNav.tsx` | Header, tab bar and drawer on phones and tablets |
 | RootLayout | `app/layout.tsx` | Providers, shell, disclaimer footer |
 
 ## UI primitives
 | Component | File | Role |
 |-----------|------|------|
-| BentoCard | `ui/BentoCard.tsx` | Animated glass tile, configurable grid span |
+| BentoCard | `ui/BentoCard.tsx` | Panel with a heading, freshness time and grid span |
 | ScorePill | `ui/ScorePill.tsx` | Color-coded score chip |
 | CommandPalette | `ui/CommandPalette.tsx` | ⌘K ticker search overlay |
 
 ## Dashboard module
 | Component | File | Data source |
 |-----------|------|-------------|
-| Dashboard | `dashboard/Dashboard.tsx` | composes the bento grid |
+| Dashboard | `dashboard/Dashboard.tsx` | composes the desk and the cards |
+| MarketDesk | `desk/MarketDesk.tsx` | `/market/candles`, `/insights/study`, `/market/heatmap` |
 | MarketBriefing | `dashboard/MarketBriefing.tsx` | `/insights/briefing` |
 | OpportunityRadar | `dashboard/OpportunityRadar.tsx` | `/discovery` |
 | MoversList | `dashboard/MoversList.tsx` | `/market/movers` |

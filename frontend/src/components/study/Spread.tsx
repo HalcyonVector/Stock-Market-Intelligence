@@ -82,9 +82,9 @@ export function SectorStrips({ stocks }: { stocks: Stock[] }) {
               const y = i * rowH + (narrow ? 34 : rowH / 2);
               return (
                 <g key={r.sector}>
-                  <text x={0} y={narrow ? y - 16 : y + 4} fontSize={12} fill="#c9b8bd">
+                  <text x={0} y={narrow ? y - 16 : y + 4} fontSize={12} fill="#e6c6a8">
                     {r.sector}{" "}
-                    <tspan className="font-mono" fill="#f5eef0">
+                    <tspan className="font-mono" fill="#f7e6d2">
                       {signed(r.med, 0)}
                     </tspan>
                   </text>
@@ -111,7 +111,7 @@ export function SectorStrips({ stocks }: { stocks: Stock[] }) {
                     x2={X(r.med)}
                     y1={y - 11}
                     y2={y + 11}
-                    stroke="#f5eef0"
+                    stroke="#f7e6d2"
                     strokeWidth={2}
                     pointerEvents="none"
                   />
@@ -174,10 +174,10 @@ export function TuningSlope({ rows }: { rows: Strat[] }) {
               .join("; ") + `; holding ${hold}%`
           }
         >
-          <text x={l} y={12} textAnchor="middle" fontSize={12} fill="#c9b8bd">
+          <text x={l} y={12} textAnchor="middle" fontSize={12} fill="#e6c6a8">
             while tuning
           </text>
-          <text x={w - r} y={12} textAnchor="middle" fontSize={12} fill="#c9b8bd">
+          <text x={w - r} y={12} textAnchor="middle" fontSize={12} fill="#e6c6a8">
             when traded
           </text>
           {[l, w - r].map((x) => (
@@ -188,11 +188,11 @@ export function TuningSlope({ rows }: { rows: Strat[] }) {
             x2={w - r}
             y1={Y(hold)}
             y2={Y(hold)}
-            stroke="#6ee7b7"
+            stroke="#a5ebb8"
             strokeDasharray="5 4"
             strokeWidth={1.5}
           />
-          <text x={w - r + 8} y={Y(hold) + 4} fontSize={12} fill="#6ee7b7">
+          <text x={w - r + 8} y={Y(hold) + 4} fontSize={12} fill="#a5ebb8">
             <tspan className="font-mono">{hold.toFixed(1)}%</tspan> just holding
           </text>
           {rows.map((x) => {
@@ -205,12 +205,12 @@ export function TuningSlope({ rows }: { rows: Strat[] }) {
                   y1={Y(a)}
                   x2={w - r}
                   y2={Y(b)}
-                  stroke="#ff3b5c"
+                  stroke="#ff7a59"
                   strokeWidth={2}
                   strokeOpacity={0.8}
                 />
-                <circle cx={l} cy={Y(a)} r={4} fill="#ff3b5c" />
-                <circle cx={w - r} cy={Y(b)} r={4} fill="#ff3b5c" />
+                <circle cx={l} cy={Y(a)} r={4} fill="#ff7a59" />
+                <circle cx={w - r} cy={Y(b)} r={4} fill="#ff7a59" />
               </g>
             );
           })}
@@ -227,14 +227,14 @@ export function TuningSlope({ rows }: { rows: Strat[] }) {
                 y={e.y + 4}
                 textAnchor="end"
                 fontSize={12}
-                fill="#e0d3d7"
+                fill="#f0dcc6"
                 className="font-mono"
               >
                 {e.v.toFixed(1)}%
               </text>
             ))}
           {ends.map(({ x, y }) => (
-            <text key={x.id} x={w - r + 8} y={y + 4} fontSize={12} fill="#e0d3d7">
+            <text key={x.id} x={w - r + 8} y={y + 4} fontSize={12} fill="#f0dcc6">
               <tspan className="font-mono">{x.median_pct_a_year.walk_forward.toFixed(1)}%</tspan>{" "}
               {w < 520 ? x.name.split(" ")[0] : x.name}
             </text>

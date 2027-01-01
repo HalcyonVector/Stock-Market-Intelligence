@@ -18,18 +18,9 @@ import { BentoCard } from "@/components/ui/BentoCard";
 import { cn } from "@/lib/utils";
 
 const IMPACT_STYLES = {
-  high: {
-    pill: "bg-crimson-600/20 text-crimson-400 border-crimson-500/30",
-    accent: "bg-crimson-500",
-  },
-  medium: {
-    pill: "bg-amber-500/15 text-amber-400 border-amber-500/25",
-    accent: "bg-amber-500",
-  },
-  low: {
-    pill: "bg-white/5 text-ink-300 border-white/10",
-    accent: "bg-ink-500",
-  },
+  high: "text-crimson-300",
+  medium: "text-amber-300",
+  low: "text-ink-400",
 };
 
 const CATEGORY_ICONS: Record<string, LucideIcon> = {
@@ -66,10 +57,9 @@ export function EconomicCalendar() {
       title="Economic Calendar"
       subtitle={
         data?.baseline_sp500_move != null
-          ? `US releases, next 60 days · S&P moves ±${data.baseline_sp500_move}% on a typical day`
+          ? `US releases, next 60 days, S&P moves ±${data.baseline_sp500_move}% on a typical day`
           : "US data releases and Fed meetings ahead"
       }
-      icon={<Landmark size={14} className="text-crimson-400" />}
     >
       {isLoading ? (
         <div className="space-y-2">
@@ -80,7 +70,7 @@ export function EconomicCalendar() {
       ) : events.length === 0 ? (
         <p className="text-xs text-ink-500 py-8 text-center">No upcoming events</p>
       ) : (
-        <div className="space-y-1">
+        <div className="">
           {events.map((e: any, i: number) => {
             const impact =
               IMPACT_STYLES[e.impact as keyof typeof IMPACT_STYLES] || IMPACT_STYLES.low;
@@ -97,20 +87,12 @@ export function EconomicCalendar() {
               >
                 <div
                   className={cn(
-                    "relative rounded-lg overflow-hidden transition-colors",
+                    "relative overflow-hidden",
                     "hover:bg-white/[0.04]",
                     isExpanded && "bg-white/[0.03]",
                   )}
                 >
-                  {/* Left accent bar */}
-                  <div
-                    className={cn(
-                      "absolute left-0 top-0 bottom-0 w-[3px] rounded-l-lg",
-                      impact.accent,
-                    )}
-                  />
-
-                  <div className="pl-4 pr-3 py-2">
+                  <div className="border-t border-base-700 py-2">
                     {/* Top row: name + impact + countdown */}
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 min-w-0 flex-1">
@@ -118,17 +100,10 @@ export function EconomicCalendar() {
                         <span className="text-xs text-ink-100 font-medium truncate">{e.name}</span>
                       </div>
                       <div className="flex items-center gap-1.5 flex-shrink-0">
+                        <span className={cn("text-xs", impact)}>{e.impact} impact</span>
                         <span
                           className={cn(
-                            "rounded-full border px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider",
-                            impact.pill,
-                          )}
-                        >
-                          {e.impact}
-                        </span>
-                        <span
-                          className={cn(
-                            "font-mono text-[10px] font-bold",
+                            "font-mono text-[11px] font-bold",
                             e.days_until <= 2
                               ? "text-crimson-400"
                               : e.days_until <= 7
@@ -146,7 +121,7 @@ export function EconomicCalendar() {
                     </div>
 
                     {/* Date, and how the S&P actually moved on past release days */}
-                    <p className="mt-0.5 font-mono text-[10px] text-ink-500">
+                    <p className="mt-0.5 font-mono text-[11px] text-ink-500">
                       {new Date(e.date ?? e.estimated_date).toLocaleDateString(undefined, {
                         weekday: "short",
                         day: "numeric",
@@ -158,16 +133,14 @@ export function EconomicCalendar() {
                           className="text-amber-300/80"
                           title="No official schedule available; approximate date"
                         >
-                          {" "}
-                          · estimated
+                          , estimated
                         </span>
                       )}
                       {e.avg_sp500_move != null && (
                         <span
                           title={`Mean absolute S&P 500 (SPY) daily move on the last ${e.sample_days} release days`}
                         >
-                          {" "}
-                          · past days ±
+                          , S&P usually moves ±
                           <span
                             className={cn(
                               data?.baseline_sp500_move != null &&
@@ -190,7 +163,7 @@ export function EconomicCalendar() {
                           animate={{ height: "auto", opacity: 1 }}
                           exit={{ height: 0, opacity: 0 }}
                           transition={{ duration: 0.2 }}
-                          className="text-[10px] text-ink-500 mt-1 leading-relaxed overflow-hidden"
+                          className="text-[11px] text-ink-500 mt-1 leading-relaxed overflow-hidden"
                         >
                           {e.description}
                           {e.date_source && (
@@ -207,7 +180,7 @@ export function EconomicCalendar() {
         </div>
       )}
       {data?.missing_releases && (
-        <p className="mt-auto pt-2 text-[10px] text-ink-500">
+        <p className="mt-auto pt-2 text-[11px] text-ink-500">
           Showing Fed meetings only. CPI, jobs, GDP and other release dates appear once the server
           has a free FRED API key.
         </p>

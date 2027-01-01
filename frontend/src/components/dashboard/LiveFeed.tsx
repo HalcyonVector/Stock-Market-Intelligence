@@ -44,7 +44,7 @@ function PulseRadar() {
           transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
         />
       </div>
-      <p className="mt-4 text-xs tracking-wide text-ink-500">Listening for activity...</p>
+      <p className="mt-4 text-xs text-ink-500">Listening for activity...</p>
     </div>
   );
 }
@@ -54,7 +54,7 @@ function describe(d: any): string {
   const ch = typeof d.change_pct === "number" ? d.change_pct : 0;
   const vr = typeof d.volume_ratio === "number" ? d.volume_ratio : null;
   const move = Math.abs(ch) >= 5 ? (ch >= 0 ? "Sharp rise" : "Sharp drop") : "Volume spike";
-  return vr && vr >= 1.5 ? `${move} · ${vr.toFixed(1)}x usual volume` : move;
+  return vr && vr >= 1.5 ? `${move}, ${vr.toFixed(1)}x usual volume` : move;
 }
 
 const MAX_ROWS = 8;
@@ -93,22 +93,16 @@ export function LiveFeed() {
   return (
     <BentoCard
       span="col-span-12 lg:col-span-4"
-      title="Unusual Activity Feed"
-      icon={<Activity size={16} className="text-ink-500" />}
+      title="Unusual activity"
       action={
         <span className="flex items-center gap-1.5 text-xs font-medium">
           {connected ? (
             <>
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-              </span>
-              <span className="uppercase tracking-widest text-emerald-400">Live</span>
+              <span className="text-emerald-400">Live</span>
             </>
           ) : (
             <>
-              <span className="h-2 w-2 rounded-full bg-ink-500" />
-              <span className="uppercase tracking-widest text-ink-500">Offline</span>
+              <span className="text-ink-500">Offline</span>
             </>
           )}
         </span>
@@ -132,19 +126,11 @@ export function LiveFeed() {
                   exit={{ opacity: 0, x: 20 }}
                   transition={{ duration: 0.3, ease: "easeOut" }}
                   className={cn(
-                    "group flex items-stretch gap-0 rounded-xl",
-                    "border border-white/[0.06] bg-white/[0.02] backdrop-blur-sm",
+                    "group flex items-stretch border-t border-base-700",
+
                     "transition-colors duration-150 hover:bg-white/[0.05]",
                   )}
                 >
-                  {/* Colored accent line */}
-                  <div
-                    className={cn(
-                      "w-[3px] shrink-0 rounded-l-xl",
-                      isNegative ? "bg-crimson-400" : isPositive ? "bg-emerald-400" : "bg-ink-500",
-                    )}
-                  />
-
                   <div className="flex flex-1 items-center justify-between px-3 py-2.5">
                     <Link href={`/stock/${e.data.symbol}`} className="min-w-0">
                       <span className="block font-mono text-sm font-bold tracking-tight text-ink-100">
@@ -169,7 +155,7 @@ export function LiveFeed() {
                           {changePct.toFixed(2)}%
                         </span>
                       )}
-                      <span className="text-[10px] tabular-nums text-ink-500">
+                      <span className="text-[11px] tabular-nums text-ink-500">
                         {relativeTime(e.receivedAt)}
                       </span>
                     </div>
@@ -180,8 +166,8 @@ export function LiveFeed() {
           </AnimatePresence>
           {alsoMoving.length > 0 && (
             <>
-              <p className="px-1 pt-2 text-[10px] uppercase tracking-wide text-ink-500">
-                {visible.length ? "Also moving today" : "Quiet feed · biggest moves today"}
+              <p className="px-1 pt-2 text-[11px] text-ink-500">
+                {visible.length ? "Also moving today" : "Quiet feed, biggest moves today"}
               </p>
               {alsoMoving.map((q: any) => {
                 const up = q.change_pct >= 0;
@@ -197,7 +183,7 @@ export function LiveFeed() {
                         {q.symbol}
                       </span>
                       {vr && vr >= 1.2 && (
-                        <span className="ml-2 text-[10px] text-ink-500">{vr.toFixed(1)}x vol</span>
+                        <span className="ml-2 text-[11px] text-ink-500">{vr.toFixed(1)}x vol</span>
                       )}
                     </span>
                     <span

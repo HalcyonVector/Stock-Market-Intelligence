@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { FlaskConical, Play, Loader2 } from "lucide-react";
+import { Play, Loader2 } from "lucide-react";
 import {
   Area,
   AreaChart,
@@ -42,7 +42,7 @@ export default function BacktestPage() {
   const cur = result?.costs?.currency === "INR" ? "₹" : "$";
   const pct = (v: number) => `${v >= 0 ? "+" : ""}${v}%`;
   const tooltipStyle = {
-    background: "rgba(10,5,6,0.95)",
+    background: "rgba(23,12,8,0.95)",
     border: "1px solid rgba(255,255,255,0.1)",
     borderRadius: 12,
     fontSize: 11,
@@ -51,9 +51,7 @@ export default function BacktestPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
-          <FlaskConical size={24} className="text-crimson-400" /> Strategy Backtester
-        </h1>
+        <h1 className="text-2xl font-bold text-ink-50">Strategy Backtester</h1>
         <p className="text-sm text-ink-500">
           Test trading strategies against historical data, after trading costs and tax
         </p>
@@ -63,23 +61,19 @@ export default function BacktestPage() {
       <BentoCard span="col-span-12" title="Configuration">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
           <div>
-            <label className="block text-[10px] uppercase tracking-wider text-ink-500 mb-1">
-              Symbol
-            </label>
+            <label className="block text-[11px] text-ink-500 mb-1">Symbol</label>
             <input
               value={symbol}
               onChange={(e) => setSymbol(e.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-black/20 px-2.5 py-1.5 text-xs font-mono outline-none focus:border-crimson-500/40"
+              className="w-full rounded-lg border border-white/10 bg-black/20 px-2.5 py-1.5 text-xs font-mono outline-none focus:border-clay-500/40"
             />
           </div>
           <div>
-            <label className="block text-[10px] uppercase tracking-wider text-ink-500 mb-1">
-              Strategy
-            </label>
+            <label className="block text-[11px] text-ink-500 mb-1">Strategy</label>
             <select
               value={strategy}
               onChange={(e) => setStrategy(e.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-black/20 px-2.5 py-1.5 text-xs outline-none focus:border-crimson-500/40"
+              className="w-full rounded-lg border border-white/10 bg-black/20 px-2.5 py-1.5 text-xs outline-none focus:border-clay-500/40"
             >
               {(strategies ?? []).map((s: any) => (
                 <option key={s.id} value={s.id}>
@@ -89,24 +83,22 @@ export default function BacktestPage() {
             </select>
           </div>
           <div>
-            <label className="block text-[10px] uppercase tracking-wider text-ink-500 mb-1">
+            <label className="block text-[11px] text-ink-500 mb-1">
               Initial Capital (stock currency)
             </label>
             <input
               type="number"
               value={capital}
               onChange={(e) => setCapital(e.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-black/20 px-2.5 py-1.5 text-xs font-mono outline-none focus:border-crimson-500/40"
+              className="w-full rounded-lg border border-white/10 bg-black/20 px-2.5 py-1.5 text-xs font-mono outline-none focus:border-clay-500/40"
             />
           </div>
           <div>
-            <label className="block text-[10px] uppercase tracking-wider text-ink-500 mb-1">
-              Lookback (days)
-            </label>
+            <label className="block text-[11px] text-ink-500 mb-1">Lookback (days)</label>
             <select
               value={lookback}
               onChange={(e) => setLookback(e.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-black/20 px-2.5 py-1.5 text-xs outline-none focus:border-crimson-500/40"
+              className="w-full rounded-lg border border-white/10 bg-black/20 px-2.5 py-1.5 text-xs outline-none focus:border-clay-500/40"
             >
               <option value="90">90 days</option>
               <option value="180">180 days</option>
@@ -117,7 +109,7 @@ export default function BacktestPage() {
             <button
               onClick={() => mutation.mutate()}
               disabled={mutation.isPending}
-              className="flex w-full items-center justify-center gap-1 rounded-lg bg-crimson-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-crimson-500 transition disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-1 rounded-lg bg-clay-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-clay-500 transition disabled:opacity-50"
             >
               {mutation.isPending ? (
                 <Loader2 size={14} className="animate-spin" />
@@ -129,7 +121,7 @@ export default function BacktestPage() {
           </div>
         </div>
         {strategies && (
-          <p className="mt-2 text-[10px] text-ink-500">
+          <p className="mt-2 text-[11px] text-ink-500">
             {(strategies.find((s: any) => s.id === strategy) as any)?.description}
           </p>
         )}
@@ -166,7 +158,7 @@ export default function BacktestPage() {
                 key={m.label}
                 className="rounded-xl border border-white/5 bg-white/[0.02] p-3 text-center"
               >
-                <p className="text-[9px] uppercase tracking-wider text-ink-500">
+                <p className="text-[11px] text-ink-500">
                   <Term>{m.label}</Term>
                 </p>
                 <p
@@ -177,7 +169,7 @@ export default function BacktestPage() {
                 >
                   {m.value}
                 </p>
-                {m.before && <p className="text-[9px] text-ink-500">before costs {m.before}</p>}
+                {m.before && <p className="text-[11px] text-ink-500">before costs {m.before}</p>}
               </div>
             ))}
           </div>
@@ -193,8 +185,7 @@ export default function BacktestPage() {
                 </span>
                 {result.costs.market === "IN" && (
                   <>
-                    {" "}
-                    · tax{" "}
+                    , tax{" "}
                     <span className="font-mono text-ink-100">
                       {cur}
                       {groupDigits(result.tax_paid, cur)}
@@ -211,8 +202,8 @@ export default function BacktestPage() {
             <ResponsiveContainer width="100%" height={300}>
               <ComposedChart data={result.equity_curve}>
                 <CartesianGrid stroke="rgba(255,255,255,0.03)" vertical={false} />
-                <XAxis dataKey="t" tick={{ fill: "#8a7479", fontSize: 9 }} />
-                <YAxis tick={{ fill: "#8a7479", fontSize: 9 }} width={55} />
+                <XAxis dataKey="t" tick={{ fill: "#d0a98a", fontSize: 11 }} />
+                <YAxis tick={{ fill: "#d0a98a", fontSize: 11 }} width={55} />
                 <Tooltip contentStyle={tooltipStyle} />
                 <Legend />
                 <ReferenceLine
@@ -222,14 +213,14 @@ export default function BacktestPage() {
                 />
                 <Line
                   dataKey="value"
-                  stroke="#ff3b5c"
+                  stroke="#ff7a59"
                   strokeWidth={2}
                   dot={false}
                   name="Strategy (after costs)"
                 />
                 <Line
                   dataKey="gross"
-                  stroke="#ff3b5c"
+                  stroke="#ff7a59"
                   strokeOpacity={0.35}
                   strokeWidth={1}
                   dot={false}
@@ -237,7 +228,7 @@ export default function BacktestPage() {
                 />
                 <Line
                   dataKey="benchmark"
-                  stroke="#6ee7b7"
+                  stroke="#a5ebb8"
                   strokeWidth={1}
                   dot={false}
                   name="Buy & Hold"
@@ -275,7 +266,7 @@ export default function BacktestPage() {
                     <div className="flex items-center gap-2">
                       <span
                         className={cn(
-                          "rounded-md px-1.5 py-0.5 text-[9px] font-bold",
+                          "rounded-md px-1.5 py-0.5 text-[11px] font-bold",
                           t.action === "BUY"
                             ? "bg-emerald-500/15 text-emerald-400"
                             : "bg-crimson-600/15 text-crimson-400",
@@ -283,9 +274,9 @@ export default function BacktestPage() {
                       >
                         {t.action}
                       </span>
-                      <span className="text-[10px] text-ink-500">{t.date}</span>
+                      <span className="text-[11px] text-ink-500">{t.date}</span>
                     </div>
-                    <div className="text-right text-[10px] font-mono">
+                    <div className="text-right text-[11px] font-mono">
                       <span className="text-ink-100">
                         {cur}
                         {t.price}
@@ -320,7 +311,7 @@ export default function BacktestPage() {
         <div className="flex h-40 items-center justify-center rounded-2xl border border-dashed border-white/10">
           <p className="text-sm text-ink-500">
             Configure your strategy above and click{" "}
-            <span className="text-crimson-400">Run Backtest</span>
+            <span className="text-clay-400">Run Backtest</span>
           </p>
         </div>
       )}

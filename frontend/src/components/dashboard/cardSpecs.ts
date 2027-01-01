@@ -18,13 +18,13 @@ const spec = (
 });
 
 export const CARD_SPECS: Record<string, CardSpec> = {
-  briefing: spec("briefing", 7, "text", { 4: 678, 5: 544, 6: 467, 7: 416, 8: 391, 12: 340 }, 6),
-  feargreed: spec("feargreed", 5, "fixed", { 4: 302, 5: 288, 12: 288 }, 4),
-  cues: spec("cues", 5, "fixed", { 4: 490, 5: 470, 12: 420 }, 4),
-  movers: spec("movers", 4, "list", { 4: 547 }),
-  radar: spec("radar", 4, "list", { 4: 576 }),
+  briefing: spec("briefing", 4, "text", { 4: 500, 6: 400, 8: 360, 12: 320 }),
+  feargreed: spec("feargreed", 4, "fixed", { 4: 350, 12: 340 }),
+  cues: spec("cues", 4, "fixed", { 4: 470, 5: 450, 12: 410 }),
+  movers: spec("movers", 8, "fixed", { 8: 420, 12: 420 }),
+  radar: spec("radar", 4, "list", { 4: 440 }),
   news: spec("news", 4, "list", { 4: 645, 5: 595, 7: 579, 8: 546 }),
-  sectors: spec("sectors", 4, "fixed", { 4: 467 }),
+  sectors: spec("sectors", 4, "fixed", { 4: 470 }),
   analysts: spec("analysts", 4, "list", { 4: 486 }),
   economic: spec("economic", 4, "list", { 4: 544, 5: 528 }),
   earnings: spec("earnings", 4, "list", { 4: 520 }),

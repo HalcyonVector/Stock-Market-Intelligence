@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { BarChart3, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { api } from "@/lib/api";
 import { BentoCard } from "@/components/ui/BentoCard";
 import { YearFan } from "@/components/study/YearFan";
@@ -29,14 +29,12 @@ const TH = "py-2 pr-3 text-left text-xs font-medium text-ink-500 last:pr-0";
 const TD = "py-2 pr-3 last:pr-0";
 const ROW = "border-t border-white/5";
 const NUM = `${TD} font-mono text-ink-100`;
-const link = "text-crimson-300 underline-offset-2 hover:underline";
+const link = "text-clay-300 underline-offset-2 hover:underline";
 
 function Header({ children }: { children?: React.ReactNode }) {
   return (
     <div>
-      <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
-        <BarChart3 size={24} className="text-crimson-400" aria-hidden /> Market Study
-      </h1>
+      <h1 className="text-2xl font-bold text-ink-50">Market Study</h1>
       <p className="text-sm text-ink-500">
         {children ?? "What a year of US and Indian prices shows, recomputed every week"}
       </p>
@@ -60,7 +58,7 @@ export default function StudyPage() {
           role="status"
           aria-label="Loading the study"
         >
-          <Loader2 className="animate-spin text-crimson-400" aria-hidden />
+          <Loader2 className="animate-spin text-clay-400" aria-hidden />
         </div>
       </div>
     );
@@ -193,7 +191,7 @@ export default function StudyPage() {
                     {i > 0 && "; "}
                     <Link
                       href={`/stock/${o.symbol}`}
-                      className="font-mono text-ink-100 hover:text-crimson-300"
+                      className="font-mono text-ink-100 hover:text-clay-300"
                     >
                       {o.symbol}
                     </Link>{" "}
@@ -350,7 +348,7 @@ export default function StudyPage() {
                   .replace("FD", "a fixed deposit at")
                   .replace("PPF", "the Public Provident Fund at")
                   .replace("at 30% slab", "in the 30% tax slab")}{" "}
-                {v < 0 ? "loses" : "gains"} <B c={v < 0 ? "#ff6b81" : "#6ee7b7"}>{Math.abs(v)}%</B>{" "}
+                {v < 0 ? "loses" : "gains"} <B c={v < 0 ? "#ff9a80" : "#a5ebb8"}>{Math.abs(v)}%</B>{" "}
                 a year
               </span>
             ))}
@@ -432,7 +430,7 @@ export default function StudyPage() {
                         ["members", `${sc[m].index} (${sc[m].members.stocks})`],
                       ].map(([k, label]) => (
                         <tr key={m + k} className={ROW}>
-                          <td className={TD} style={{ color: k === "tracked" ? C[m] : "#a9969b" }}>
+                          <td className={TD} style={{ color: k === "tracked" ? C[m] : "#d0a98a" }}>
                             {label}
                           </td>
                           <td className={NUM}>{signed(sc[m][k].median_return_pct)}</td>

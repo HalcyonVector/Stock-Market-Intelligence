@@ -7,44 +7,44 @@
 }
 
 body {
-  @apply bg-base-950 text-ink-100 antialiased font-sans;
-  background: linear-gradient(
-    135deg,
-    #2e0e14 0%,
-    #1e0a0e 25%,
-    #120709 50%,
-    #0a0506 75%,
-    #1a0b0e 100%
-  );
-  background-size: 400% 400%;
-  animation: gradientShift 20s ease infinite;
-  background-attachment: fixed;
+  @apply bg-base-900 font-sans text-ink-100 antialiased;
 }
 
-@keyframes gradientShift {
-  0% {
-    background-position: 0% 50%;
-  }
-  25% {
-    background-position: 100% 0%;
-  }
-  50% {
-    background-position: 100% 100%;
-  }
-  75% {
-    background-position: 0% 100%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
+/* Numbers line up in columns without switching to a typewriter face. */
+table .font-mono {
+  font-variant-numeric: tabular-nums;
 }
 
-/* Glass surface used sparingly for bento cards */
+/* A flat panel. Dashboard rows draw hairlines between panels instead. */
 .glass {
-  @apply rounded-2xl border border-white/5 bg-white/[0.03] backdrop-blur-xl shadow-glass;
+  @apply rounded border border-base-700 bg-base-800;
 }
-.glass-hover {
-  @apply transition-all duration-300 hover:border-crimson-500/30 hover:shadow-glow;
+.dash .glass {
+  @apply rounded-none border-0 bg-transparent;
+}
+.dash-row {
+  @apply border-b border-base-700;
+}
+@media (min-width: 1024px) {
+  .dash-row > * + * {
+    @apply border-l border-base-700;
+  }
+}
+@media (max-width: 1023px) {
+  .dash-row > * + * {
+    @apply border-t border-base-700;
+  }
+}
+
+/* Chart lettering stays legible over candles, tiles and gridlines. */
+.chart-text text {
+  font-size: 12px;
+  fill: theme("colors.ink.200");
+}
+.chart-halo text {
+  paint-order: stroke;
+  stroke: theme("colors.clay.900");
+  stroke-width: 3px;
 }
 
 .bento {
@@ -52,7 +52,7 @@ body {
 }
 
 .score-pill {
-  @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-mono;
+  @apply inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-mono;
 }
 
 /* Thin, premium scrollbars */
@@ -64,10 +64,10 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  @apply rounded-full bg-crimson-700/40;
+  @apply rounded-full bg-clay-700;
 }
 ::-webkit-scrollbar-thumb:hover {
-  @apply bg-crimson-600/60;
+  @apply bg-clay-600;
 }
 
 /* Ticker tape marquee */
@@ -86,12 +86,9 @@ body {
   animation-play-state: paused;
 }
 
-/* Respect the OS "reduce motion" setting: no background drift, no looping or
+/* Respect the OS "reduce motion" setting: no looping or
    entrance animations (framer-motion is handled by <MotionConfig> too). */
 @media (prefers-reduced-motion: reduce) {
-  body {
-    animation: none;
-  }
   *,
   *::before,
   *::after {
@@ -108,6 +105,7 @@ body {
 @media (min-width: 1024px) {
   .dash-row-fixed {
     height: var(--row-h);
+    grid-template-rows: minmax(0, 1fr);
   }
   .dash-row-auto {
     min-height: var(--row-min);
@@ -147,7 +145,7 @@ body {
 .pb-tabbar {
   padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
 }
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .pb-tabbar {
     padding-bottom: 0;
   }

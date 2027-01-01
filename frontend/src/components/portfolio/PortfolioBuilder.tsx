@@ -73,7 +73,7 @@ export function PortfolioBuilder({ onAnalyze, isAnalyzing, currentSymbols }: Pro
     <BentoCard
       span="col-span-12"
       title="Portfolio Builder"
-      subtitle={`${symbols.length} assets selected · min 3 required`}
+      subtitle={`${symbols.length} assets selected, min 3 required`}
       action={
         <div className="flex items-center gap-2">
           <button
@@ -88,7 +88,7 @@ export function PortfolioBuilder({ onAnalyze, isAnalyzing, currentSymbols }: Pro
             className={cn(
               "flex items-center gap-1 rounded-lg px-3 py-1 text-xs font-medium transition",
               symbols.length >= 3
-                ? "bg-crimson-600 text-white hover:bg-crimson-500"
+                ? "bg-clay-600 text-white hover:bg-clay-500"
                 : "bg-white/5 text-ink-500 cursor-not-allowed",
             )}
           >
@@ -111,7 +111,7 @@ export function PortfolioBuilder({ onAnalyze, isAnalyzing, currentSymbols }: Pro
               }
             }}
             placeholder="Type ticker and press Enter (e.g. AAPL, MSFT, GOOGL)"
-            className="flex-1 rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-sm outline-none placeholder:text-ink-500 focus:border-crimson-500/40"
+            className="flex-1 rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-sm outline-none placeholder:text-ink-500 focus:border-clay-500/40"
           />
           <button
             onClick={() => {
@@ -129,12 +129,12 @@ export function PortfolioBuilder({ onAnalyze, isAnalyzing, currentSymbols }: Pro
           {symbols.map((s) => (
             <span
               key={s}
-              className="group flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs font-mono transition hover:border-crimson-500/30"
+              className="group flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs font-mono transition hover:border-clay-500/30"
             >
               {s}
               <button
                 onClick={() => removeSymbol(s)}
-                className="text-ink-500 hover:text-crimson-400 transition"
+                className="text-ink-500 hover:text-clay-400 transition"
               >
                 <X size={12} />
               </button>
@@ -149,20 +149,20 @@ export function PortfolioBuilder({ onAnalyze, isAnalyzing, currentSymbols }: Pro
 
         {/* Quick presets */}
         <div>
-          <p className="mb-1.5 text-[10px] uppercase tracking-wider text-ink-500">Quick Add</p>
+          <p className="mb-1.5 text-[11px] text-ink-500">Quick Add</p>
           <div className="flex flex-wrap gap-2">
             {POPULAR.map((p) => (
               <button
                 key={p.group}
                 onClick={() => loadPreset(p.symbols)}
-                className="rounded-lg border border-white/5 bg-black/20 px-2.5 py-1.5 text-[11px] text-ink-300 transition hover:border-crimson-500/20 hover:bg-white/[0.03]"
+                className="rounded-lg border border-white/5 bg-black/20 px-2.5 py-1.5 text-[11px] text-ink-300 transition hover:border-clay-500/20 hover:bg-white/[0.03]"
               >
                 {p.group} <span className="text-ink-500">({p.symbols.length})</span>
               </button>
             ))}
             <button
               onClick={() => setSymbols([])}
-              className="rounded-lg border border-white/5 px-2.5 py-1.5 text-[11px] text-ink-500 hover:text-crimson-400 transition"
+              className="rounded-lg border border-white/5 px-2.5 py-1.5 text-[11px] text-ink-500 hover:text-clay-400 transition"
             >
               Clear all
             </button>
@@ -176,7 +176,7 @@ export function PortfolioBuilder({ onAnalyze, isAnalyzing, currentSymbols }: Pro
               value={saveName}
               onChange={(e) => setSaveName(e.target.value)}
               placeholder="Portfolio name"
-              className="rounded-lg border border-white/10 bg-black/20 px-3 py-1.5 text-xs outline-none placeholder:text-ink-500 focus:border-crimson-500/40"
+              className="rounded-lg border border-white/10 bg-black/20 px-3 py-1.5 text-xs outline-none placeholder:text-ink-500 focus:border-clay-500/40"
             />
             <button
               onClick={() => saveMutation.mutate()}
@@ -191,9 +191,7 @@ export function PortfolioBuilder({ onAnalyze, isAnalyzing, currentSymbols }: Pro
         {/* Saved portfolios dropdown */}
         {showSaved && (saved ?? []).length > 0 && (
           <div className="rounded-xl border border-white/10 bg-black/40 p-3">
-            <p className="mb-2 text-[10px] uppercase tracking-wider text-ink-500">
-              Saved Portfolios
-            </p>
+            <p className="mb-2 text-[11px] text-ink-500">Saved Portfolios</p>
             <div className="space-y-1.5">
               {(saved ?? []).map((p: any) => (
                 <div
@@ -206,13 +204,13 @@ export function PortfolioBuilder({ onAnalyze, isAnalyzing, currentSymbols }: Pro
                   >
                     <span className="font-medium">{p.name}</span>
                     <span className="ml-2 text-ink-500">
-                      {p.symbols.length} assets · {p.symbols.slice(0, 4).join(", ")}
+                      {p.symbols.length} assets, {p.symbols.slice(0, 4).join(", ")}
                       {p.symbols.length > 4 ? "…" : ""}
                     </span>
                   </button>
                   <button
                     onClick={() => deleteMutation.mutate(p.name)}
-                    className="text-ink-500 hover:text-crimson-400 transition"
+                    className="text-ink-500 hover:text-clay-400 transition"
                   >
                     <Trash2 size={12} />
                   </button>

@@ -108,14 +108,12 @@ export function MutualFundTracker() {
         {holdings.length > 0 && (
           <div className="mb-4 flex flex-wrap gap-3">
             <div className="rounded-xl bg-white/5 px-4 py-2">
-              <p className="text-[10px] uppercase tracking-wide text-ink-500">Current value</p>
+              <p className="text-[11px] text-ink-500">Current value</p>
               <p className="font-mono text-xl font-semibold">{inr(total)}</p>
             </div>
             {totalInvested > 0 && (
               <div className="rounded-xl bg-white/5 px-4 py-2">
-                <p className="text-[10px] uppercase tracking-wide text-ink-500">
-                  Gain on {inr(totalInvested)} invested
-                </p>
+                <p className="text-[11px] text-ink-500">Gain on {inr(totalInvested)} invested</p>
                 <p
                   className={cn(
                     "font-mono text-xl font-semibold",
@@ -166,11 +164,11 @@ export function MutualFundTracker() {
                     <LineChart data={s.history}>
                       <YAxis hide domain={["auto", "auto"]} />
                       <Tooltip
-                        contentStyle={{ background: "#1a1a2e", border: "none", fontSize: 11 }}
+                        contentStyle={{ background: "#2c170f", border: "none", fontSize: 11 }}
                         formatter={(v: number) => `₹${v.toFixed(2)}`}
                         labelFormatter={() => ""}
                       />
-                      <Line dataKey="nav" dot={false} stroke="#10b981" strokeWidth={1.5} />
+                      <Line dataKey="nav" dot={false} stroke="#7fdc9b" strokeWidth={1.5} />
                     </LineChart>
                   </ResponsiveContainer>
                 </div>

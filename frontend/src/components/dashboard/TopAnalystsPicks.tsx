@@ -2,7 +2,6 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { Users } from "lucide-react";
 import { api } from "@/lib/api";
 import { BentoCard } from "@/components/ui/BentoCard";
 import { cn } from "@/lib/utils";
@@ -68,7 +67,6 @@ export function TopAnalystsPicks() {
       span="col-span-12 lg:col-span-4"
       title="Analyst Consensus"
       subtitle={`Wall Street ratings for ${data?.length ?? "tracked"} US stocks${period && period !== "sample" ? `, ${new Date(period + "T00:00:00").toLocaleDateString(undefined, { month: "short", year: "numeric" })}` : ""}`}
-      icon={<Users size={14} className="text-amber-400" />}
     >
       <div className="mb-2 flex gap-1 rounded-lg bg-white/5 p-0.5 text-[11px]">
         {TABS.map((t) => (
@@ -121,22 +119,21 @@ export function TopAnalystsPicks() {
                       <div className="bg-crimson-600/60" style={{ width: seg(r.sell) }} />
                       <div className="bg-crimson-400/80" style={{ width: seg(r.strong_sell) }} />
                     </div>
-                    <span className="mt-0.5 block text-[10px] text-ink-500">
-                      {r.analysts} analysts · {r.buy_pct}% buy
+                    <span className="mt-0.5 block text-[11px] text-ink-500">
+                      {r.analysts} analysts, {r.buy_pct}% buy
                       {tab === "changes" && r.score_change != null && (
                         <span
                           className={r.score_change > 0 ? "text-emerald-300" : "text-crimson-300"}
                         >
-                          {" "}
-                          · {r.score_change > 0 ? "upgraded" : "downgraded"}
+                          , {r.score_change > 0 ? "upgraded" : "downgraded"}
                         </span>
                       )}
-                      {r.sample && " · sample"}
+                      {r.sample && ", sample"}
                     </span>
                   </div>
                   <span
                     className={cn(
-                      "shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-medium",
+                      "shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-medium",
                       BADGE[r.consensus],
                     )}
                   >
@@ -148,7 +145,7 @@ export function TopAnalystsPicks() {
           })}
         </ul>
       )}
-      <p className="mt-auto pt-2 text-[10px] text-ink-500">
+      <p className="mt-auto pt-2 text-[11px] text-ink-500">
         Published broker ratings, not a recommendation from this app.
       </p>
     </BentoCard>

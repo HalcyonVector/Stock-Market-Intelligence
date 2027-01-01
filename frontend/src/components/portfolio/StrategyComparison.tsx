@@ -105,7 +105,7 @@ export function StrategyComparison({ strategies }: Props) {
                 <td key={key} className="py-2 text-center">
                   <div className="flex flex-col items-center gap-0.5">
                     {s.holdings.slice(0, 3).map((h) => (
-                      <span key={h.symbol} className="text-[10px] text-ink-300">
+                      <span key={h.symbol} className="text-[11px] text-ink-300">
                         {h.symbol}{" "}
                         <span className="text-ink-500">{(h.weight * 100).toFixed(0)}%</span>
                       </span>

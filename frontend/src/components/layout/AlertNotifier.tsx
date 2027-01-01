@@ -71,7 +71,7 @@ export function AlertNotifier() {
       if (!a.triggered || seen.has(a.id)) continue;
       seen.add(a.id);
       changed = true;
-      const body = describe(a) + (a.note ? ` — ${a.note}` : "");
+      const body = describe(a) + (a.note ? `: ${a.note}` : "");
       toast("Price alert triggered", {
         body,
         tone: "warn",

@@ -2,12 +2,12 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays, Loader2, Sparkles } from "lucide-react";
+import { CalendarDays, Loader2 } from "lucide-react";
 import { api } from "@/lib/api";
 import { cn, pct } from "@/lib/utils";
 
 const TYPE_STYLE: Record<string, string> = {
-  earnings: "border-violet-400/30 bg-violet-500/10 text-violet-200",
+  earnings: "border-plum-400/30 bg-plum-500/10 text-plum-200",
   ex_dividend: "border-emerald-400/30 bg-emerald-500/10 text-emerald-200",
   dividend: "border-emerald-400/20 bg-emerald-500/5 text-emerald-300/80",
 };
@@ -86,17 +86,17 @@ export function WatchlistDigest({ id, count }: { id: number; count: number }) {
         onClick={() => setOpen(true)}
         className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] py-2 text-xs text-ink-300 hover:bg-white/5"
       >
-        <Sparkles size={13} className="text-crimson-300" /> Show this week&apos;s recap
+        Show this week&apos;s recap
       </button>
     );
   }
   return (
     <div className="rounded-xl border border-white/5 bg-black/10 p-3">
       <p className="mb-2 flex items-center gap-1.5 text-xs font-medium text-ink-300">
-        <Sparkles size={13} className="text-crimson-300" /> This week
+        This week
         {data && (
           <span className="font-normal text-ink-500">
-            · {data.up} up, {data.down} down, avg {pct(data.avg_week_change_pct)}
+            , {data.up} up, {data.down} down, avg {pct(data.avg_week_change_pct)}
           </span>
         )}
       </p>
@@ -134,7 +134,7 @@ export function WatchlistDigest({ id, count }: { id: number; count: number }) {
               </Link>
             ))}
           </div>
-          <p className="mt-2 text-[10px] text-ink-500">
+          <p className="mt-2 text-[11px] text-ink-500">
             Five trading days to the last daily close. AI summary is educational, not advice.
           </p>
         </>

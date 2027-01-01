@@ -12,7 +12,7 @@ export type Stock = {
 };
 export type Range = { corr: number; lo: number; hi: number; sessions: number };
 
-export const C = { US: "#60a5fa", IN: "#f59e0b", axis: "#a9969b", faint: "rgba(255,255,255,0.10)" };
+export const C = { US: "#8fc6d6", IN: "#ffb648", axis: "#d0a98a", faint: "rgba(255,255,255,0.10)" };
 export const MKT = { US: "US", IN: "India" };
 
 export const signed = (v: number | null | undefined, d = 1) =>
@@ -53,7 +53,7 @@ export const Note = ({ children }: { children: React.ReactNode }) => (
   <p className="mt-4 max-w-[90ch] text-xs leading-relaxed text-ink-500">{children}</p>
 );
 export const B = ({ c, children }: { c?: string; children: React.ReactNode }) => (
-  <strong className="font-semibold" style={{ color: c ?? "#f5eef0" }}>
+  <strong className="font-semibold" style={{ color: c ?? "#f7e6d2" }}>
     {children}
   </strong>
 );

@@ -57,7 +57,7 @@ export function AdvisorTab({ country, cur }: { country: string; cur: string }) {
       <BentoCard title="Your Profile" className="lg:col-span-1">
         <div className="space-y-4">
           <div>
-            <label className="text-[10px] text-ink-500 uppercase">I am a...</label>
+            <label className="text-[11px] text-ink-500">I am a...</label>
             <div className="mt-1 grid grid-cols-2 gap-1">
               {["student", "working", "parent", "retiree"].map((a) => (
                 <button
@@ -77,7 +77,7 @@ export function AdvisorTab({ country, cur }: { country: string; cur: string }) {
           </div>
 
           <div>
-            <label className="text-[10px] text-ink-500 uppercase">Risk tolerance</label>
+            <label className="text-[11px] text-ink-500">Risk tolerance</label>
             <div className="mt-1 space-y-1">
               {[
                 { id: "ultra_safe", label: "Zero Loss", icon: Lock },
@@ -103,7 +103,7 @@ export function AdvisorTab({ country, cur }: { country: string; cur: string }) {
           </div>
 
           <div>
-            <label className="text-[10px] text-ink-500 uppercase">Monthly budget</label>
+            <label className="text-[11px] text-ink-500">Monthly budget</label>
             <div className="mt-1 grid grid-cols-2 gap-1">
               {[500, 1000, 2000, 5000, 10000, 25000].map((b) => (
                 <button
@@ -161,7 +161,7 @@ export function AdvisorTab({ country, cur }: { country: string; cur: string }) {
                 ) : (
                   <Wallet size={14} />
                 )}
-                <span className="text-[10px] text-ink-500 uppercase">
+                <span className="text-[11px] text-ink-500">
                   {m.role === "ai" ? "AI Advisor" : "You"}
                 </span>
               </div>
@@ -197,7 +197,7 @@ export function AdvisorTab({ country, cur }: { country: string; cur: string }) {
         {/* Disclaimer */}
         <div className="flex items-start gap-2 rounded-lg bg-yellow-500/5 border border-yellow-500/10 px-3 py-2">
           <AlertTriangle size={12} className="mt-0.5 shrink-0 text-yellow-500" />
-          <p className="text-[10px] text-yellow-500/70">
+          <p className="text-[11px] text-yellow-500/70">
             This is educational guidance, not financial advice. Past returns don&apos;t guarantee
             future results. Always do your own research before investing. Consult a SEBI-registered
             advisor for personalized advice.

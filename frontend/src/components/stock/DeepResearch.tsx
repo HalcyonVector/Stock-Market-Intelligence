@@ -29,11 +29,11 @@ export function DeepResearch({ symbol }: { symbol: string }) {
       >
         <button
           onClick={() => setEnabled(true)}
-          className="flex items-center gap-2 rounded-xl border border-crimson-500/20 bg-crimson-600/5 px-5 py-3 text-sm font-medium text-crimson-300 transition hover:bg-crimson-600/10"
+          className="flex items-center gap-2 rounded-xl border border-crimson-500/20 bg-crimson-600/5 px-5 py-3 text-sm font-medium text-crimson-300 transition hover:bg-clay-600/10"
         >
           <Brain size={18} /> Generate Deep Research Report
         </button>
-        <p className="mt-2 text-[10px] text-ink-500">
+        <p className="mt-2 text-[11px] text-ink-500">
           Combines technical indicators, fundamentals, sentiment, and news into a comprehensive
           research memo via Ollama AI.
         </p>
@@ -45,7 +45,7 @@ export function DeepResearch({ symbol }: { symbol: string }) {
     return (
       <BentoCard span="col-span-12" title="AI Deep Research">
         <div className="flex items-center gap-3 py-8">
-          <Loader2 size={20} className="animate-spin text-crimson-400" />
+          <Loader2 size={20} className="animate-spin text-clay-400" />
           <div>
             <p className="text-sm text-ink-100">Generating comprehensive analysis…</p>
             <p className="text-[11px] text-ink-500">
@@ -62,11 +62,13 @@ export function DeepResearch({ symbol }: { symbol: string }) {
       <BentoCard span="col-span-12" title="AI Deep Research">
         <div className="flex flex-col items-center gap-3 py-8">
           <p className="text-sm text-ink-300">
-            {isError ? "Analysis timed out or failed — Ollama may be busy." : "No data returned."}
+            {isError
+              ? "Analysis timed out or failed. The AI service may be busy."
+              : "No data returned."}
           </p>
           <button
             onClick={() => refetch()}
-            className="flex items-center gap-2 rounded-xl border border-crimson-500/20 bg-crimson-600/5 px-5 py-2 text-sm font-medium text-crimson-300 transition hover:bg-crimson-600/10"
+            className="flex items-center gap-2 rounded-xl border border-crimson-500/20 bg-crimson-600/5 px-5 py-2 text-sm font-medium text-crimson-300 transition hover:bg-clay-600/10"
           >
             <Brain size={16} /> Retry
           </button>
@@ -79,10 +81,10 @@ export function DeepResearch({ symbol }: { symbol: string }) {
     <>
       <BentoCard
         span="col-span-12"
-        title={`AI Research Report — ${data.name || symbol}`}
-        subtitle={`${data.sector} · ${data.industry}`}
+        title={`AI research report: ${data.name || symbol}`}
+        subtitle={`${data.sector}, ${data.industry}`}
         action={
-          <span className="text-[10px] text-ink-500">
+          <span className="text-[11px] text-ink-500">
             Generated {new Date(data.generated_at).toLocaleTimeString()}
           </span>
         }
@@ -154,7 +156,7 @@ export function DeepResearch({ symbol }: { symbol: string }) {
               ),
               h2: ({ node, ...props }) => (
                 <h2
-                  className="mt-4 mb-2 text-sm font-semibold uppercase tracking-wide text-crimson-300 first:mt-0"
+                  className="mt-4 mb-2 text-sm font-semibold text-clay-300 first:mt-0"
                   {...props}
                 />
               ),
@@ -167,7 +169,7 @@ export function DeepResearch({ symbol }: { symbol: string }) {
               ),
               em: ({ node, ...props }) => <em className="italic text-ink-100" {...props} />,
               ul: ({ node, ...props }) => (
-                <ul className="mb-3 ml-4 list-disc space-y-1 marker:text-crimson-400" {...props} />
+                <ul className="mb-3 ml-4 list-disc space-y-1 marker:text-clay-400" {...props} />
               ),
               ol: ({ node, ...props }) => (
                 <ol className="mb-3 ml-4 list-decimal space-y-1 marker:text-ink-500" {...props} />
@@ -175,17 +177,14 @@ export function DeepResearch({ symbol }: { symbol: string }) {
               li: ({ node, ...props }) => <li className="pl-1" {...props} />,
               a: ({ node, ...props }) => (
                 <a
-                  className="text-crimson-300 underline underline-offset-2 hover:text-crimson-400"
+                  className="text-crimson-300 underline underline-offset-2 hover:text-clay-400"
                   target="_blank"
                   rel="noreferrer"
                   {...props}
                 />
               ),
               blockquote: ({ node, ...props }) => (
-                <blockquote
-                  className="my-3 border-l-2 border-crimson-500/30 pl-3 text-ink-300 italic"
-                  {...props}
-                />
+                <blockquote className="my-3 pl-4 text-ink-300" {...props} />
               ),
               code: ({ node, ...props }) => (
                 <code
@@ -215,7 +214,7 @@ export function DeepResearch({ symbol }: { symbol: string }) {
         </div>
 
         {/* Disclaimer */}
-        <p className="mt-3 rounded-lg bg-amber-500/5 border border-amber-500/10 px-3 py-1.5 text-[10px] text-amber-400/80">
+        <p className="mt-3 rounded-lg bg-amber-500/5 border border-amber-500/10 px-3 py-1.5 text-[11px] text-amber-400/80">
           {data.disclaimer}
         </p>
       </BentoCard>
@@ -230,16 +229,16 @@ export function DeepResearch({ symbol }: { symbol: string }) {
                 href={n.url}
                 target="_blank"
                 rel="noreferrer"
-                className="group rounded-lg border border-white/5 bg-black/20 p-3 transition hover:border-crimson-500/20"
+                className="group rounded-lg border border-white/5 bg-black/20 p-3 transition hover:border-clay-500/20"
               >
-                <p className="text-xs text-ink-100 line-clamp-2 group-hover:text-crimson-300 transition">
+                <p className="text-xs text-ink-100 line-clamp-2 group-hover:text-clay-300 transition">
                   {n.headline}
                   <ExternalLink
                     size={10}
                     className="ml-1 inline opacity-0 group-hover:opacity-100"
                   />
                 </p>
-                <p className="mt-1 text-[10px] text-ink-500">{n.source}</p>
+                <p className="mt-1 text-[11px] text-ink-500">{n.source}</p>
               </a>
             ))}
           </div>
@@ -261,7 +260,7 @@ function Badge({
   return (
     <span
       className={cn(
-        "rounded-full border px-2.5 py-0.5 text-[10px] font-medium uppercase",
+        "rounded border px-2 py-0.5 text-[11px] font-medium capitalize",
         color === "green"
           ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
           : color === "red"

@@ -79,7 +79,7 @@ export function BrokerImport({
         <button
           onClick={() => fileRef.current?.click()}
           disabled={busy}
-          className="flex items-center gap-1.5 rounded-lg bg-crimson-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-crimson-500 disabled:opacity-50"
+          className="flex items-center gap-1.5 rounded-lg bg-clay-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-clay-500 disabled:opacity-50"
         >
           {busy ? <Loader2 size={13} className="animate-spin" /> : <FileUp size={13} />} Choose CSV
         </button>
@@ -100,7 +100,7 @@ export function BrokerImport({
           <div className="flex flex-wrap gap-2">
             {Object.entries(result.totals).map(([cur, t]: [string, any]) => (
               <div key={cur} className="rounded-xl bg-white/5 px-3 py-2">
-                <p className="text-[10px] uppercase tracking-wide text-ink-500">{cur} holdings</p>
+                <p className="text-[11px] text-ink-500">{cur} holdings</p>
                 <p className="font-mono text-lg font-semibold">{fmt(t.value, cur)}</p>
                 <p
                   className={cn(
@@ -112,7 +112,7 @@ export function BrokerImport({
                     ? `${pct(t.pnl_pct)} on ${fmt(t.invested, cur)} invested`
                     : "no cost data"}
                   {t.unpriced ? (
-                    <span className="text-ink-500"> · {t.unpriced} not priced yet</span>
+                    <span className="text-ink-500">, {t.unpriced} not priced yet</span>
                   ) : null}
                 </p>
               </div>

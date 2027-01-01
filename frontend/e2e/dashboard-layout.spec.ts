@@ -5,13 +5,13 @@ import { CARD_SPECS } from "../src/components/dashboard/cardSpecs";
 // Checks the layout engine against EVERY combination of dashboard cards
 // (8,191 of them): pure maths, no browser needed.
 const ORDER = [
-  "briefing",
-  "feargreed",
-  "cues",
   "movers",
   "radar",
-  "news",
   "sectors",
+  "feargreed",
+  "cues",
+  "briefing",
+  "news",
   "analysts",
   "economic",
   "earnings",
@@ -47,15 +47,26 @@ test("every card combination lays out cleanly", () => {
   expect(problems.slice(0, 10)).toEqual([]);
 });
 
-test("the default dashboard is three tidy rows", () => {
+test("the default dashboard is four tidy rows", () => {
   const rows = layout(
-    ["briefing", "feargreed", "cues", "movers", "news", "sectors", "analysts", "economic"].map(
-      (id) => CARD_SPECS[id],
-    ),
+    [
+      "movers",
+      "radar",
+      "sectors",
+      "feargreed",
+      "cues",
+      "briefing",
+      "news",
+      "analysts",
+      "economic",
+      "earnings",
+      "insider",
+    ].map((id) => CARD_SPECS[id]),
   );
   expect(rows.map((r) => r.cards.map((c) => `${c.spec.id}:${c.span}`))).toEqual([
-    ["briefing:7", "feargreed:5"],
-    ["cues:4", "movers:4", "news:4"],
-    ["sectors:4", "analysts:4", "economic:4"],
+    ["movers:8", "radar:4"],
+    ["sectors:4", "feargreed:4", "cues:4"],
+    ["briefing:4", "news:4", "analysts:4"],
+    ["economic:4", "earnings:4", "insider:4"],
   ]);
 });

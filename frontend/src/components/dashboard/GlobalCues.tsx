@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { Globe2 } from "lucide-react";
 import { api } from "@/lib/api";
 import { BentoCard } from "@/components/ui/BentoCard";
 import { cn } from "@/lib/utils";
@@ -9,8 +8,8 @@ import { cn } from "@/lib/utils";
 type Bar = { ts: string; close: number };
 type Pair = { usDate: string; us: number; inDate: string | null; india: number | null };
 
-const US = "#60a5fa",
-  IN = "#f59e0b"; // same colours as the Market Study
+const US = "#8fc6d6",
+  IN = "#ffb648"; // same colours as the Market Study
 const SHOWN = 12;
 
 const signed = (v: number, d = 2) => `${v >= 0 ? "+" : ""}${v.toFixed(d)}%`;
@@ -70,9 +69,8 @@ export function GlobalCues() {
   return (
     <BentoCard
       span=""
-      title="Global Cues"
+      title="Does India follow?"
       subtitle="Last US session, and how the Nifty 50 usually follows"
-      icon={<Globe2 size={14} className="text-sky-400" />}
       error={spy.isError && !spy.data}
       onRetry={() => spy.refetch()}
     >
@@ -90,7 +88,7 @@ export function GlobalCues() {
         <div className="flex flex-1 flex-col gap-3">
           <div className="grid grid-cols-2 gap-4">
             <Move
-              label={`S&P 500 · ${day(last.usDate)}`}
+              label={`S&P 500, ${day(last.usDate)}`}
               color={US}
               pct={last.us}
               note={big ? "a big US day" : "an ordinary US day"}
@@ -102,7 +100,7 @@ export function GlobalCues() {
               note={
                 last.india == null
                   ? "India hasn't traded since"
-                  : `${day(last.inDate!)} · ${Math.sign(last.india) === Math.sign(last.us) ? "followed" : "opposite"}`
+                  : `${day(last.inDate!)}, ${Math.sign(last.india) === Math.sign(last.us) ? "followed" : "opposite"}`
               }
             />
           </div>
@@ -140,10 +138,10 @@ export function GlobalCues() {
               Historical odds appear after the next weekly Market Study run.
             </p>
           )}
-          <p className="text-[10px] text-ink-500">
+          <p className="text-[11px] text-ink-500">
             Past {cues?.sessions ?? "year's"} sessions, S&amp;P 500 (SPY) vs Nifty 50. A tendency,
             not a forecast.{" "}
-            <Link href="/study" className="text-crimson-300 hover:text-crimson-200">
+            <Link href="/study" className="text-clay-300 hover:text-clay-200">
               See the study
             </Link>
           </p>
@@ -165,8 +163,10 @@ function Move({
   note: string;
 }) {
   return (
-    <div className="min-w-0 border-l-2 pl-3" style={{ borderColor: color }}>
-      <p className="truncate text-[11px] text-ink-400">{label}</p>
+    <div className="min-w-0">
+      <p className="truncate text-xs font-semibold" style={{ color }}>
+        {label}
+      </p>
       <p
         className={cn(
           "font-mono text-2xl font-semibold leading-tight",
@@ -219,7 +219,7 @@ function PairChart({ pairs }: { pairs: Pair[] }) {
           );
         })}
       </div>
-      <div className="mt-1 flex justify-between font-mono text-[10px] text-ink-500">
+      <div className="mt-1 flex justify-between font-mono text-[11px] text-ink-500">
         <span>{fmt(pairs[0].usDate, { day: "numeric", month: "short" })}</span>
         <span>tallest bar {max.toFixed(1)}%, shaded = same direction</span>
         <span>{fmt(pairs[pairs.length - 1].usDate, { day: "numeric", month: "short" })}</span>

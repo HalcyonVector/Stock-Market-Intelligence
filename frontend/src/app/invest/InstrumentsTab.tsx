@@ -77,7 +77,7 @@ export function InstrumentsTab({ country, cur }: { country: string; cur: string 
             Instruments marked as &ldquo;Zero Risk&rdquo; are backed by government guarantee or
             DICGC/FDIC insurance. Your principal is protected. However, returns may not beat
             inflation in all periods. &ldquo;Very Low&rdquo; risk means extremely rare chance of
-            minor fluctuation — but historically no losses over 3+ months.
+            minor fluctuation, but historically no losses over 3+ months.
           </p>
         </div>
       </div>
@@ -100,15 +100,15 @@ function InstrumentCard({ inst, cur }: { inst: any; cur: string }) {
       <div className="flex items-start justify-between">
         <div className="flex-1">
           <div className="flex items-center gap-2">
-            <span className={cn("text-xs font-semibold uppercase", RISK_COLORS[inst.risk])}>
+            <span className={cn("text-xs font-semibold", RISK_COLORS[inst.risk])}>
               {inst.risk === "zero" && <Lock className="inline mr-1" size={10} />}
               {RISK_LABELS[inst.risk]}
             </span>
-            <span className="rounded bg-white/5 px-1.5 py-0.5 text-[10px] text-ink-500 uppercase">
-              {inst.category}
+            <span className="rounded bg-white/5 px-1.5 py-0.5 text-[11px] text-ink-500">
+              {String(inst.category).replace(/_/g, " ")}
             </span>
             <span
-              className="rounded bg-white/5 px-1.5 py-0.5 text-[10px] font-medium text-ink-400"
+              className="rounded bg-white/5 px-1.5 py-0.5 text-[11px] font-medium text-ink-400"
               title={cur === "₹" ? "India" : "United States"}
             >
               {cur === "₹" ? "IN" : "US"}
@@ -120,13 +120,13 @@ function InstrumentCard({ inst, cur }: { inst: any; cur: string }) {
           <p className="text-lg font-bold text-emerald-400">{inst.current_rate}%</p>
           <p
             className={cn(
-              "text-[10px]",
-              inst.rate_source && inst.rate_source !== "static" ? "text-blue-400" : "text-ink-500",
+              "text-[11px]",
+              inst.rate_source && inst.rate_source !== "static" ? "text-tide-400" : "text-ink-500",
             )}
             title={inst.rate_source && inst.rate_source !== "static" ? inst.rate_source : undefined}
           >
             {inst.rate_source && inst.rate_source !== "static"
-              ? `● live${inst.rate_as_of ? ` · ${inst.rate_as_of}` : ""}`
+              ? `live${inst.rate_as_of ? `, ${inst.rate_as_of}` : ""}`
               : "static estimate"}
           </p>
         </div>
@@ -134,20 +134,20 @@ function InstrumentCard({ inst, cur }: { inst: any; cur: string }) {
 
       <div className="mt-3 grid grid-cols-3 gap-2 text-center">
         <div className="rounded-lg bg-black/20 px-2 py-1.5">
-          <p className="text-[10px] text-ink-500">Return Range</p>
+          <p className="text-[11px] text-ink-500">Return Range</p>
           <p className="text-xs font-medium text-ink-200">
             {inst.return_range[0]}–{inst.return_range[1]}%
           </p>
         </div>
         <div className="rounded-lg bg-black/20 px-2 py-1.5">
-          <p className="text-[10px] text-ink-500">Min</p>
+          <p className="text-[11px] text-ink-500">Min</p>
           <p className="text-xs font-medium text-ink-200">
             {cur}
             {inst.min_investment}
           </p>
         </div>
         <div className="rounded-lg bg-black/20 px-2 py-1.5">
-          <p className="text-[10px] text-ink-500">Liquidity</p>
+          <p className="text-[11px] text-ink-500">Liquidity</p>
           <p className="text-xs font-medium text-ink-200 capitalize">
             {inst.liquidity?.replace("_", " ")}
           </p>
@@ -171,7 +171,7 @@ function InstrumentCard({ inst, cur }: { inst: any; cur: string }) {
               {inst.rate_source && inst.rate_source !== "static" && (
                 <Detail
                   label="Rate Source"
-                  value={`${inst.rate_source}${inst.reference_fund ? ` — ${inst.reference_fund}` : ""}`}
+                  value={`${inst.rate_source}${inst.reference_fund ? `, ${inst.reference_fund}` : ""}`}
                 />
               )}
               <div className="mt-2 flex items-center gap-2 rounded-lg bg-emerald-500/10 px-3 py-2">
@@ -183,7 +183,7 @@ function InstrumentCard({ inst, cur }: { inst: any; cur: string }) {
         )}
       </AnimatePresence>
 
-      <p className="mt-2 text-[10px] text-ink-500 text-center">
+      <p className="mt-2 text-[11px] text-ink-500 text-center">
         {expanded ? "Click to collapse" : "Click for details"}
       </p>
     </motion.div>
@@ -193,7 +193,7 @@ function InstrumentCard({ inst, cur }: { inst: any; cur: string }) {
 function Detail({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <span className="text-[10px] font-medium text-ink-500 uppercase">{label}</span>
+      <span className="text-[11px] font-medium text-ink-500">{label}</span>
       <p className="text-xs text-ink-300">{value}</p>
     </div>
   );

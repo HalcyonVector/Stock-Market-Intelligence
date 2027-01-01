@@ -18,11 +18,11 @@ export function StockNumbers({
 }) {
   return (
     <fieldset>
-      <legend className="mb-1 text-[10px] uppercase text-ink-500">{label}</legend>
+      <legend className="mb-1 text-[11px] text-ink-500">{label}</legend>
       <div className="grid grid-cols-3 gap-2 md:grid-cols-5 lg:grid-cols-8">
         {symbols.map((sym) => (
           <label key={sym} className="rounded-lg border border-white/10 bg-white/5 p-2">
-            <span className="block truncate text-[10px] text-ink-500" title={sym}>
+            <span className="block truncate text-[11px] text-ink-500" title={sym}>
               {sym}
             </span>
             <span className="flex items-center gap-1">
@@ -38,7 +38,7 @@ export function StockNumbers({
                 }
                 className="w-full min-w-0 bg-transparent text-sm text-ink-100 outline-none"
               />
-              {suffix && <span className="text-[10px] text-ink-500">{suffix}</span>}
+              {suffix && <span className="text-[11px] text-ink-500">{suffix}</span>}
             </span>
           </label>
         ))}

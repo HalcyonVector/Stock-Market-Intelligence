@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { TrendingUp } from "lucide-react";
 import { api } from "@/lib/api";
 import { useMarket } from "@/lib/market";
 import { BentoCard } from "@/components/ui/BentoCard";
@@ -36,7 +35,6 @@ export function SentimentTrends() {
       span="col-span-12 lg:col-span-4"
       title="Retail Sentiment"
       subtitle="Attention & tone shifts"
-      icon={<TrendingUp size={16} className="text-ink-500" />}
     >
       <ul className="space-y-1.5">
         {sorted.slice(0, 8).map((r: any, i: number) => {
@@ -79,7 +77,7 @@ export function SentimentTrends() {
                       style={{ width: `${barWidth}%` }}
                     />
                   </div>
-                  <span className="mt-0.5 block truncate text-[10px] tabular-nums text-ink-500">
+                  <span className="mt-0.5 block truncate text-[11px] tabular-nums text-ink-500">
                     {(r.mention_volume ?? 0).toLocaleString("en-US")}{" "}
                     {r.mention_volume === 1 ? "post" : "posts"} a week
                     {typeof r.growth_rate === "number" && r.growth_rate !== 0 && (
@@ -87,8 +85,7 @@ export function SentimentTrends() {
                         title="Change in attention vs its usual level"
                         className={r.growth_rate > 0 ? "text-amber-300/80" : "text-ink-500"}
                       >
-                        {" "}
-                        · {r.growth_rate > 0 ? "+" : ""}
+                        , {r.growth_rate > 0 ? "+" : ""}
                         {Math.round(r.growth_rate)}%
                       </span>
                     )}
@@ -98,7 +95,7 @@ export function SentimentTrends() {
                 {/* Sentiment badge */}
                 <span
                   className={cn(
-                    "inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-medium ring-1 ring-inset",
+                    "inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset",
                     badge.cls,
                   )}
                 >
@@ -137,7 +134,7 @@ function ToneSummary({ rows }: { rows: any[] }) {
   return (
     <div className="mt-auto space-y-3 border-t border-white/5 pt-3">
       <div>
-        <div className="mb-1 flex items-center justify-between text-[10px] uppercase tracking-wide text-ink-500">
+        <div className="mb-1 flex items-center justify-between text-[11px] text-ink-500">
           <span>Tone across {rows.length} trending names</span>
           <span className="normal-case tracking-normal text-ink-400">{mood}</span>
         </div>
@@ -149,7 +146,7 @@ function ToneSummary({ rows }: { rows: any[] }) {
           <div className="bg-ink-400/40" style={{ width: pctOf(neutral) }} />
           <div className="bg-crimson-500/60" style={{ width: pctOf(bear) }} />
         </div>
-        <div className="mt-1 flex gap-3 text-[10px] text-ink-500">
+        <div className="mt-1 flex gap-3 text-[11px] text-ink-500">
           <span>
             <span className="text-emerald-300">{bull}</span> bullish
           </span>
@@ -178,7 +175,7 @@ function ToneSummary({ rows }: { rows: any[] }) {
           </div>
         )}
       </dl>
-      <p className="text-[10px] leading-relaxed text-ink-500">
+      <p className="text-[11px] leading-relaxed text-ink-500">
         Tone and posts from StockTwits, growth from Google Trends when it answers. Only stocks
         people are posting about are listed; attention often spikes after a big move, not before it.
       </p>

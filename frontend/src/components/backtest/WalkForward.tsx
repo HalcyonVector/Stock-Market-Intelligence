@@ -43,10 +43,10 @@ const NAMES: Record<string, string> = {
   std_dev: "bands",
 };
 const RESULTS: [string, string, string][] = [
-  ["walk_forward", "Tuned as you go", "#ff3b5c"],
-  ["default", "Default settings", "#c9b8bd"],
-  ["buy_hold", "Buy and hold", "#6ee7b7"],
-  ["hindsight", "Best with hindsight", "#8a7479"],
+  ["walk_forward", "Tuned as you go", "#ff7a59"],
+  ["default", "Default settings", "#e6c6a8"],
+  ["buy_hold", "Buy and hold", "#a5ebb8"],
+  ["hindsight", "Best with hindsight", "#d0a98a"],
 ];
 
 /** Settings chosen on one stretch, scored on the next: was the good backtest
@@ -128,7 +128,7 @@ export function WalkForward({ wf, strategy }: { wf: WF; strategy: string }) {
                   </span>
                   <span className="text-ink-500">
                     {" "}
-                    (holding {signed(f.hold_pct)}) ·{" "}
+                    (holding {signed(f.hold_pct)}),{" "}
                     {Object.entries(f.params)
                       .map(([k, v]) => `${NAMES[k] ?? k} ${v}`)
                       .join(", ")}
@@ -183,14 +183,14 @@ export function WalkForward({ wf, strategy }: { wf: WF; strategy: string }) {
             nobody could have traded it. {wf.sessions} sessions on one stock is a small sample.
           </p>
           {wide && (
-            <p className="mt-3 border-l-2 border-amber-400/70 pl-3 text-[13px] leading-relaxed text-ink-300">
+            <p className="mt-3 text-[13px] leading-relaxed text-ink-300">
               The same test on {wide.stocks} tracked stocks, traded over three and a half years:
               tuning this strategy beat buying and holding on{" "}
               <span className="font-semibold text-amber-300">{wide.beat_hold_pct}%</span> of them,
               and beat its own default settings on {wide.beat_default_pct}%. The median stock
               returned {signed(wide.median_pct_a_year.walk_forward)} a year tuned,{" "}
               {signed(wide.median_pct_a_year.buy_hold)} held.{" "}
-              <Link href="/study" className="text-crimson-300 hover:text-crimson-200">
+              <Link href="/study" className="text-clay-300 hover:text-clay-200">
                 Market Study
               </Link>
             </p>

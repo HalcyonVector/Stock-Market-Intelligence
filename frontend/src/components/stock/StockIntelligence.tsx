@@ -45,7 +45,7 @@ export function StockIntelligence({ symbol }: { symbol: string }) {
     (s: any) => s.symbol !== symbol,
   );
   const peers = (sectorPeers.length ? sectorPeers : moverPeers).slice(0, 6);
-  const peersTitle = sectorPeers.length ? `Related · ${sectorName}` : "Today's Movers";
+  const peersTitle = sectorPeers.length ? `Related: ${sectorName}` : "Today's Movers";
 
   const volRatio = q?.volume && q?.avg_volume ? (q.volume / q.avg_volume).toFixed(2) : null;
 
@@ -59,7 +59,7 @@ export function StockIntelligence({ symbol }: { symbol: string }) {
       </Link>
 
       {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-white/5 bg-white/[0.02] p-5 backdrop-blur-xl">
+      <div className="flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-white/5 bg-white/[0.02] p-5">
         <div>
           <div className="flex items-center gap-3">
             <h1 className="font-mono text-3xl font-bold">{symbol}</h1>
@@ -78,7 +78,7 @@ export function StockIntelligence({ symbol }: { symbol: string }) {
             )}
           </div>
           <p className="mt-1 text-sm text-ink-500">
-            {[p?.name, p?.sector, p?.industry].filter(Boolean).join(" · ")}
+            {[p?.name, p?.sector, p?.industry].filter(Boolean).join(", ")}
           </p>
           <div className="mt-3">
             <StockActions symbol={symbol} />
@@ -91,13 +91,13 @@ export function StockIntelligence({ symbol }: { symbol: string }) {
               {q.currency} {q.price?.toFixed(2)}
             </p>
             {q.source === "mock" && (
-              <p className="mt-1 flex items-center justify-end gap-1.5 text-[11px] text-sky-300/90">
+              <p className="mt-1 flex items-center justify-end gap-1.5 text-[11px] text-tide-300/90">
                 <SourceBadge source="mock" /> Live data unavailable
               </p>
             )}
             {q.source === "delayed" && (
               <p className="text-[11px] text-amber-300/80">
-                Delayed intraday price · as of{" "}
+                Delayed intraday price, as of{" "}
                 {new Date(q.ts).toLocaleTimeString(undefined, {
                   hour: "numeric",
                   minute: "2-digit",
@@ -107,7 +107,7 @@ export function StockIntelligence({ symbol }: { symbol: string }) {
             {/* Daily-history quotes carry a midnight-UTC bar date instead of a live timestamp */}
             {q.source !== "mock" && q.ts && String(q.ts).includes("T00:00:00") && (
               <p className="text-[11px] text-amber-300/80">
-                End-of-day close ·{" "}
+                End-of-day close,{" "}
                 {new Date(q.ts).toLocaleDateString(undefined, {
                   day: "numeric",
                   month: "short",
@@ -174,14 +174,14 @@ export function StockIntelligence({ symbol }: { symbol: string }) {
                 rel="noreferrer"
                 className="group block rounded-lg p-2 transition hover:bg-white/5"
               >
-                <p className="text-xs text-ink-100 group-hover:text-crimson-300 transition line-clamp-2">
+                <p className="text-xs text-ink-100 group-hover:text-clay-300 transition line-clamp-2">
                   {n.headline}
                   <ExternalLink
                     size={10}
                     className="ml-1 inline opacity-0 group-hover:opacity-100"
                   />
                 </p>
-                <p className="mt-0.5 text-[10px] text-ink-500">{n.source}</p>
+                <p className="mt-0.5 text-[11px] text-ink-500">{n.source}</p>
               </a>
             ))}
           </div>
@@ -209,7 +209,7 @@ export function StockIntelligence({ symbol }: { symbol: string }) {
               <Link
                 key={peer.symbol}
                 href={`/stock/${peer.symbol}`}
-                className="rounded-xl border border-white/5 bg-black/20 p-3 transition hover:border-crimson-500/20"
+                className="rounded-xl border border-white/5 bg-black/20 p-3 transition hover:border-clay-500/20"
               >
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-sm font-medium">{peer.symbol}</span>

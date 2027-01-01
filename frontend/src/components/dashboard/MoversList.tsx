@@ -2,196 +2,130 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { motion } from "framer-motion";
 import { api } from "@/lib/api";
 import { useMarket } from "@/lib/market";
 import { BentoCard } from "@/components/ui/BentoCard";
-import { pct, cn, money } from "@/lib/utils";
+import { Sparkline } from "@/components/desk/Sparkline";
+import { changeColor, cn, money, pct } from "@/lib/utils";
 
-type Tab = "gainers" | "losers" | "volume";
-const TABS: { id: Tab; label: string }[] = [
-  { id: "gainers", label: "Gainers" },
-  { id: "losers", label: "Losers" },
-  { id: "volume", label: "Volume" },
+type View = "move" | "volume";
+const VIEWS: { id: View; label: string }[] = [
+  { id: "move", label: "Largest moves" },
+  { id: "volume", label: "Most traded" },
 ];
-const ROWS = 8;
+const ROWS = 9;
 
-function formatVol(v: number): string {
-  if (!v) return "0";
-  if (v >= 1e9) return `${(v / 1e9).toFixed(1)}B`;
-  if (v >= 1e6) return `${(v / 1e6).toFixed(1)}M`;
-  if (v >= 1e3) return `${(v / 1e3).toFixed(0)}K`;
-  return String(v);
-}
+const volumeRatio = (q: any) => (q.avg_volume ? q.volume / q.avg_volume : 0);
 
-const volRatioOf = (q: any) => (q.avg_volume ? q.volume / q.avg_volume : 0);
-
-function Row({ q, index, tab, scaleMax }: { q: any; index: number; tab: Tab; scaleMax: number }) {
-  const change = q.change_pct ?? 0;
-  const up = change >= 0;
-  const ratio = volRatioOf(q);
-  // Bar = this row's size relative to the biggest in the list: % move for
-  // Gainers/Losers, volume-vs-average for the Volume tab.
-  const magnitude = tab === "volume" ? ratio : Math.abs(change);
-  const width = scaleMax > 0 ? Math.max(6, (magnitude / scaleMax) * 100) : 0;
-  const barTone =
-    tab === "volume"
-      ? "from-sky-500/70 to-sky-400/40"
-      : up
-        ? "from-emerald-500/70 to-emerald-400/40"
-        : "from-crimson-500/70 to-crimson-400/40";
-
+function MoversTable({
+  title,
+  rows,
+  paths,
+}: {
+  title: string;
+  rows: any[];
+  paths?: Record<string, (number | null)[]>;
+}) {
   return (
-    <motion.li
-      initial={{ opacity: 0, x: -10 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.25, delay: index * 0.03 }}
-    >
-      <Link
-        href={`/stock/${q.symbol}`}
-        className="group grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-2 py-1.5 transition hover:bg-white/[0.04]"
-      >
-        <div className="min-w-0">
-          <p
-            className="truncate font-mono text-[13px] font-semibold tracking-tight text-ink-100"
-            title={q.symbol}
-          >
-            {q.symbol}
-          </p>
-          <p className="truncate text-[10px] tabular-nums text-ink-500">
-            {money(q.price, q.currency ?? q.symbol)}
-            {ratio > 0 && <span className="ml-1.5">· {ratio.toFixed(1)}x vol</span>}
-          </p>
-        </div>
-
-        <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.05]" aria-hidden>
-          <motion.div
-            initial={{ width: 0 }}
-            animate={{ width: `${width}%` }}
-            transition={{ duration: 0.5, delay: 0.1 + index * 0.03, ease: "easeOut" }}
-            className={cn("h-full rounded-full bg-gradient-to-r", barTone)}
-          />
-        </div>
-
-        <div className="flex flex-col items-end">
-          <span
-            className={cn(
-              "rounded-md px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums",
-              up ? "bg-emerald-500/15 text-emerald-400" : "bg-crimson-500/15 text-crimson-400",
-            )}
-          >
-            {pct(change)}
-          </span>
-          {tab === "volume" && (
-            <span className="mt-0.5 font-mono text-[9px] text-ink-500">{formatVol(q.volume)}</span>
-          )}
-        </div>
-      </Link>
-    </motion.li>
+    <table className="w-full text-[13px]">
+      <thead>
+        <tr className="text-right text-xs text-ink-400">
+          <th className="pb-1 text-left text-sm font-semibold text-ink-50">{title}</th>
+          <th className="pb-1 font-normal">Price</th>
+          <th className="pb-1 font-normal">Today</th>
+          <th className="pb-1 font-normal" title="Today's volume against its average">
+            Volume
+          </th>
+          <th className="pb-1 font-normal max-sm:hidden">Past year</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((q) => (
+          <tr key={q.symbol} className="border-t border-base-700 text-right font-mono">
+            <th className="max-w-[110px] truncate py-[5px] text-left font-semibold">
+              <Link href={`/stock/${q.symbol}`} className="hover:text-clay-300" title={q.symbol}>
+                {q.symbol}
+              </Link>
+            </th>
+            <td className="pl-2">{money(q.price, q.currency ?? q.symbol)}</td>
+            <td className={cn("pl-2 font-semibold", changeColor(q.change_pct ?? 0))}>
+              {pct(q.change_pct ?? 0)}
+            </td>
+            <td className="pl-2 text-ink-300">
+              {volumeRatio(q) > 0 ? `${volumeRatio(q).toFixed(1)}x` : ""}
+            </td>
+            <td className="pl-2 max-sm:hidden">
+              <Sparkline values={paths?.[q.symbol]} />
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
-function Summary({ tab, rows }: { tab: Tab; rows: any[] }) {
-  if (!rows.length) return null;
-  const avg = rows.reduce((s, q) => s + (q.change_pct ?? 0), 0) / rows.length;
-  const top = rows[0];
-  const items =
-    tab === "volume"
-      ? [
-          { k: "Busiest", v: top.symbol },
-          {
-            k: "Avg vs normal",
-            v: `${(rows.reduce((s, q) => s + volRatioOf(q), 0) / rows.length).toFixed(1)}x`,
-          },
-          {
-            k: "Up / down",
-            v: `${rows.filter((q) => q.change_pct >= 0).length} / ${rows.filter((q) => q.change_pct < 0).length}`,
-          },
-        ]
-      : [
-          { k: tab === "gainers" ? "Top gainer" : "Top loser", v: top.symbol },
-          { k: "Average move", v: pct(avg) },
-          {
-            k: "Range",
-            v: `${pct(Math.min(...rows.map((q) => q.change_pct ?? 0)))} … ${pct(Math.max(...rows.map((q) => q.change_pct ?? 0)))}`,
-          },
-        ];
-  return (
-    <dl className="mt-3 grid grid-cols-3 gap-2 border-t border-white/5 pt-3">
-      {items.map((i) => (
-        <div key={i.k} className="min-w-0">
-          <dt className="text-[9px] uppercase tracking-wider text-ink-500">{i.k}</dt>
-          <dd className="truncate font-mono text-[11px] text-ink-200">{i.v}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
+/** Rising and falling side by side, or the busiest stocks in the same two columns. */
 export function MoversList() {
   const market = useMarket();
-  const [tab, setTab] = useState<Tab>("gainers");
+  const [view, setView] = useState<View>("move");
   const { data, dataUpdatedAt, isError, refetch } = useQuery({
     queryKey: ["movers", market],
     queryFn: () => api.movers(market),
   });
+  const { data: study } = useQuery({
+    queryKey: ["study"],
+    queryFn: () => api.study(),
+    staleTime: 60 * 60_000,
+  });
 
-  const source: any[] =
-    tab === "gainers"
-      ? (data?.gainers ?? [])
-      : tab === "losers"
-        ? (data?.losers ?? [])
-        : (data?.most_active ?? []);
-  const rows = source.slice(0, ROWS);
-  const scaleMax = Math.max(
-    0,
-    ...rows.map((q) => (tab === "volume" ? volRatioOf(q) : Math.abs(q.change_pct ?? 0))),
-  );
+  const active: any[] = data?.most_active ?? [];
+  const half = Math.min(ROWS, Math.ceil(active.length / 2));
+  const tables =
+    view === "move"
+      ? [
+          { title: "Rising", rows: (data?.gainers ?? []).slice(0, ROWS) },
+          { title: "Falling", rows: (data?.losers ?? []).slice(0, ROWS) },
+        ]
+      : [
+          { title: "Most traded", rows: active.slice(0, half) },
+          { title: "Next most traded", rows: active.slice(half, half * 2) },
+        ];
 
   return (
     <BentoCard
       error={isError && !data}
       onRetry={() => refetch()}
       updatedAt={dataUpdatedAt}
-      span="col-span-12 lg:col-span-4"
-      title="Market Movers"
+      title="Market movers"
       action={
-        <div
-          role="tablist"
-          aria-label="Movers view"
-          className="flex rounded-lg bg-white/5 p-0.5 text-[11px]"
-        >
-          {TABS.map((t) => (
+        <div role="radiogroup" aria-label="Movers view" className="flex gap-1">
+          {VIEWS.map((v) => (
             <button
-              key={t.id}
-              role="tab"
-              aria-selected={tab === t.id}
-              onClick={() => setTab(t.id)}
+              key={v.id}
+              role="radio"
+              aria-checked={view === v.id}
+              onClick={() => setView(v.id)}
               className={cn(
-                "rounded-md px-2 py-1 transition",
-                tab === t.id ? "bg-white/10 text-ink-100" : "text-ink-500 hover:text-ink-300",
+                "border-b-2 px-2 py-0.5 text-[13px]",
+                view === v.id
+                  ? "border-clay-400 font-semibold text-ink-50"
+                  : "border-transparent text-ink-400 hover:text-ink-100",
               )}
             >
-              {t.label}
+              {v.label}
             </button>
           ))}
         </div>
       }
     >
-      {rows.length === 0 ? (
-        <p className="flex flex-1 items-center justify-center py-6 text-xs text-ink-500">
-          No data yet.
-        </p>
+      {!data ? (
+        <p className="py-6 text-center text-sm text-ink-400">Loading today&apos;s moves...</p>
       ) : (
-        <>
-          {/* justify-between spreads rows over the available height */}
-          <ul role="tabpanel" className="flex flex-1 flex-col justify-between gap-0.5">
-            {rows.map((q, i) => (
-              <Row key={`${tab}-${q.symbol}`} q={q} index={i} tab={tab} scaleMax={scaleMax} />
-            ))}
-          </ul>
-          <Summary tab={tab} rows={rows} />
-        </>
+        <div className="grid gap-x-10 gap-y-5 md:grid-cols-2">
+          {tables.map((t) => (
+            <MoversTable key={t.title} {...t} paths={study?.weekly?.paths} />
+          ))}
+        </div>
       )}
     </BentoCard>
   );

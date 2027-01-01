@@ -81,10 +81,10 @@ export function Forest({ t }: { t: LinkTests }) {
           ))}
           <text x={0} y={head - 8} fontSize={11} fill={C.axis}>
             By Indian sector: <tspan fill={C.IN}>ten years</tspan>,{" "}
-            <tspan fill="#f5eef0">past year</tspan>
+            <tspan fill="#f7e6d2">past year</tspan>
           </text>
           {rows.map((r, i) => {
-            const c = r.a.lo > 0 ? C.IN : "#a9969b",
+            const c = r.a.lo > 0 ? C.IN : "#d0a98a",
               yy = y(i);
             return (
               <g key={r.label + i}>
@@ -92,7 +92,7 @@ export function Forest({ t }: { t: LinkTests }) {
                   x={0}
                   y={yy + 4}
                   fontSize={r.strong ? 13 : 12}
-                  fill={r.strong ? "#f5eef0" : "#c9b8bd"}
+                  fill={r.strong ? "#f7e6d2" : "#e6c6a8"}
                 >
                   {r.label}
                   {r.sub && w >= 560 && (
@@ -125,11 +125,11 @@ export function Forest({ t }: { t: LinkTests }) {
                       x2={X(r.b.hi)}
                       y1={yy + 6}
                       y2={yy + 6}
-                      stroke="#f5eef0"
+                      stroke="#f7e6d2"
                       strokeOpacity={0.35}
                       strokeWidth={1.5}
                     />
-                    <circle cx={X(r.b.corr)} cy={yy + 6} r={2.5} fill="#f5eef0" />
+                    <circle cx={X(r.b.corr)} cy={yy + 6} r={2.5} fill="#f7e6d2" />
                   </>
                 )}
                 <text
@@ -137,7 +137,7 @@ export function Forest({ t }: { t: LinkTests }) {
                   y={yy + 4}
                   textAnchor="end"
                   fontSize={12}
-                  fill="#e0d3d7"
+                  fill="#f0dcc6"
                   className="font-mono"
                 >
                   {r.a.corr.toFixed(2)}
@@ -239,13 +239,13 @@ export function DaySplit({ gap, rest }: { gap: number; rest: number }) {
       role="img"
       aria-label={`Correlation with the opening gap ${gap}, with the rest of the day ${rest}`}
     >
-      <div className="border-l-2 pl-3 pr-2" style={{ borderColor: C.IN }}>
+      <div className="pr-2">
         <p className="font-mono text-3xl font-semibold" style={{ color: C.IN }}>
           {gap.toFixed(2)}
         </p>
         <p className="mt-1 text-ink-400">overnight, until the 9:15 open</p>
       </div>
-      <div className="border-l-2 border-white/25 pl-3">
+      <div className="">
         <p className="font-mono text-3xl font-semibold text-ink-400">{rest.toFixed(2)}</p>
         <p className="mt-1 text-ink-400">the six hours after it, until the close</p>
       </div>

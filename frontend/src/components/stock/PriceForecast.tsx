@@ -38,7 +38,7 @@ export function PriceForecast({ symbol }: { symbol: string }) {
         <div className="flex items-center gap-3">
           <button
             onClick={() => setEnabled(true)}
-            className="flex items-center gap-2 rounded-xl border border-crimson-500/20 bg-crimson-600/5 px-5 py-3 text-sm font-medium text-crimson-300 transition hover:bg-crimson-600/10"
+            className="flex items-center gap-2 rounded-xl border border-crimson-500/20 bg-crimson-600/5 px-5 py-3 text-sm font-medium text-crimson-300 transition hover:bg-clay-600/10"
           >
             <Brain size={18} /> Generate Forecast
           </button>
@@ -48,7 +48,7 @@ export function PriceForecast({ symbol }: { symbol: string }) {
                 key={d}
                 onClick={() => setDays(d)}
                 className={cn(
-                  "rounded-md px-2 py-1 text-[10px] transition",
+                  "rounded-md px-2 py-1 text-[11px] transition",
                   d === days
                     ? "bg-crimson-600/20 text-crimson-400"
                     : "text-ink-500 hover:text-ink-300",
@@ -67,7 +67,7 @@ export function PriceForecast({ symbol }: { symbol: string }) {
     return (
       <BentoCard span="col-span-12" title="ML Price Forecast">
         <div className="flex items-center gap-3 py-6">
-          <Loader2 size={20} className="animate-spin text-crimson-400" />
+          <Loader2 size={20} className="animate-spin text-clay-400" />
           <span className="text-sm text-ink-300">Computing {days}-day forecast…</span>
         </div>
       </BentoCard>
@@ -77,7 +77,7 @@ export function PriceForecast({ symbol }: { symbol: string }) {
   if (!data || data.error) return null;
 
   const tooltipStyle = {
-    background: "rgba(10,5,6,0.95)",
+    background: "rgba(23,12,8,0.95)",
     border: "1px solid rgba(255,255,255,0.1)",
     borderRadius: 12,
     fontSize: 11,
@@ -86,7 +86,7 @@ export function PriceForecast({ symbol }: { symbol: string }) {
   return (
     <BentoCard
       span="col-span-12"
-      title={`ML Price Forecast — ${days} Day`}
+      title={`Price forecast, next ${days} days`}
       subtitle={data.method}
       action={
         <div className="flex gap-1">
@@ -97,7 +97,7 @@ export function PriceForecast({ symbol }: { symbol: string }) {
                 setDays(d);
               }}
               className={cn(
-                "rounded-md px-2 py-0.5 text-[10px] transition",
+                "rounded-md px-2 py-0.5 text-[11px] transition",
                 d === days
                   ? "bg-crimson-600/20 text-crimson-400"
                   : "text-ink-500 hover:text-ink-300",
@@ -133,8 +133,8 @@ export function PriceForecast({ symbol }: { symbol: string }) {
       <ResponsiveContainer width="100%" height={300}>
         <ComposedChart data={data.chart_data}>
           <CartesianGrid stroke="rgba(255,255,255,0.03)" vertical={false} />
-          <XAxis dataKey="t" tick={{ fill: "#8a7479", fontSize: 9 }} />
-          <YAxis domain={["auto", "auto"]} tick={{ fill: "#8a7479", fontSize: 9 }} width={55} />
+          <XAxis dataKey="t" tick={{ fill: "#d0a98a", fontSize: 11 }} />
+          <YAxis domain={["auto", "auto"]} tick={{ fill: "#d0a98a", fontSize: 11 }} width={55} />
           <Tooltip contentStyle={tooltipStyle} />
           <ReferenceLine
             y={data.current_price}
@@ -148,10 +148,10 @@ export function PriceForecast({ symbol }: { symbol: string }) {
           <Area dataKey="upper_80" stroke="none" fill="rgba(139,92,246,0.12)" />
           <Area dataKey="lower_80" stroke="none" fill="none" />
           {/* Lines */}
-          <Line dataKey="actual" stroke="#ff3b5c" strokeWidth={1.5} dot={false} name="Actual" />
+          <Line dataKey="actual" stroke="#ff7a59" strokeWidth={1.5} dot={false} name="Actual" />
           <Line
             dataKey="forecast"
-            stroke="#8b5cf6"
+            stroke="#d9a0c4"
             strokeWidth={2}
             dot={false}
             strokeDasharray="6 3"
@@ -174,21 +174,21 @@ export function PriceForecast({ symbol }: { symbol: string }) {
         </ComposedChart>
       </ResponsiveContainer>
 
-      <div className="mt-2 flex gap-4 text-[10px]">
+      <div className="mt-2 flex gap-4 text-[11px]">
         <span className="flex items-center gap-1">
-          <span className="h-0.5 w-3 bg-[#ff3b5c]" /> Historical
+          <span className="h-0.5 w-3 bg-[#ff7a59]" /> Historical
         </span>
         <span className="flex items-center gap-1">
-          <span className="h-0.5 w-3 bg-[#8b5cf6]" style={{ borderBottom: "2px dashed" }} />{" "}
+          <span className="h-0.5 w-3 bg-[#d9a0c4]" style={{ borderBottom: "2px dashed" }} />{" "}
           Forecast
         </span>
         <span className="flex items-center gap-1 text-ink-500">
-          <span className="h-2 w-3 rounded-sm bg-purple-500/20" /> 80%/95% CI
+          <span className="h-2 w-3 rounded-sm bg-plum-500/20" /> 80%/95% CI
         </span>
       </div>
 
       {/* Disclaimer */}
-      <p className="mt-2 rounded-lg bg-amber-500/5 border border-amber-500/10 px-3 py-1.5 text-[10px] text-amber-400/80">
+      <p className="mt-2 rounded-lg bg-amber-500/5 border border-amber-500/10 px-3 py-1.5 text-[11px] text-amber-400/80">
         {data.disclaimer}
       </p>
     </BentoCard>
@@ -198,7 +198,7 @@ export function PriceForecast({ symbol }: { symbol: string }) {
 function Metric({ label, value, color }: { label: string; value: string; color?: boolean }) {
   return (
     <div className="rounded-lg border border-white/5 bg-black/20 px-2.5 py-1.5 text-center">
-      <p className="text-[9px] uppercase tracking-wider text-ink-500">{label}</p>
+      <p className="text-[11px] text-ink-500">{label}</p>
       <p
         className={cn(
           "font-mono text-sm font-semibold",

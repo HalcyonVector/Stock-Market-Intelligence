@@ -176,7 +176,7 @@ export function SavedGoals({ cur }: { cur: string }) {
                     )}
                   </p>
                   <div className="flex items-center gap-1">
-                    <span className="text-[10px] text-ink-500">Saved:</span>
+                    <span className="text-[11px] text-ink-500">Saved:</span>
                     <input
                       type="number"
                       value={g.saved}

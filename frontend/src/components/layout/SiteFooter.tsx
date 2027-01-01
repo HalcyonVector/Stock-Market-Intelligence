@@ -33,7 +33,7 @@ function Ext({
       title={title}
       target="_blank"
       rel="noopener noreferrer"
-      className="text-ink-300 underline-offset-2 hover:text-crimson-300 hover:underline"
+      className="text-ink-300 underline-offset-2 hover:text-clay-300 hover:underline"
     >
       {children}
     </a>
@@ -44,7 +44,7 @@ function Ext({
  *  The methods and papers behind the numbers are on the Market Study page. */
 export function SiteFooter() {
   return (
-    <footer className="border-t border-white/5 px-4 py-3 text-center text-[11px] leading-relaxed text-ink-500 sm:px-6">
+    <footer className="border-t border-base-700 bg-base-950 px-4 py-3 text-xs leading-relaxed text-ink-400 sm:px-5">
       <p>
         US and Indian stocks studied side by side. Educational only, not advice; prices are delayed.
         Data:{" "}
@@ -59,10 +59,9 @@ export function SiteFooter() {
         .
       </p>
       <p>
-        Built by <strong className="text-ink-200">Sagnik</strong> ·{" "}
-        <Ext href="https://github.com/HalcyonVector">GitHub @HalcyonVector</Ext> ·{" "}
-        <Ext href={REPO}>Repository</Ext> ·{" "}
-        <Ext href={`${REPO}/blob/main/LICENSE`}>MIT License</Ext>
+        Built by <strong className="text-ink-200">Sagnik</strong>,{" "}
+        <Ext href="https://github.com/HalcyonVector">GitHub @HalcyonVector</Ext>,{" "}
+        <Ext href={REPO}>Repository</Ext>, <Ext href={`${REPO}/blob/main/LICENSE`}>MIT License</Ext>
       </p>
     </footer>
   );

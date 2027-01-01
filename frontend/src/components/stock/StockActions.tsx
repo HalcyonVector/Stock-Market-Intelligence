@@ -8,7 +8,7 @@ import { toast } from "@/components/ui/Toaster";
 import { cn } from "@/lib/utils";
 
 const btn =
-  "flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-ink-200 transition hover:border-crimson-500/30 hover:bg-white/10";
+  "flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-ink-200 transition hover:border-clay-500/30 hover:bg-white/10";
 
 function AddToWatchlist({ symbol }: { symbol: string }) {
   const qc = useQueryClient();

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Eye, Plus, Trash2, X, Loader2 } from "lucide-react";
+import { Plus, Trash2, X, Loader2 } from "lucide-react";
 import { api } from "@/lib/api";
 import { BentoCard } from "@/components/ui/BentoCard";
 import { cn, counted, pct, changeColor, money } from "@/lib/utils";
@@ -69,9 +69,7 @@ export default function WatchlistsPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
-          <Eye size={24} className="text-crimson-400" /> Watchlists
-        </h1>
+        <h1 className="text-2xl font-bold text-ink-50">Watchlists</h1>
         <p className="text-sm text-ink-500">Track stocks across custom lists with live quotes</p>
       </div>
 
@@ -85,12 +83,12 @@ export default function WatchlistsPage() {
               if (e.key === "Enter" && newName.trim()) createMut.mutate();
             }}
             placeholder="Watchlist name (e.g. Tech Picks, Dividend Kings)"
-            className="flex-1 rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-sm outline-none placeholder:text-ink-500 focus:border-crimson-500/40"
+            className="flex-1 rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-sm outline-none placeholder:text-ink-500 focus:border-clay-500/40"
           />
           <button
             onClick={() => createMut.mutate()}
             disabled={!newName.trim()}
-            className="flex items-center gap-1 rounded-lg bg-crimson-600 px-4 py-2 text-sm font-medium text-white hover:bg-crimson-500 transition disabled:opacity-30"
+            className="flex items-center gap-1 rounded-lg bg-clay-600 px-4 py-2 text-sm font-medium text-white hover:bg-clay-500 transition disabled:opacity-30"
           >
             <Plus size={14} /> Create
           </button>
@@ -99,7 +97,7 @@ export default function WatchlistsPage() {
 
       {isLoading && (
         <div className="flex h-40 items-center justify-center">
-          <Loader2 className="animate-spin text-crimson-400" />
+          <Loader2 className="animate-spin text-clay-400" />
         </div>
       )}
 
@@ -117,7 +115,7 @@ export default function WatchlistsPage() {
             <div
               key={wl.id}
               className={cn(
-                "rounded-2xl border bg-white/[0.02] backdrop-blur-xl transition",
+                "rounded-2xl border bg-white/[0.02] transition",
                 isExpanded
                   ? "border-crimson-500/30 col-span-full"
                   : "border-white/5 hover:border-white/10",
@@ -141,7 +139,7 @@ export default function WatchlistsPage() {
                   </button>
                   <button
                     onClick={() => deleteMut.mutate(wl.id)}
-                    className="text-ink-500 hover:text-crimson-400 transition"
+                    className="text-ink-500 hover:text-clay-400 transition"
                   >
                     <Trash2 size={14} />
                   </button>
@@ -179,7 +177,7 @@ export default function WatchlistsPage() {
                         }
                       }}
                       placeholder="Add ticker (AAPL, RELIANCE, or IRCTC.NS for other NSE stocks)"
-                      className="flex-1 rounded-lg border border-white/10 bg-black/20 px-3 py-1.5 text-sm outline-none placeholder:text-ink-500 focus:border-crimson-500/40"
+                      className="flex-1 rounded-lg border border-white/10 bg-black/20 px-3 py-1.5 text-sm outline-none placeholder:text-ink-500 focus:border-clay-500/40"
                     />
                     <button
                       onClick={() => addMut.mutate({ id: wl.id, sym: addSymbol[wl.id] ?? "" })}
@@ -218,7 +216,7 @@ export default function WatchlistsPage() {
                                 <td className="py-2">
                                   <Link
                                     href={`/stock/${item.symbol}`}
-                                    className="font-mono font-medium text-ink-100 hover:text-crimson-300 transition"
+                                    className="font-mono font-medium text-ink-100 hover:text-clay-300 transition"
                                   >
                                     {item.symbol}
                                   </Link>
@@ -253,7 +251,7 @@ export default function WatchlistsPage() {
                                     onClick={() =>
                                       removeMut.mutate({ id: wl.id, sym: item.symbol })
                                     }
-                                    className="text-ink-500 hover:text-crimson-400 transition"
+                                    className="text-ink-500 hover:text-clay-400 transition"
                                   >
                                     <X size={12} />
                                   </button>

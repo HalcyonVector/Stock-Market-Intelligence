@@ -157,7 +157,7 @@ export function FundTransactions() {
         />
         <button
           onClick={() => fileRef.current?.click()}
-          className="flex items-center justify-center gap-1.5 rounded-lg bg-crimson-600 px-3 py-2 text-xs font-medium text-white hover:bg-crimson-500"
+          className="flex items-center justify-center gap-1.5 rounded-lg bg-clay-600 px-3 py-2 text-xs font-medium text-white hover:bg-clay-500"
         >
           <FileUp size={14} /> Choose a CSV file
         </button>
@@ -186,7 +186,7 @@ export function FundTransactions() {
       {funds.length > 0 && (
         <div className="mt-4 space-y-3">
           {source === "sample" && (
-            <p className="text-[11px] text-sky-300">
+            <p className="text-[11px] text-tide-300">
               Sample: ₹5,000 a month into two real funds for three years at each month&apos;s actual
               NAV, with a quarter of one fund sold a year ago.
             </p>
@@ -268,7 +268,7 @@ export function FundTransactions() {
 function Tile({ label, value, accent }: { label: string; value: string; accent?: "up" | "down" }) {
   return (
     <div className="rounded-xl bg-white/5 px-3 py-2">
-      <p className="text-[10px] uppercase tracking-wide text-ink-500">{label}</p>
+      <p className="text-[11px] text-ink-500">{label}</p>
       <p
         className={cn(
           "font-mono text-lg font-semibold",

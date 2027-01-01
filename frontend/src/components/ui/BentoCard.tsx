@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
 import { AlertCircle, RotateCw } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -21,7 +20,7 @@ function Freshness({ at }: { at: number }) {
   }, []);
   return (
     <span
-      className="whitespace-nowrap text-[10px] text-ink-500"
+      className="whitespace-nowrap text-[11px] text-ink-500"
       title={`Fetched ${new Date(at).toLocaleTimeString()}. Free market data is delayed ~15 min.`}
     >
       {ago(at, now)}
@@ -81,36 +80,30 @@ export function BentoCard({
 }) {
   const showFresh = !!updatedAt;
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: "easeOut" }}
-      className={cn("glass glass-hover flex min-w-0 flex-col p-4 sm:p-5", span, className)}
-    >
+    <section className={cn("glass flex min-w-0 flex-col p-4 sm:p-5", span, className)}>
       {(title || action || showFresh) && (
-        <div className="mb-4 flex items-start justify-between gap-2">
+        <div className="mb-3 flex items-start justify-between gap-2">
           <div className="min-w-0">
             {title && (
-              <h3 className="flex items-center gap-1.5 text-sm font-semibold tracking-tight">
+              <h3 className="flex items-center gap-1.5 text-base font-bold text-ink-50">
                 {icon}
                 {title}
               </h3>
             )}
-            {subtitle && <p className="text-xs text-ink-500">{subtitle}</p>}
-            {showFresh && !action && <Freshness at={updatedAt!} />}
+            {subtitle && <p className="text-xs text-ink-400">{subtitle}</p>}
           </div>
-          {action ? (
-            <div className="flex shrink-0 flex-col items-end gap-1">
-              {action}
+          {(action || showFresh) && (
+            <div className="flex shrink-0 items-center gap-3">
               {showFresh && <Freshness at={updatedAt!} />}
+              {action}
             </div>
-          ) : null}
+          )}
         </div>
       )}
       {/* flex-1 lets card content fill the row height instead of leaving a gap or overflowing */}
       <div className="flex min-h-0 flex-1 flex-col">
         {error ? <CardError onRetry={onRetry} /> : children}
       </div>
-    </motion.section>
+    </section>
   );
 }

@@ -80,7 +80,7 @@ export function DeviceSyncDialog({ open, onClose }: { open: boolean; onClose: ()
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-start justify-center bg-black/60 px-4 pt-24 backdrop-blur-sm"
+      className="fixed inset-0 z-[80] flex items-start justify-center bg-black/60 px-4 pt-24"
       onClick={onClose}
     >
       <div
@@ -156,7 +156,7 @@ export function DeviceSyncDialog({ open, onClose }: { open: boolean; onClose: ()
             <button
               onClick={makeCode}
               disabled={busy}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-crimson-600 py-2 text-sm font-medium text-white hover:bg-crimson-500 disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-clay-600 py-2 text-sm font-medium text-white hover:bg-clay-500 disabled:opacity-50"
             >
               {busy && <Loader2 size={14} className="animate-spin" />}{" "}
               {code ? "Make a new code" : "Make a code"}
@@ -172,7 +172,7 @@ export function DeviceSyncDialog({ open, onClose }: { open: boolean; onClose: ()
               placeholder="ABCD-1234"
               aria-label="Code from your other device"
               autoFocus
-              className="w-full rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-center font-mono text-lg tracking-widest outline-none focus:border-crimson-500/40"
+              className="w-full rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-center font-mono text-lg tracking-widest outline-none focus:border-clay-500/40"
             />
             <p className="text-[11px] text-ink-500">
               This device will switch to the other device&apos;s data. Anything you saved on this
@@ -181,7 +181,7 @@ export function DeviceSyncDialog({ open, onClose }: { open: boolean; onClose: ()
             <button
               onClick={redeem}
               disabled={busy || input.replace(/[^A-Z0-9]/g, "").length !== 8}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-crimson-600 py-2 text-sm font-medium text-white hover:bg-crimson-500 disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-clay-600 py-2 text-sm font-medium text-white hover:bg-clay-500 disabled:opacity-50"
             >
               {busy && <Loader2 size={14} className="animate-spin" />} Link this device
             </button>

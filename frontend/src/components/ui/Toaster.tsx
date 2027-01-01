@@ -39,7 +39,7 @@ const TONE: Record<Tone, string> = {
   info: "border-white/10",
   success: "border-emerald-500/40",
   warn: "border-amber-500/40",
-  error: "border-crimson-500/50",
+  error: "border-clay-500/50",
 };
 
 export function Toaster() {
@@ -72,7 +72,7 @@ export function Toaster() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, x: 40 }}
               className={cn(
-                "pointer-events-auto flex items-start gap-3 rounded-xl border bg-base-950/95 p-3 shadow-xl backdrop-blur",
+                "pointer-events-auto flex items-start gap-3 rounded-xl border bg-base-950/95 p-3 shadow-xl",
                 TONE[t.tone],
               )}
             >

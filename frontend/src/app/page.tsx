@@ -41,13 +41,9 @@ export default function Home() {
           <motion.div
             key="landing"
             initial={{ opacity: 1 }}
-            exit={{ opacity: 0, scale: 0.95, filter: "blur(10px)" }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 z-[100] overflow-y-auto"
-            style={{
-              background:
-                "linear-gradient(180deg, #3d1018 0%, #2a0d12 15%, #1a0a0e 35%, #120709 55%, #0a0506 80%, #060304 100%)",
-            }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-0 z-[100] overflow-y-auto overscroll-contain"
           >
             <LandingPage onEnter={handleEnter} />
           </motion.div>

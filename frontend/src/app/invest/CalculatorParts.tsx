@@ -14,13 +14,13 @@ export function MiniCard({
 }) {
   const colorMap: Record<string, string> = {
     emerald: "text-emerald-400",
-    blue: "text-blue-400",
+    blue: "text-tide-400",
     green: "text-green-400",
     amber: "text-amber-400",
   };
   return (
     <div className="rounded-xl bg-white/5 border border-white/10 p-3 text-center">
-      <p className="text-[10px] text-ink-500">{label}</p>
+      <p className="text-[11px] text-ink-500">{label}</p>
       <p className={cn("mt-1 text-lg font-bold", colorMap[accent] || "text-ink-200")}>{value}</p>
     </div>
   );

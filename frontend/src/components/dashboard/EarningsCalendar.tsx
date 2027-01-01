@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { Calendar } from "lucide-react";
 import { api } from "@/lib/api";
 import { BentoCard } from "@/components/ui/BentoCard";
 import { cn } from "@/lib/utils";
@@ -31,8 +30,7 @@ export function EarningsCalendar() {
       updatedAt={dataUpdatedAt}
       span="col-span-12 lg:col-span-4"
       title="Upcoming Earnings"
-      subtitle="Next 45 days · US and NSE · synced daily"
-      icon={<Calendar size={14} className="text-amber-400" />}
+      subtitle="Next 45 days, US and NSE, synced daily"
     >
       {isLoading ? (
         <div className="space-y-2">
@@ -60,22 +58,22 @@ export function EarningsCalendar() {
                   {/* Left: Symbol + Name */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-ink-100 group-hover:text-crimson-400 transition-colors">
+                      <span className="font-mono text-xs font-bold text-ink-100 group-hover:text-clay-400 transition-colors">
                         {e.symbol}
                       </span>
-                      <span className="text-[10px] text-ink-500 truncate max-w-[90px]">
+                      <span className="text-[11px] text-ink-500 truncate max-w-[90px]">
                         {e.name}
                       </span>
                     </div>
                     {/* EPS estimate + range */}
                     {e.eps_estimate != null && (
                       <div className="mt-0.5 flex items-center gap-1">
-                        <span className="text-[10px] font-mono text-ink-300">
+                        <span className="text-[11px] font-mono text-ink-300">
                           EPS est. {e.currency === "INR" ? "₹" : "$"}
                           {e.eps_estimate?.toFixed(2)}
                         </span>
                         {e.eps_low != null && e.eps_high != null && (
-                          <span className="text-[9px] text-ink-500">
+                          <span className="text-[11px] text-ink-500">
                             ({e.eps_low?.toFixed(2)}–{e.eps_high?.toFixed(2)})
                           </span>
                         )}
@@ -85,7 +83,7 @@ export function EarningsCalendar() {
                     {surprise !== null && (
                       <span
                         className={cn(
-                          "inline-block mt-0.5 rounded-full px-1.5 py-px text-[9px] font-mono font-medium",
+                          "inline-block mt-0.5 rounded-full px-1.5 py-px text-[11px] font-mono font-medium",
                           surprise >= 0
                             ? "bg-emerald-500/10 text-emerald-400"
                             : "bg-crimson-600/10 text-crimson-400",

@@ -61,19 +61,19 @@ running before you start the app.
 ## Part 3 — Using the app (what each screen does)
 
 ### The home dashboard
-A grid of "cards", each answering a question:
+Index charts, your watchlist and a market map come first. Below them are cards, each answering a question:
 
 | Card | What it tells you |
 |------|-------------------|
-| **AI Market Briefing** | A short written summary of what's happening today |
-| **Opportunity Radar** | A ranked list of stocks the app finds interesting, with a score |
-| **Unusual Activity Feed** | Live ticker of big moves as they happen (the green "live" dot means it's connected) |
-| **Live Market Movers** | Biggest gainers and losers right now |
-| **Sector Rotation** | Which industries (IT, Energy, Pharma…) are heating up or cooling down |
+| **The market in words** | A short written summary of what's happening today |
+| **Highest scores** | A ranked list of stocks the app finds interesting, with a score |
+| **Unusual activity** | Live ticker of big moves as they happen (it says "Live" when connected) |
+| **Market movers** | Biggest gainers and losers right now |
+| **Sectors today** | Which industries (IT, Energy, Pharma…) are heating up or cooling down |
 | **Retail Sentiment** | What stocks people are talking about online and the mood |
 
 ### Searching for a stock
-- Click **"Search markets"** at the top right (or press **Ctrl/Cmd + K**).
+- Click **"Search"** at the top right (or press **Ctrl/Cmd + K**).
 - Type a ticker like `AAPL` (Apple) or `NVDA` (Nvidia) and pick it.
 
 ### The stock page — the main feature

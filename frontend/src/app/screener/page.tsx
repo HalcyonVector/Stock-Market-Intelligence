@@ -116,9 +116,7 @@ function FilterInput({
 }) {
   return (
     <div>
-      <label className="block text-[10px] uppercase tracking-wider text-ink-500 mb-1">
-        {label}
-      </label>
+      <label className="block text-[11px] text-ink-500 mb-1">{label}</label>
       <input
         aria-label={label}
         type="number"
@@ -126,7 +124,7 @@ function FilterInput({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full rounded-lg border border-white/10 bg-black/20 px-2.5 py-1.5 text-xs outline-none placeholder:text-ink-600 focus:border-crimson-500/40 font-mono"
+        className="w-full rounded-lg border border-white/10 bg-black/20 px-2.5 py-1.5 text-xs outline-none placeholder:text-ink-600 focus:border-clay-500/40 font-mono"
       />
     </div>
   );
@@ -134,7 +132,7 @@ function FilterInput({
 
 export default function ScreenerPage() {
   const [filters, setFilters] = useState<Filters>(EMPTY);
-  const [activeFilters, setActiveFilters] = useState<Record<string, any> | null>(null);
+  const [activeFilters, setActiveFilters] = useState<Record<string, any> | null>({});
 
   const market = useMarket();
   const { data, isPending, isFetching, isError, refetch } = useQuery<Result>({
@@ -163,9 +161,7 @@ export default function ScreenerPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
-          <Filter size={24} className="text-crimson-400" /> Stock Screener
-        </h1>
+        <h1 className="text-2xl font-bold text-ink-50">Stock Screener</h1>
         <p className="text-sm text-ink-500">
           Filter 198 US and Indian stocks by price move, momentum, volume, valuation and size
         </p>
@@ -177,7 +173,7 @@ export default function ScreenerPage() {
           <button
             key={p.label}
             onClick={() => applyPreset(p.filters)}
-            className="rounded-lg border border-white/5 bg-black/20 px-3 py-1.5 text-xs text-ink-300 transition hover:border-crimson-500/20 hover:bg-white/[0.03]"
+            className="rounded-lg border border-white/5 bg-black/20 px-3 py-1.5 text-xs text-ink-300 transition hover:border-clay-500/20 hover:bg-white/[0.03]"
           >
             {p.label}
           </button>
@@ -242,14 +238,12 @@ export default function ScreenerPage() {
             placeholder="3000"
           />
           <div>
-            <label className="block text-[10px] uppercase tracking-wider text-ink-500 mb-1">
-              Sector
-            </label>
+            <label className="block text-[11px] text-ink-500 mb-1">Sector</label>
             <select
               aria-label="Sector"
               value={filters.sector}
               onChange={(e) => set("sector")(e.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-black/20 px-2.5 py-1.5 text-xs outline-none focus:border-crimson-500/40"
+              className="w-full rounded-lg border border-white/10 bg-black/20 px-2.5 py-1.5 text-xs outline-none focus:border-clay-500/40"
             >
               {SECTORS.map((s) => (
                 <option key={s} value={s}>
@@ -263,7 +257,7 @@ export default function ScreenerPage() {
           <button
             onClick={run}
             disabled={activeFilters !== null && isFetching}
-            className="flex items-center gap-1 rounded-lg bg-crimson-600 px-4 py-2 text-sm font-medium text-white hover:bg-crimson-500 transition disabled:opacity-50"
+            className="flex items-center gap-1 rounded-lg bg-clay-600 px-4 py-2 text-sm font-medium text-white hover:bg-clay-500 transition disabled:opacity-50"
           >
             {activeFilters !== null && isFetching ? (
               <Loader2 size={14} className="animate-spin" />
@@ -361,7 +355,7 @@ export default function ScreenerPage() {
                       <td className="py-2 pr-3">
                         <Link
                           href={`/stock/${encodeURIComponent(r.symbol)}`}
-                          className="font-mono font-medium text-ink-100 hover:text-crimson-300 transition"
+                          className="font-mono font-medium text-ink-100 hover:text-clay-300 transition"
                         >
                           {r.symbol}
                         </Link>
@@ -378,7 +372,7 @@ export default function ScreenerPage() {
                       <td className={cn("py-2 text-right font-mono", changeColor(r.change_pct))}>
                         {pct(r.change_pct)}
                         {r.close_date && (
-                          <span className="block font-sans text-[10px] text-ink-500">
+                          <span className="block font-sans text-[11px] text-ink-500">
                             on{" "}
                             {new Date(`${r.close_date}T00:00`).toLocaleDateString([], {
                               day: "numeric",
@@ -427,7 +421,7 @@ export default function ScreenerPage() {
       {activeFilters === null && (
         <div className="flex h-40 items-center justify-center rounded-2xl border border-dashed border-white/10">
           <p className="text-sm text-ink-500">
-            Set filters above and click <span className="text-crimson-400">Screen</span>, or pick a
+            Set filters above and click <span className="text-clay-400">Screen</span>, or pick a
             preset
           </p>
         </div>

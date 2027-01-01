@@ -46,7 +46,7 @@ export function PriceChart({ symbol, currency }: { symbol: string; currency?: st
   if (isLoading) {
     return (
       <div className="flex h-[260px] items-center justify-center gap-2 text-xs text-ink-500">
-        <Loader2 size={16} className="animate-spin text-crimson-400" />
+        <Loader2 size={16} className="animate-spin text-clay-400" />
         Loading price data…
       </div>
     );
@@ -77,7 +77,7 @@ export function PriceChart({ symbol, currency }: { symbol: string; currency?: st
               key={tf.label}
               onClick={() => setTimeframe(i)}
               className={cn(
-                "rounded-md px-2 py-0.5 text-[10px] font-medium transition",
+                "rounded-md px-2 py-0.5 text-[11px] font-medium transition",
                 i === timeframe
                   ? "bg-crimson-600/20 text-crimson-400 border border-crimson-500/20"
                   : "text-ink-500 hover:text-ink-300 hover:bg-white/5",
@@ -105,12 +105,12 @@ export function PriceChart({ symbol, currency }: { symbol: string; currency?: st
             <linearGradient id={`grad-${symbol}`} x1="0" y1="0" x2="0" y2="1">
               <stop
                 offset="0%"
-                stopColor={changePct >= 0 ? "#10b981" : "#e11d3a"}
+                stopColor={changePct >= 0 ? "#7fdc9b" : "#d6452f"}
                 stopOpacity={0.35}
               />
               <stop
                 offset="100%"
-                stopColor={changePct >= 0 ? "#10b981" : "#e11d3a"}
+                stopColor={changePct >= 0 ? "#7fdc9b" : "#d6452f"}
                 stopOpacity={0}
               />
             </linearGradient>
@@ -119,18 +119,18 @@ export function PriceChart({ symbol, currency }: { symbol: string; currency?: st
           <XAxis
             dataKey="t"
             hide={series.length > 30}
-            tick={{ fill: "#8a7479", fontSize: 10 }}
+            tick={{ fill: "#d0a98a", fontSize: 11 }}
             tickFormatter={(v) => v.slice(5)}
           />
           <YAxis
             domain={[minPrice, maxPrice]}
-            tick={{ fill: "#8a7479", fontSize: 10 }}
+            tick={{ fill: "#d0a98a", fontSize: 11 }}
             tickFormatter={(v) => v.toFixed(0)}
             width={50}
           />
           <Tooltip
             contentStyle={{
-              background: "rgba(10,5,6,0.95)",
+              background: "rgba(23,12,8,0.95)",
               border: "1px solid rgba(255,255,255,0.1)",
               borderRadius: 12,
               fontSize: 12,
@@ -147,7 +147,7 @@ export function PriceChart({ symbol, currency }: { symbol: string; currency?: st
           <Area
             type="monotone"
             dataKey="close"
-            stroke={changePct >= 0 ? "#10b981" : "#ff3b5c"}
+            stroke={changePct >= 0 ? "#7fdc9b" : "#ff7a59"}
             strokeWidth={2}
             fill={`url(#grad-${symbol})`}
           />
@@ -157,7 +157,7 @@ export function PriceChart({ symbol, currency }: { symbol: string; currency?: st
       {/* Volume chart */}
       <ResponsiveContainer width="100%" height={50}>
         <BarChart data={series}>
-          <Bar dataKey="volume" fill="rgba(225,29,58,0.2)" radius={[1, 1, 0, 0]} />
+          <Bar dataKey="volume" fill="rgba(214,69,47,0.2)" radius={[1, 1, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>

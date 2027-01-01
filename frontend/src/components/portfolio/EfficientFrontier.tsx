@@ -29,11 +29,11 @@ interface Props {
 }
 
 function sharpeToColor(s: number): string {
-  if (s >= 2.0) return "#34d399";
-  if (s >= 1.5) return "#6ee7b7";
-  if (s >= 1.0) return "#fbbf24";
-  if (s >= 0.5) return "#ff6b81";
-  return "#ff3b5c";
+  if (s >= 2.0) return "#7fdc9b";
+  if (s >= 1.5) return "#a5ebb8";
+  if (s >= 1.0) return "#ffcf87";
+  if (s >= 0.5) return "#ff9a80";
+  return "#ff7a59";
 }
 
 export function EfficientFrontier({ frontier, strategies }: Props) {
@@ -68,7 +68,7 @@ export function EfficientFrontier({ frontier, strategies }: Props) {
     <BentoCard
       span="col-span-12 lg:col-span-8"
       title="Efficient Frontier"
-      subtitle={`${frontier.cloud.returns.length.toLocaleString()} simulated portfolios · optimizer-traced curve`}
+      subtitle={`${frontier.cloud.returns.length.toLocaleString()} simulated portfolios, optimizer-traced curve`}
     >
       <ResponsiveContainer width="100%" height={380}>
         <ScatterChart margin={{ top: 10, right: 30, bottom: 30, left: 20 }}>
@@ -76,12 +76,12 @@ export function EfficientFrontier({ frontier, strategies }: Props) {
             dataKey="risk"
             type="number"
             name="Risk"
-            tick={{ fill: "#8a7479", fontSize: 10 }}
+            tick={{ fill: "#d0a98a", fontSize: 11 }}
             label={{
               value: "Annualized Volatility (%)",
               position: "bottom",
-              fill: "#8a7479",
-              fontSize: 10,
+              fill: "#d0a98a",
+              fontSize: 11,
               dy: 15,
             }}
           />
@@ -89,13 +89,13 @@ export function EfficientFrontier({ frontier, strategies }: Props) {
             dataKey="ret"
             type="number"
             name="Return"
-            tick={{ fill: "#8a7479", fontSize: 10 }}
+            tick={{ fill: "#d0a98a", fontSize: 11 }}
             label={{
               value: "Annualized Return (%)",
               angle: -90,
               position: "left",
-              fill: "#8a7479",
-              fontSize: 10,
+              fill: "#d0a98a",
+              fontSize: 11,
               dx: -10,
             }}
           />
@@ -103,7 +103,7 @@ export function EfficientFrontier({ frontier, strategies }: Props) {
           <Tooltip
             cursor={{ strokeDasharray: "3 3", stroke: "rgba(255,255,255,0.1)" }}
             contentStyle={{
-              background: "rgba(10,5,6,0.95)",
+              background: "rgba(23,12,8,0.95)",
               border: "1px solid rgba(255,255,255,0.1)",
               borderRadius: 12,
               fontSize: 11,
@@ -125,10 +125,10 @@ export function EfficientFrontier({ frontier, strategies }: Props) {
             data={curve}
             isAnimationActive={false}
             name="Frontier"
-            line={{ stroke: "#ff3b5c", strokeWidth: 2 }}
+            line={{ stroke: "#ff7a59", strokeWidth: 2 }}
           >
             {curve.map((_, i) => (
-              <Cell key={i} fill="#ff3b5c" fillOpacity={0.8} r={2} />
+              <Cell key={i} fill="#ff7a59" fillOpacity={0.8} r={2} />
             ))}
           </Scatter>
           {/* Strategy markers */}

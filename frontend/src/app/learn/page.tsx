@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { BookOpen, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { GLOSSARY } from "@/components/ui/Term";
 
 /* Beginner guide: short lessons that point into the app, plus every term the
@@ -81,9 +81,7 @@ export default function LearnPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-8">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
-          <BookOpen size={24} className="text-crimson-400" /> Learn the Basics
-        </h1>
+        <h1 className="text-2xl font-bold text-ink-50">Learn the Basics</h1>
         <p className="mt-1 text-sm text-ink-500">
           Six short ideas that matter more than any single stock pick, and every term the app uses,
           in plain English.
@@ -103,9 +101,9 @@ export default function LearnPage() {
             <p className="mt-1.5 flex-1 text-sm leading-relaxed text-ink-400">{l.body}</p>
             <Link
               href={l.href}
-              className="mt-3 text-xs font-medium text-crimson-300 hover:text-crimson-200"
+              className="mt-3 text-xs font-medium text-clay-300 hover:text-clay-200"
             >
-              {l.cta} →
+              {l.cta}
             </Link>
           </article>
         ))}

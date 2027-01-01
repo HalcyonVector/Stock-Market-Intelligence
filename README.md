@@ -8,7 +8,7 @@ Built with Python (pandas, NumPy, SciPy, statsmodels), FastAPI, PostgreSQL, Redi
 
 **Live demo:** [stock-market-intelligence-sable.vercel.app](https://stock-market-intelligence-sable.vercel.app)
 
-![Dashboard: AI market briefing generated from the day's movers, a fear and greed gauge built from breadth, momentum and sentiment, ranked movers and an opportunity radar](docs/screenshots/overview.png)
+![Dashboard: S&P 500 and Nifty 50 candlestick charts, one line per stock for all 198 stocks over the past year, a price list of large companies, and a strip comparing the two markets](docs/screenshots/overview.png)
 
 ![Market Study: the past year as one line per stock, US stocks running left and Indian stocks running right from a shared starting point, with each market's median on top](docs/screenshots/market-study.png)
 
@@ -86,7 +86,8 @@ Numbers below are from 18 Dec 2025 to 18 Dec 2026 (260 trading days) unless stat
 - **Search any stock:** any US, NSE or BSE listing, not only the tracked 198; untracked stocks join the daily history sync once someone adds them to a watchlist.
 - **Data provenance on every price:** each quote is tagged live, delayed, end-of-day or sample, and the UI badges anything that is not live.
 - **Global Cues:** last night's S&P 500 move, how often the Nifty 50 followed after US days like it, and the last 12 pairs of sessions side by side.
-- **Adaptive dashboard:** eight cards by default and five more under Customize, where cards can be dragged (or moved with arrow buttons) into any order; whatever combination and order is chosen, cards are packed into balanced rows sized to their content, so nothing is cut off or left mostly empty.
+- **Market desk:** the dashboard opens on S&P 500 and Nifty 50 candlestick charts with their largest daily moves marked, the past year of all 198 stocks, your watchlist, and a map of US stocks by company size.
+- **Adaptive dashboard:** eleven cards by default and two more under Customize, where cards can be dragged (or moved with arrow buttons) into any order; whatever combination and order is chosen, cards are packed into balanced rows sized to their content, so nothing is cut off or left mostly empty.
 - **Context cards:** Wall Street analyst consensus (with monthly upgrades and downgrades), US insider filings classified by SEC transaction code, official US economic release dates with the S&P 500's measured average move on past release days, and sector rotation by momentum, average move and breadth.
 
 ### Stock Research
@@ -122,7 +123,7 @@ Numbers below are from 18 Dec 2025 to 18 Dec 2026 (260 trading days) unless stat
 
 ### UI
 
-Dark "terminal" layout with glass cards, a grouped sidebar, a US / India / Global market switch and `Ctrl-K` search. Installable as an app. Works at phone width, respects reduced-motion settings, shows a retry state instead of loading forever, and explains every metric in a tooltip.
+Dark trading-screen layout with every page in one top menu, a US / India / Global market switch and `Ctrl-K` search. Installable as an app. Works at phone width, respects reduced-motion settings, shows a retry state instead of loading forever, and explains every metric in a tooltip.
 
 ---
 

@@ -10,7 +10,7 @@ export function MarketSwitch({ compact = false }: { compact?: boolean }) {
     <div
       role="radiogroup"
       aria-label="Market"
-      className={cn("flex rounded-lg bg-white/5 p-0.5", compact ? "text-[11px]" : "text-xs")}
+      className={cn("flex", compact ? "text-xs" : "text-[13px]")}
     >
       {MARKETS.map((m) => (
         <button
@@ -20,11 +20,11 @@ export function MarketSwitch({ compact = false }: { compact?: boolean }) {
           title={m.title}
           onClick={() => setMarket(m.id)}
           className={cn(
-            "flex-1 rounded-md transition",
+            "flex-1 whitespace-nowrap border-b-2",
             compact ? "px-2 py-1.5" : "px-2 py-1",
             market === m.id
-              ? "bg-crimson-600/25 text-crimson-300"
-              : "text-ink-400 hover:text-ink-200",
+              ? "border-clay-400 font-semibold text-ink-50"
+              : "border-transparent text-ink-400 hover:text-ink-100",
           )}
         >
           {m.label}

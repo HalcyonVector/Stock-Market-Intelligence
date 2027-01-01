@@ -85,35 +85,35 @@ export function MonteCarloChart({ monteCarlo }: Props) {
     <BentoCard
       span="col-span-12 lg:col-span-8"
       title="Monte Carlo Simulation"
-      subtitle={`${n_sims.toLocaleString()} paths · Student-t(df=${df_fat_tail}) fat-tail innovation · 1Y projection`}
+      subtitle={`${n_sims.toLocaleString()} paths, Student-t(df=${df_fat_tail}) fat-tail innovation, 1Y projection`}
     >
       <ResponsiveContainer width="100%" height={300}>
         <AreaChart data={bandData} margin={{ top: 5, right: 20, bottom: 25, left: 15 }}>
           <defs>
             <linearGradient id="mc90" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#ff3b5c" stopOpacity={0.08} />
-              <stop offset="100%" stopColor="#ff3b5c" stopOpacity={0.02} />
+              <stop offset="0%" stopColor="#ff7a59" stopOpacity={0.08} />
+              <stop offset="100%" stopColor="#ff7a59" stopOpacity={0.02} />
             </linearGradient>
             <linearGradient id="mc50" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#fbbf24" stopOpacity={0.12} />
-              <stop offset="100%" stopColor="#fbbf24" stopOpacity={0.02} />
+              <stop offset="0%" stopColor="#ffcf87" stopOpacity={0.12} />
+              <stop offset="100%" stopColor="#ffcf87" stopOpacity={0.02} />
             </linearGradient>
           </defs>
           <XAxis
             dataKey="day"
-            tick={{ fill: "#8a7479", fontSize: 10 }}
+            tick={{ fill: "#d0a98a", fontSize: 11 }}
             label={{
               value: "Trading Days",
               position: "bottom",
-              fill: "#8a7479",
-              fontSize: 10,
+              fill: "#d0a98a",
+              fontSize: 11,
               dy: 12,
             }}
           />
-          <YAxis tick={{ fill: "#8a7479", fontSize: 10 }} tickFormatter={fmt} width={55} />
+          <YAxis tick={{ fill: "#d0a98a", fontSize: 11 }} tickFormatter={fmt} width={55} />
           <Tooltip
             contentStyle={{
-              background: "rgba(10,5,6,0.95)",
+              background: "rgba(23,12,8,0.95)",
               border: "1px solid rgba(255,255,255,0.1)",
               borderRadius: 12,
               fontSize: 11,
@@ -122,26 +122,26 @@ export function MonteCarloChart({ monteCarlo }: Props) {
           />
           <ReferenceLine
             y={initial}
-            stroke="#4a3b3f"
+            stroke="#573729"
             strokeDasharray="4 4"
-            label={{ value: "Initial", fill: "#4a3b3f", fontSize: 9 }}
+            label={{ value: "Initial", fill: "#573729", fontSize: 11 }}
           />
           {/* 5-95 band */}
           <Area dataKey="p95" stroke="none" fill="url(#mc90)" stackId="outer" />
-          <Area dataKey="p5" stroke="#ff3b5c" strokeWidth={0.5} strokeDasharray="2 2" fill="none" />
+          <Area dataKey="p5" stroke="#ff7a59" strokeWidth={0.5} strokeDasharray="2 2" fill="none" />
           <Area
             dataKey="p95"
-            stroke="#34d399"
+            stroke="#7fdc9b"
             strokeWidth={0.5}
             strokeDasharray="2 2"
             fill="none"
           />
           {/* 25-75 band */}
           <Area dataKey="p75" stroke="none" fill="url(#mc50)" />
-          <Area dataKey="p25" stroke="#ff6b81" strokeWidth={0.5} dot={false} fill="none" />
-          <Area dataKey="p75" stroke="#6ee7b7" strokeWidth={0.5} dot={false} fill="none" />
+          <Area dataKey="p25" stroke="#ff9a80" strokeWidth={0.5} dot={false} fill="none" />
+          <Area dataKey="p75" stroke="#a5ebb8" strokeWidth={0.5} dot={false} fill="none" />
           {/* Median */}
-          <Line type="monotone" dataKey="p50" stroke="#fbbf24" strokeWidth={2} dot={false} />
+          <Line type="monotone" dataKey="p50" stroke="#ffcf87" strokeWidth={2} dot={false} />
         </AreaChart>
       </ResponsiveContainer>
 
@@ -149,7 +149,7 @@ export function MonteCarloChart({ monteCarlo }: Props) {
       <div className="mt-3 grid grid-cols-4 gap-2 lg:grid-cols-7">
         {stats.map((s) => (
           <div key={s.label} className="rounded-lg bg-black/20 px-2 py-1.5 text-center">
-            <p className="text-[9px] uppercase tracking-wider text-ink-500">{s.label}</p>
+            <p className="text-[11px] text-ink-500">{s.label}</p>
             <p
               className={cn(
                 "font-mono text-sm font-semibold",
@@ -163,7 +163,7 @@ export function MonteCarloChart({ monteCarlo }: Props) {
       </div>
 
       {/* Percentile table */}
-      <div className="mt-2 flex flex-wrap gap-2 text-[10px]">
+      <div className="mt-2 flex flex-wrap gap-2 text-[11px]">
         {Object.entries(percentiles).map(([k, v]) => (
           <span key={k} className="text-ink-500">
             {k.toUpperCase()}: <span className="font-mono text-ink-300">{fmt(v)}</span>

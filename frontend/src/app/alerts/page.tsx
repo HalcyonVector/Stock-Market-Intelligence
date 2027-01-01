@@ -118,14 +118,9 @@ export default function AlertsPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-start justify-between">
-        <div>
-          <h1 className="flex items-center gap-3 text-2xl font-bold tracking-tight">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-amber-500/15 text-amber-400">
-              <Bell size={22} />
-            </span>
-            Price Alerts
-          </h1>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="max-w-3xl">
+          <h1 className="text-2xl font-bold text-ink-50">Price Alerts</h1>
           <p className="mt-1 text-sm text-ink-400">
             Checked automatically every ~30 min during market hours (less often off-hours). Turn on
             notifications below to hear about them even when this site is closed.
@@ -181,7 +176,7 @@ export default function AlertsPage() {
                         key={s}
                         onClick={() => setSymbol(s)}
                         className={cn(
-                          "rounded-lg px-2 py-1 text-[10px] transition border",
+                          "rounded-lg px-2 py-1 text-[11px] transition border",
                           symbol === s
                             ? "bg-amber-500/15 border-amber-500/20 text-amber-300"
                             : "border-white/5 text-ink-500 hover:text-ink-300",
@@ -210,7 +205,7 @@ export default function AlertsPage() {
                       >
                         <Icon size={18} />
                         <span className="text-xs font-medium">{label}</span>
-                        <span className="text-[9px] text-ink-500 text-center">{desc}</span>
+                        <span className="text-[11px] text-ink-500 text-center">{desc}</span>
                       </button>
                     ))}
                   </div>
@@ -335,7 +330,7 @@ function AlertRow({
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
           <span className="text-sm font-semibold text-ink-100">{alert.symbol}</span>
-          <span className="rounded bg-white/5 px-1.5 py-0.5 text-[10px] text-ink-500">
+          <span className="rounded bg-white/5 px-1.5 py-0.5 text-[11px] text-ink-500">
             {condLabel?.label || alert.condition}
           </span>
           <span className="text-sm font-medium text-amber-400">
@@ -354,7 +349,7 @@ function AlertRow({
       </div>
 
       <div className="flex items-center gap-2">
-        <span className="text-[10px] text-ink-500">
+        <span className="text-[11px] text-ink-500">
           <Clock size={10} className="inline mr-1" />
           {new Date(alert.created_at).toLocaleDateString()}
         </span>
