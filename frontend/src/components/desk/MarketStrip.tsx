@@ -8,6 +8,9 @@ import type { Bar } from "./CandleChart";
 
 type Cell = { label: string; value: string; change?: number; note?: string };
 
+/** A full row on phones and small tablets, a tall first column on wider ones. */
+const LEAD_CELL = "max-sm:col-span-2 sm:max-[879px]:col-span-3 min-[880px]:max-xl:row-span-2";
+
 /** Last close, and its change from the close before. */
 function indexCell(label: string, bars?: Bar[]): Cell {
   if (!bars || bars.length < 2) return { label, value: "..." };
@@ -20,7 +23,9 @@ function indexCell(label: string, bars?: Bar[]): Cell {
   };
 }
 
-/** The clay band under the menu: the market in seven figures. */
+/** The red band under the menu: the market in seven figures. Below the xl width
+ *  the leading index takes its own row or column, so the other six always fill
+ *  an even block. */
 export function MarketStrip({
   market,
   spy,
@@ -50,11 +55,11 @@ export function MarketStrip({
   const median = (m: "US" | "IN") =>
     study?.[m]?.median_return_pct != null ? pct(study[m].median_return_pct) : "...";
 
+  const sp500 = indexCell("S&P 500 fund", spy);
+  const nifty50 = indexCell("Nifty 50", nifty);
+
   const cells: Cell[] = [
-    indexCell("S&P 500 fund", spy),
-    indexCell("Nifty 50", nifty),
-    { label: "US median, past year", value: median("US") },
-    { label: "India median, past year", value: median("IN") },
+    ...(market === "IN" ? [nifty50, sp500] : [sp500, nifty50]),
     {
       label: "Rising today",
       value: discovery ? `${rising} of ${discovery.length}` : "...",
@@ -66,18 +71,24 @@ export function MarketStrip({
       value: study?.index_cues ? `${study.index_cues.all_days_same_direction_pct}%` : "...",
       note: "of next sessions",
     },
+    { label: "US median, past year", value: median("US") },
+    { label: "India median, past year", value: median("IN") },
   ];
 
   return (
-    <dl className="grid grid-cols-2 index-band text-ink-50 sm:grid-cols-4 xl:grid-cols-7">
-      {cells.map((c) => (
+    <dl className="index-band grid grid-cols-2 overflow-hidden text-ink-50 sm:grid-cols-3 min-[880px]:grid-cols-4 xl:grid-cols-7">
+      {cells.map((c, i) => (
         <div
           key={c.label}
-          className="min-w-0 border-b border-r border-ink-50/15 px-4 py-2 last:max-xl:col-span-2 xl:border-b-0"
+          className={`-ml-px -mt-px flex min-w-0 flex-col justify-center border-l border-t border-ink-50/15 px-4 py-2 ${i === 0 ? LEAD_CELL : ""}`}
         >
           <dt className="truncate text-xs text-ink-100">{c.label}</dt>
           <dd className="flex flex-wrap items-baseline gap-x-2">
-            <span className="font-mono text-xl font-bold leading-tight">{c.value}</span>
+            <span
+              className={`font-mono text-xl font-bold leading-tight ${i === 0 ? "max-xl:text-3xl" : ""}`}
+            >
+              {c.value}
+            </span>
             {c.change != null && (
               <span
                 className={`font-mono text-[13px] font-semibold ${c.change >= 0 ? "text-emerald-200" : "text-amber-200"}`}
