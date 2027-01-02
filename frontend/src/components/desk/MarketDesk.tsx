@@ -6,7 +6,6 @@ import { Segmented } from "@/components/ui/Segmented";
 import { api } from "@/lib/api";
 import { useMarket } from "@/lib/market";
 import { CandleChart, type Bar } from "./CandleChart";
-import { MarketMap } from "./MarketMap";
 import { MarketStrip } from "./MarketStrip";
 import { Panel, PanelEmpty } from "./Panel";
 import { StockFan } from "./StockFan";
@@ -38,8 +37,8 @@ const range = (bars: Bar[]) => {
   return `high ${fmt(Math.max(...bars.map((b) => b.high)))}, low ${fmt(Math.min(...bars.map((b) => b.low)))}, last ${fmt(bars[bars.length - 1].close)}`;
 };
 
-/** The top of the dashboard: both indices, every tracked stock's year, a
- *  watchlist and the US market map. The Market switch decides which leads. */
+/** The top of the dashboard: both indices, every tracked stock's year and a
+ *  watchlist. The Market switch decides which index leads. */
 export function MarketDesk() {
   const market = useMarket();
   const [days, setDays] = useState(90);
@@ -53,12 +52,6 @@ export function MarketDesk() {
     queryKey: ["study"],
     queryFn: () => api.study(),
     staleTime: 60 * 60_000,
-  });
-  const map = useQuery({
-    queryKey: ["heatmap"],
-    queryFn: () => api.heatmap(),
-    staleTime: 60_000,
-    enabled: market !== "IN",
   });
   const daily = { [lead]: leadDay.bars, [other]: side.bars } as Record<"US" | "IN", Bar[]>;
   const hasYear = !!study.data?.weekly?.paths && !!study.data?.stocks;
@@ -111,21 +104,6 @@ export function MarketDesk() {
 
         <WatchPanel market={market} study={study.data} />
       </div>
-
-      {market !== "IN" && (
-        <div className="border-b border-base-700">
-          <Panel
-            title="US market map"
-            note="Tile size is company size, colour is today's move. Indian company sizes aren't in the data."
-          >
-            {map.data?.sectors ? (
-              <MarketMap sectors={map.data.sectors} height={400} />
-            ) : (
-              <PanelEmpty loading={map.isLoading} what="market map" />
-            )}
-          </Panel>
-        </div>
-      )}
     </div>
   );
 }

@@ -61,7 +61,7 @@ running before you start the app.
 ## Part 3 — Using the app (what each screen does)
 
 ### The home dashboard
-Index charts, your watchlist and a market map come first. Below them are cards, each answering a question:
+Index charts and your watchlist come first. Below them are cards, each answering a question:
 
 | Card | What it tells you |
 |------|-------------------|

@@ -18,7 +18,7 @@
 | Component | File | Data source |
 |-----------|------|-------------|
 | Dashboard | `dashboard/Dashboard.tsx` | composes the desk and the cards |
-| MarketDesk | `desk/MarketDesk.tsx` | `/market/candles`, `/insights/study`, `/market/heatmap` |
+| MarketDesk | `desk/MarketDesk.tsx` | `/market/candles`, `/insights/study` |
 | MarketBriefing | `dashboard/MarketBriefing.tsx` | `/insights/briefing` |
 | OpportunityRadar | `dashboard/OpportunityRadar.tsx` | `/discovery` |
 | MoversList | `dashboard/MoversList.tsx` | `/market/movers` |
