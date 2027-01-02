@@ -40,7 +40,7 @@ export function CorrelationHeatmap({ correlation }: Props) {
           {symbols.map((s) => (
             <div
               key={s}
-              className="px-1 text-center text-[11px] text-ink-500 -rotate-45 origin-bottom-left h-8 flex items-end justify-center"
+              className="px-1 text-center text-xs text-ink-500 -rotate-45 origin-bottom-left h-8 flex items-end justify-center"
             >
               {s}
             </div>
@@ -48,13 +48,13 @@ export function CorrelationHeatmap({ correlation }: Props) {
           {/* Matrix rows */}
           {matrix.map((row, i) => (
             <>
-              <div key={`label-${i}`} className="flex items-center text-[11px] text-ink-500 pr-1">
+              <div key={`label-${i}`} className="flex items-center text-xs text-ink-500 pr-1">
                 {symbols[i]}
               </div>
               {row.map((val, j) => (
                 <div
                   key={`${i}-${j}`}
-                  className="flex h-6 min-w-6 items-center justify-center text-[11px] font-mono rounded-sm"
+                  className="flex h-6 min-w-6 items-center justify-center text-xs font-mono rounded-sm"
                   style={{ backgroundColor: corrColor(val) }}
                   title={`${symbols[i]}/${symbols[j]}: ${val.toFixed(2)}`}
                 >

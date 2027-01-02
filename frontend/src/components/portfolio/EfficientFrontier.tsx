@@ -147,7 +147,7 @@ export function EfficientFrontier({ frontier, strategies }: Props) {
         </ScatterChart>
       </ResponsiveContainer>
       {/* Legend */}
-      <div className="mt-3 flex flex-wrap gap-3 text-[11px]">
+      <div className="mt-3 flex flex-wrap gap-3 text-xs">
         {markers.map((m) => (
           <span key={m.key} className="flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: m.color }} />

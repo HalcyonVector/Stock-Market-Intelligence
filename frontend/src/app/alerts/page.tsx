@@ -23,6 +23,7 @@ import {
 import { useSymbolCurrency } from "@/lib/useSymbolCurrency";
 import { amount, cn, currencySymbol } from "@/lib/utils";
 import { PushCard } from "@/components/alerts/PushCard";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 const CONDITIONS = [
   {
@@ -116,22 +117,11 @@ export default function AlertsPage() {
   const triggered = alerts.filter((a: any) => a.triggered);
 
   return (
-    <div className="space-y-6">
+    <div className="page">
       {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="max-w-3xl">
-          <h1 className="text-2xl font-bold text-ink-50">Price Alerts</h1>
-          <p className="mt-1 text-sm text-ink-400">
-            Checked automatically every ~30 min during market hours (less often off-hours). Turn on
-            notifications below to hear about them even when this site is closed.
-          </p>
-        </div>
+      <PageHeader about="Checked about every 30 minutes while markets are open, and less often when they are closed">
         <div className="flex flex-wrap justify-end gap-2">
-          <button
-            onClick={() => checkMut.mutate()}
-            disabled={checkMut.isPending}
-            className="flex items-center gap-2 rounded-xl bg-white/5 px-4 py-2.5 text-sm text-ink-300 transition hover:bg-white/10"
-          >
+          <button onClick={() => checkMut.mutate()} disabled={checkMut.isPending} className="btn">
             {checkMut.isPending ? (
               <Loader2 size={14} className="animate-spin" />
             ) : (
@@ -139,20 +129,17 @@ export default function AlertsPage() {
             )}
             Check Now
           </button>
-          <button
-            onClick={() => setShowCreate(!showCreate)}
-            className="flex items-center gap-2 rounded-xl bg-amber-500/15 px-4 py-2.5 text-sm font-medium text-amber-300 transition hover:bg-amber-500/25"
-          >
+          <button onClick={() => setShowCreate(!showCreate)} className="btn-primary">
             <Plus size={16} /> New Alert
           </button>
         </div>
-      </div>
+      </PageHeader>
 
       <PushCard />
 
       {/* Create form */}
       <AnimatePresence>
-        {showCreate && (
+        {(showCreate || (!isLoading && alerts.length === 0)) && (
           <motion.div
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
@@ -168,7 +155,7 @@ export default function AlertsPage() {
                     value={symbol}
                     onChange={(e) => setSymbol(e.target.value.toUpperCase())}
                     placeholder="e.g. AAPL, RELIANCE.NS"
-                    className="mt-1 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-ink-100 placeholder:text-ink-500 outline-none focus:border-amber-500/30"
+                    className="field mt-1 w-full px-4 py-2.5 text-sm"
                   />
                   <div className="mt-2 flex flex-wrap gap-1">
                     {POPULAR_SYMBOLS.map((s) => (
@@ -176,9 +163,9 @@ export default function AlertsPage() {
                         key={s}
                         onClick={() => setSymbol(s)}
                         className={cn(
-                          "rounded-lg px-2 py-1 text-[11px] transition border",
+                          "rounded-lg px-2 py-1 text-xs transition border",
                           symbol === s
-                            ? "bg-amber-500/15 border-amber-500/20 text-amber-300"
+                            ? "chosen border-clay-400/40"
                             : "border-white/5 text-ink-500 hover:text-ink-300",
                         )}
                       >
@@ -199,13 +186,13 @@ export default function AlertsPage() {
                         className={cn(
                           "flex flex-col items-center gap-1 rounded-xl border p-3 transition",
                           condition === id
-                            ? "bg-amber-500/15 border-amber-500/20 text-amber-300"
+                            ? "chosen border-clay-400/40"
                             : "border-white/10 text-ink-400 hover:bg-white/5",
                         )}
                       >
                         <Icon size={18} />
                         <span className="text-xs font-medium">{label}</span>
-                        <span className="text-[11px] text-ink-500 text-center">{desc}</span>
+                        <span className="text-xs text-ink-500 text-center">{desc}</span>
                       </button>
                     ))}
                   </div>
@@ -222,7 +209,7 @@ export default function AlertsPage() {
                       value={threshold}
                       onChange={(e) => setThreshold(e.target.value ? Number(e.target.value) : "")}
                       placeholder={condition.includes("pct") ? "e.g. 5" : "e.g. 150.00"}
-                      className="mt-1 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-ink-100 placeholder:text-ink-500 outline-none focus:border-amber-500/30"
+                      className="field mt-1 w-full px-4 py-2.5 text-sm"
                     />
                   </div>
                   <div>
@@ -231,7 +218,7 @@ export default function AlertsPage() {
                       value={note}
                       onChange={(e) => setNote(e.target.value)}
                       placeholder="e.g. Buy if it dips"
-                      className="mt-1 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-ink-100 placeholder:text-ink-500 outline-none focus:border-amber-500/30"
+                      className="field mt-1 w-full px-4 py-2.5 text-sm"
                     />
                   </div>
                 </div>
@@ -239,7 +226,7 @@ export default function AlertsPage() {
                 <button
                   onClick={() => createMut.mutate()}
                   disabled={!symbol || threshold === "" || createMut.isPending}
-                  className="flex items-center gap-2 rounded-xl bg-amber-500/20 px-6 py-2.5 text-sm font-medium text-amber-300 transition hover:bg-amber-500/30 disabled:opacity-40"
+                  className="btn-primary"
                 >
                   {createMut.isPending ? (
                     <Loader2 size={14} className="animate-spin" />
@@ -265,10 +252,9 @@ export default function AlertsPage() {
           </div>
         ) : active.length === 0 ? (
           <div className="flex h-32 flex-col items-center justify-center text-center">
-            <Bell size={28} className="text-ink-600" />
             <p className="mt-2 text-sm text-ink-400">No active alerts</p>
             <p className="text-xs text-ink-500">
-              Create one to get notified when prices hit your targets
+              Pick a stock and a price above, and it will show here
             </p>
           </div>
         ) : (
@@ -321,7 +307,7 @@ function AlertRow({
       <div
         className={cn(
           "grid h-9 w-9 shrink-0 place-items-center rounded-lg",
-          triggered ? "bg-emerald-500/15 text-emerald-400" : "bg-amber-500/15 text-amber-400",
+          triggered ? "bg-emerald-500/15 text-emerald-400" : "bg-clay-500/15 text-clay-300",
         )}
       >
         {triggered ? <CheckCircle2 size={18} /> : <CondIcon size={18} />}
@@ -330,10 +316,10 @@ function AlertRow({
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
           <span className="text-sm font-semibold text-ink-100">{alert.symbol}</span>
-          <span className="rounded bg-white/5 px-1.5 py-0.5 text-[11px] text-ink-500">
+          <span className="rounded bg-white/5 px-1.5 py-0.5 text-xs text-ink-500">
             {condLabel?.label || alert.condition}
           </span>
-          <span className="text-sm font-medium text-amber-400">
+          <span className="font-mono text-sm font-semibold text-ink-50">
             {alert.condition.includes("pct")
               ? `${alert.threshold}%`
               : amount(alert.threshold, alert.currency)}
@@ -349,7 +335,7 @@ function AlertRow({
       </div>
 
       <div className="flex items-center gap-2">
-        <span className="text-[11px] text-ink-500">
+        <span className="text-xs text-ink-500">
           <Clock size={10} className="inline mr-1" />
           {new Date(alert.created_at).toLocaleDateString()}
         </span>

@@ -6,7 +6,7 @@ const config: Config = {
     extend: {
       colors: {
         // Near-black with a red accent (see docs/09-DESIGN-SYSTEM.md).
-        base: { 950: "#0a0506", 900: "#120709", 800: "#1a0b0e", 700: "#3b1a22" },
+        base: { 950: "#0a0506", 900: "#120709", 800: "#1a0b0e", 700: "#2a141a" },
         // Accent: the open tab, chosen options, buttons and links.
         clay: {
           200: "#ffd3da",

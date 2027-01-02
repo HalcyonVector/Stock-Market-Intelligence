@@ -151,7 +151,7 @@ export function OrderTile({
       >
         <GripVertical size={13} />
       </button>
-      <span className="w-4 shrink-0 text-right font-mono text-[11px] text-ink-500">{n}</span>
+      <span className="w-4 shrink-0 text-right font-mono text-xs text-ink-500">{n}</span>
       <button
         onClick={onToggle}
         aria-pressed={on}

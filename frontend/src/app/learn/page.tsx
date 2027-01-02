@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { GLOSSARY } from "@/components/ui/Term";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 /* Beginner guide: short lessons that point into the app, plus every term the
  * app's tooltips explain, searchable in one place. Static content, so it
@@ -79,25 +80,16 @@ export default function LearnPage() {
   }, [q]);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold text-ink-50">Learn the Basics</h1>
-        <p className="mt-1 text-sm text-ink-500">
-          Six short ideas that matter more than any single stock pick, and every term the app uses,
-          in plain English.
-        </p>
-      </div>
+    <div className="page">
+      <PageHeader about="Six short ideas that matter more than any single stock pick, and every term the app uses, in plain English." />
 
-      <section aria-labelledby="lessons" className="grid gap-3 md:grid-cols-2">
+      <section aria-labelledby="lessons" className="panels md:grid-cols-2 xl:grid-cols-3">
         <h2 id="lessons" className="sr-only">
           Lessons
         </h2>
         {LESSONS.map((l) => (
-          <article
-            key={l.title}
-            className="flex flex-col rounded-2xl border border-white/5 bg-white/[0.03] p-4"
-          >
-            <h3 className="text-sm font-semibold text-ink-100">{l.title}</h3>
+          <article key={l.title} className="strip flex flex-col">
+            <h3 className="text-base font-bold text-ink-50">{l.title}</h3>
             <p className="mt-1.5 flex-1 text-sm leading-relaxed text-ink-400">{l.body}</p>
             <Link
               href={l.href}
@@ -109,7 +101,7 @@ export default function LearnPage() {
         ))}
       </section>
 
-      <section aria-labelledby="glossary" className="space-y-3">
+      <section aria-labelledby="glossary" className="strip space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h2 id="glossary" className="text-lg font-semibold">
             Glossary
@@ -125,16 +117,16 @@ export default function LearnPage() {
             />
           </label>
         </div>
-        <dl className="grid gap-2 sm:grid-cols-2">
+        <dl className="gap-x-10 sm:columns-2 2xl:columns-3">
           {terms.map(([k, v]) => (
-            <div key={k} className="rounded-xl border border-white/5 bg-white/[0.02] p-3">
+            <div key={k} className="break-inside-avoid border-b border-base-700 py-2.5">
               <dt className="text-sm font-medium text-ink-100">{k}</dt>
-              <dd className="mt-0.5 text-xs leading-relaxed text-ink-400">{v}</dd>
+              <dd className="mt-0.5 text-sm leading-relaxed text-ink-400">{v}</dd>
             </div>
           ))}
           {!terms.length && <p className="text-sm text-ink-500">No term matches “{q}”.</p>}
         </dl>
-        <p className="text-[11px] text-ink-500">
+        <p className="text-xs text-ink-500">
           Educational only, not advice. Tax rules are summarised for India&apos;s new regime
           (FY2026-27) and simplified.
         </p>

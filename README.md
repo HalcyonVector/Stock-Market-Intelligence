@@ -123,7 +123,7 @@ Numbers below are from 18 Dec 2025 to 18 Dec 2026 (260 trading days) unless stat
 
 ### UI
 
-Dark trading-screen layout with every page in one top menu, a US / India / Global market switch and `Ctrl-K` search. Installable as an app. Works at phone width, respects reduced-motion settings, shows a retry state instead of loading forever, and explains every metric in a tooltip.
+Dark trading-screen layout with every page in a side menu that collapses, a US / India / Global market switch and `Ctrl-K` search. Installable as an app. Works at phone width, respects reduced-motion settings, shows a retry state instead of loading forever, and explains every metric in a tooltip.
 
 ---
 

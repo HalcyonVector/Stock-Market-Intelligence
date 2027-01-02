@@ -17,8 +17,11 @@ import {
   loadShown,
 } from "./cards";
 import { SPAN, FoldCell, OrderTile } from "./CardTiles";
+import { YourDesk } from "@/components/desk/YourDesk";
+import { useMarket } from "@/lib/market";
 
 export function Dashboard() {
+  const market = useMarket();
   const [shown, setShown] = useState<Set<CardId>>(new Set(DEFAULT_SHOWN));
   const [order, setOrder] = useState<CardId[]>(DEFAULT_ORDER);
   const [editing, setEditing] = useState(false);
@@ -127,10 +130,8 @@ export function Dashboard() {
       <MarketDesk />
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-base-700 px-4 py-2 sm:px-5">
-        <p className="text-xs text-ink-400">
-          Prices are delayed about 15 minutes
-          <span className="hidden sm:inline"> and refresh every 2 minutes</span>
-        </p>
+        <YourDesk market={market} />
+        <p className="ml-auto text-xs text-ink-400">Prices are delayed about 15 minutes</p>
         <button
           onClick={() => setEditing((v) => !v)}
           aria-expanded={editing}
@@ -167,7 +168,7 @@ export function Dashboard() {
                 ))}
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <p className="flex-1 text-[11px] text-ink-500">
+                <p className="flex-1 text-xs text-ink-500">
                   Click a name to show or hide it. Drag by the grip
                   <span className="hidden sm:inline"> or use the arrows</span> to change the order.
                   The layout rearranges itself for whatever you pick, and hidden cards stop loading

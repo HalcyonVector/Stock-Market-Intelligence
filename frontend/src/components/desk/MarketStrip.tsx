@@ -9,7 +9,7 @@ import type { Bar } from "./CandleChart";
 type Cell = { label: string; value: string; change?: number; note?: string };
 
 /** A full row on phones and small tablets, a tall first column on wider ones. */
-const LEAD_CELL = "max-sm:col-span-2 sm:max-[879px]:col-span-3 min-[880px]:max-xl:row-span-2";
+const LEAD_CELL = "max-sm:col-span-2 sm:max-[879px]:col-span-3 min-[880px]:max-[1499px]:row-span-2";
 
 /** Last close, and its change from the close before. */
 function indexCell(label: string, bars?: Bar[]): Cell {
@@ -23,8 +23,8 @@ function indexCell(label: string, bars?: Bar[]): Cell {
   };
 }
 
-/** The red band under the menu: the market in seven figures. Below the xl width
- *  the leading index takes its own row or column, so the other six always fill
+/** The red band across the top: the market in seven figures. Until there is
+ *  room for one row, the leading index takes its own row or column, so the other six always fill
  *  an even block. */
 export function MarketStrip({
   market,
@@ -76,7 +76,7 @@ export function MarketStrip({
   ];
 
   return (
-    <dl className="index-band grid grid-cols-2 overflow-hidden text-ink-50 sm:grid-cols-3 min-[880px]:grid-cols-4 xl:grid-cols-7">
+    <dl className="index-band grid grid-cols-2 overflow-hidden text-ink-50 sm:grid-cols-3 min-[880px]:grid-cols-4 min-[1500px]:grid-cols-7">
       {cells.map((c, i) => (
         <div
           key={c.label}
@@ -85,7 +85,7 @@ export function MarketStrip({
           <dt className="truncate text-xs text-ink-100">{c.label}</dt>
           <dd className="flex flex-wrap items-baseline gap-x-2">
             <span
-              className={`font-mono text-xl font-bold leading-tight ${i === 0 ? "max-xl:text-3xl" : ""}`}
+              className={`font-mono text-xl font-bold leading-tight ${i === 0 ? "max-[1499px]:text-3xl" : ""}`}
             >
               {c.value}
             </span>

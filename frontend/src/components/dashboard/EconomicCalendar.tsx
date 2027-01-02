@@ -103,7 +103,7 @@ export function EconomicCalendar() {
                         <span className={cn("text-xs", impact)}>{e.impact} impact</span>
                         <span
                           className={cn(
-                            "font-mono text-[11px] font-bold",
+                            "font-mono text-xs font-bold",
                             e.days_until <= 2
                               ? "text-crimson-400"
                               : e.days_until <= 7
@@ -121,7 +121,7 @@ export function EconomicCalendar() {
                     </div>
 
                     {/* Date, and how the S&P actually moved on past release days */}
-                    <p className="mt-0.5 font-mono text-[11px] text-ink-500">
+                    <p className="mt-0.5 font-mono text-xs text-ink-500">
                       {new Date(e.date ?? e.estimated_date).toLocaleDateString(undefined, {
                         weekday: "short",
                         day: "numeric",
@@ -163,7 +163,7 @@ export function EconomicCalendar() {
                           animate={{ height: "auto", opacity: 1 }}
                           exit={{ height: 0, opacity: 0 }}
                           transition={{ duration: 0.2 }}
-                          className="text-[11px] text-ink-500 mt-1 leading-relaxed overflow-hidden"
+                          className="text-xs text-ink-500 mt-1 leading-relaxed overflow-hidden"
                         >
                           {e.description}
                           {e.date_source && (
@@ -180,7 +180,7 @@ export function EconomicCalendar() {
         </div>
       )}
       {data?.missing_releases && (
-        <p className="mt-auto pt-2 text-[11px] text-ink-500">
+        <p className="mt-auto pt-2 text-xs text-ink-500">
           Showing Fed meetings only. CPI, jobs, GDP and other release dates appear once the server
           has a free FRED API key.
         </p>

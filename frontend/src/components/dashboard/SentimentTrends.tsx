@@ -77,7 +77,7 @@ export function SentimentTrends() {
                       style={{ width: `${barWidth}%` }}
                     />
                   </div>
-                  <span className="mt-0.5 block truncate text-[11px] tabular-nums text-ink-500">
+                  <span className="mt-0.5 block truncate text-xs tabular-nums text-ink-500">
                     {(r.mention_volume ?? 0).toLocaleString("en-US")}{" "}
                     {r.mention_volume === 1 ? "post" : "posts"} a week
                     {typeof r.growth_rate === "number" && r.growth_rate !== 0 && (
@@ -95,7 +95,7 @@ export function SentimentTrends() {
                 {/* Sentiment badge */}
                 <span
                   className={cn(
-                    "inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset",
+                    "inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-xs font-medium ring-1 ring-inset",
                     badge.cls,
                   )}
                 >
@@ -134,7 +134,7 @@ function ToneSummary({ rows }: { rows: any[] }) {
   return (
     <div className="mt-auto space-y-3 border-t border-white/5 pt-3">
       <div>
-        <div className="mb-1 flex items-center justify-between text-[11px] text-ink-500">
+        <div className="mb-1 flex items-center justify-between text-xs text-ink-500">
           <span>Tone across {rows.length} trending names</span>
           <span className="normal-case tracking-normal text-ink-400">{mood}</span>
         </div>
@@ -146,7 +146,7 @@ function ToneSummary({ rows }: { rows: any[] }) {
           <div className="bg-ink-400/40" style={{ width: pctOf(neutral) }} />
           <div className="bg-crimson-500/60" style={{ width: pctOf(bear) }} />
         </div>
-        <div className="mt-1 flex gap-3 text-[11px] text-ink-500">
+        <div className="mt-1 flex gap-3 text-xs text-ink-500">
           <span>
             <span className="text-emerald-300">{bull}</span> bullish
           </span>
@@ -158,7 +158,7 @@ function ToneSummary({ rows }: { rows: any[] }) {
           </span>
         </div>
       </div>
-      <dl className="grid grid-cols-2 gap-2 text-[11px]">
+      <dl className="grid grid-cols-2 gap-2 text-xs">
         <div className="rounded-lg bg-white/[0.03] px-2.5 py-2">
           <dt className="text-ink-500">Posts a week, together</dt>
           <dd className="font-mono text-sm text-ink-100">{total.toLocaleString("en-US")}</dd>
@@ -168,14 +168,12 @@ function ToneSummary({ rows }: { rows: any[] }) {
             <dt className="text-ink-500">Fastest rising</dt>
             <dd className="font-mono text-sm text-ink-100">
               {rising.symbol}{" "}
-              <span className="text-[11px] text-amber-300/80">
-                +{Math.round(rising.growth_rate)}%
-              </span>
+              <span className="text-xs text-amber-300/80">+{Math.round(rising.growth_rate)}%</span>
             </dd>
           </div>
         )}
       </dl>
-      <p className="text-[11px] leading-relaxed text-ink-500">
+      <p className="text-xs leading-relaxed text-ink-500">
         Tone and posts from StockTwits, growth from Google Trends when it answers. Only stocks
         people are posting about are listed; attention often spikes after a big move, not before it.
       </p>

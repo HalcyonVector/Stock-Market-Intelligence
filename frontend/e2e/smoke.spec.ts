@@ -11,13 +11,13 @@ async function open(page: Page, path: string) {
 
 const PAGES: [string, RegExp][] = [
   ["/", /Market/i],
-  ["/heatmap", /Market Heatmap/],
+  ["/heatmap", /Heatmap/],
   ["/screener", /Screener/i],
   ["/watchlists", /Watchlists/],
-  ["/alerts", /Price Alerts/],
+  ["/alerts", /Alerts/],
   ["/paper", /Paper/i],
   ["/portfolio", /Portfolio/i],
-  ["/invest", /Safe Investment Guide/],
+  ["/invest", /Safe Invest/],
   ["/learn", /Learn the Basics/],
   ["/study", /Market Study/],
   ["/stock/AAPL", /AAPL/],
@@ -173,12 +173,31 @@ test("screener lists the stocks that match", async ({ page }) => {
   await open(page, "/screener");
   await page.getByRole("button", { name: "Screen", exact: true }).click();
   // No filters set: every stock comes back (the first run builds the table).
-  await expect(
-    page.getByRole("heading", { name: /Results \([1-9]\d* of \d+ stocks\)/ }),
-  ).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByRole("heading", { name: /^[1-9]\d* of \d+ stocks match/ })).toBeVisible({
+    timeout: 45_000,
+  });
   const all = await page.locator("tbody tr").count();
   await page.getByLabel("Sector").selectOption("Energy");
   await page.getByRole("button", { name: "Screen", exact: true }).click();
   await expect.poll(() => page.locator("tbody tr").count()).toBeLessThan(all);
   await expect(page.locator("tbody tr", { hasText: "XOM" })).toBeVisible();
+});
+
+test("a stock can be taken from its page into the other tools", async ({ page }) => {
+  await open(page, "/stock/MSFT");
+  await page.getByRole("link", { name: "Test a strategy" }).first().click();
+  // The tester opens on that stock and runs by itself.
+  await expect(page).toHaveURL(/\/backtest\?symbol=MSFT/);
+  await expect(page.getByRole("heading", { name: /^MSFT: the strategy/ })).toBeVisible({
+    timeout: 45_000,
+  });
+  await page.getByRole("link", { name: "Set an alert" }).click();
+  await expect(page).toHaveURL(/\/alerts\?symbol=MSFT/);
+  await expect(page.getByPlaceholder(/AAPL, RELIANCE/)).toHaveValue("MSFT");
+});
+
+test("an empty watchlist page offers a ready list", async ({ page }) => {
+  await open(page, "/watchlists");
+  await page.getByRole("button", { name: "Use this list" }).first().click();
+  await expect(page.getByRole("link", { name: "AAPL", exact: true }).first()).toBeVisible();
 });

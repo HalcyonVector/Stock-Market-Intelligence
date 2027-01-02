@@ -200,7 +200,7 @@ export function CompareRisk({
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-[11px] text-ink-500">
+              <tr className="text-xs text-ink-500">
                 <th className="py-1 text-left font-medium">Stock</th>
                 {weeks.map(({ name, w }) => (
                   <th key={name} className="py-1 text-right font-medium">
@@ -247,7 +247,7 @@ export function CompareRisk({
             </tbody>
           </table>
         )}
-        <p className="mt-3 text-[11px] text-ink-500">
+        <p className="mt-3 text-xs text-ink-500">
           Green held up better than the benchmark, red fell harder.
         </p>
       </BentoCard>

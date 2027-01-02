@@ -14,6 +14,7 @@ import { api } from "@/lib/api";
 import { useMarket } from "@/lib/market";
 import { BentoCard } from "@/components/ui/BentoCard";
 import { cn } from "@/lib/utils";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 function NewsFeed() {
   const { data, isLoading } = useQuery({ queryKey: ["news"], queryFn: () => api.news(30) });
@@ -47,7 +48,7 @@ function NewsFeed() {
                 />
               </div>
               {n.summary && <p className="mt-1 text-xs text-ink-500 line-clamp-2">{n.summary}</p>}
-              <div className="mt-2 flex items-center gap-3 text-[11px] text-ink-500">
+              <div className="mt-2 flex items-center gap-3 text-xs text-ink-500">
                 <span className="flex items-center gap-1">
                   <Rss size={10} /> {n.source}
                 </span>
@@ -117,9 +118,7 @@ function SentimentRadar() {
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-sm font-medium text-ink-100">{r.symbol}</span>
-                    <span
-                      className={cn("rounded-full px-2 py-0.5 text-[11px] font-mono", sentColor)}
-                    >
+                    <span className={cn("rounded-full px-2 py-0.5 text-xs font-mono", sentColor)}>
                       {r.sentiment_score > 0 ? "+" : ""}
                       {r.sentiment_score?.toFixed(2) ?? "0.00"}
                     </span>
@@ -133,13 +132,13 @@ function SentimentRadar() {
                         />
                       </div>
                     </div>
-                    <span className="text-[11px] text-ink-500">
+                    <span className="text-xs text-ink-500">
                       {r.mention_volume?.toLocaleString("en-US")}{" "}
                       {r.mention_volume === 1 ? "post" : "posts"} a week
                     </span>
                   </div>
                   {typeof r.growth_rate === "number" && (
-                    <p className="mt-1 text-[11px] text-ink-500">
+                    <p className="mt-1 text-xs text-ink-500">
                       Growth:{" "}
                       <span
                         className={cn(
@@ -172,7 +171,7 @@ function SentimentRadar() {
                   key={i}
                   onClick={() => setPage(i)}
                   className={cn(
-                    "h-6 w-6 rounded text-[11px] font-mono transition",
+                    "h-6 w-6 rounded text-xs font-mono transition",
                     i === page
                       ? "bg-clay-600/30 text-clay-300 font-semibold"
                       : "text-ink-500 hover:bg-white/5 hover:text-ink-200",
@@ -222,12 +221,12 @@ function DiscoveryBuckets() {
               <p className="font-mono text-lg font-semibold text-clay-300">{stocks.length}</p>
               <div className="mt-1 flex flex-wrap gap-1">
                 {stocks.slice(0, 4).map((s: any) => (
-                  <span key={s.symbol} className="text-[11px] text-ink-500">
+                  <span key={s.symbol} className="text-xs text-ink-500">
                     {s.symbol}
                   </span>
                 ))}
                 {stocks.length > 4 && (
-                  <span className="text-[11px] text-ink-700">+{stocks.length - 4}</span>
+                  <span className="text-xs text-ink-700">+{stocks.length - 4}</span>
                 )}
               </div>
             </div>
@@ -240,13 +239,8 @@ function DiscoveryBuckets() {
 
 export default function ResearchPage() {
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold text-ink-50">Research</h1>
-        <p className="text-sm text-ink-500">
-          Market news, social sentiment, and trend intelligence.
-        </p>
-      </div>
+    <div className="page">
+      <PageHeader about="Market news, social sentiment and trends, read and sorted by AI" />
       <div className="bento">
         <NewsFeed />
         <SentimentRadar />

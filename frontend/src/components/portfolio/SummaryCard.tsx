@@ -24,7 +24,7 @@ export function SummaryCard({
     <div className="rounded-xl border border-white/10 bg-white/5 p-3 text-center">
       <Icon size={18} className={cn("mx-auto", text)} />
       <p className="mt-1.5 text-lg font-bold text-ink-100">{value}</p>
-      <p className="text-[11px] text-ink-500">{label}</p>
+      <p className="text-xs text-ink-500">{label}</p>
     </div>
   );
 }

@@ -28,19 +28,19 @@ export const NAV_GROUPS = [
     ],
   },
   {
-    title: "Mine",
+    title: "Analyse",
+    items: [
+      { href: "/compare", icon: GitCompare, label: "Compare Stocks" },
+      { href: "/backtest", icon: FlaskConical, label: "Strategy Tester" },
+      { href: "/portfolio", icon: Briefcase, label: "Portfolio Lab" },
+    ],
+  },
+  {
+    title: "Track",
     items: [
       { href: "/watchlists", icon: Star, label: "Watchlists" },
       { href: "/alerts", icon: Bell, label: "Alerts" },
       { href: "/paper", icon: Wallet, label: "Paper Trading" },
-    ],
-  },
-  {
-    title: "Analyse",
-    items: [
-      { href: "/portfolio", icon: Briefcase, label: "Portfolio Lab" },
-      { href: "/compare", icon: GitCompare, label: "Compare Stocks" },
-      { href: "/backtest", icon: FlaskConical, label: "Strategy Tester" },
     ],
   },
   {

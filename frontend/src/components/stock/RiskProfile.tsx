@@ -72,7 +72,7 @@ export function RiskProfile({ symbol }: { symbol: string }) {
           <div className="-mx-1 overflow-x-auto">
             <table className="w-full min-w-[360px] text-sm">
               <thead>
-                <tr className="text-[11px] text-ink-500">
+                <tr className="text-xs text-ink-500">
                   <th className="py-1 text-left font-medium" />
                   {cols.map((c) => (
                     <th key={c.label} className="py-1 text-right font-medium">
@@ -113,26 +113,26 @@ export function RiskProfile({ symbol }: { symbol: string }) {
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-2">
               <div className="rounded-xl bg-white/[0.04] px-3 py-2">
-                <p className="text-[11px] text-ink-500">
+                <p className="text-xs text-ink-500">
                   <Term>Beta</Term>
                 </p>
                 <p className="font-mono text-lg text-ink-100">{data.beta ?? "n/a"}</p>
-                <p className="text-[11px] text-ink-500">
+                <p className="text-xs text-ink-500">
                   {data.beta != null
                     ? `moves about ${data.beta.toFixed(1)}x the ${data.benchmark_name} on average`
                     : "not enough shared trading days"}
                 </p>
               </div>
               <div className="rounded-xl bg-white/[0.04] px-3 py-2">
-                <p className="text-[11px] text-ink-500">Correlation</p>
+                <p className="text-xs text-ink-500">Correlation</p>
                 <p className="font-mono text-lg text-ink-100">{data.correlation ?? "n/a"}</p>
-                <p className="text-[11px] text-ink-500">
+                <p className="text-xs text-ink-500">
                   how closely daily moves track the benchmark (1 = in lockstep)
                 </p>
               </div>
             </div>
             {verdict && <p className="text-xs text-ink-300">{verdict}</p>}
-            <p className="text-[11px] text-ink-500">
+            <p className="text-xs text-ink-500">
               Daily closes {data.window[0]} to {data.window[1]}. Past behaviour, not a forecast.
             </p>
           </div>

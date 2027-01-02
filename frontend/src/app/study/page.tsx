@@ -20,6 +20,7 @@ import {
   median,
   signed,
 } from "@/components/study/shared";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 /* Market Study: the README's findings, one question to a card. Every number, and every
  * sentence that depends on one, comes from the weekly GitHub Actions job
@@ -33,12 +34,9 @@ const link = "text-clay-300 underline-offset-2 hover:underline";
 
 function Header({ children }: { children?: React.ReactNode }) {
   return (
-    <div>
-      <h1 className="text-2xl font-bold text-ink-50">Market Study</h1>
-      <p className="text-sm text-ink-500">
-        {children ?? "What a year of US and Indian prices shows, recomputed every week"}
-      </p>
-    </div>
+    <PageHeader
+      about={children ?? "What a year of US and Indian prices shows, recomputed every week"}
+    />
   );
 }
 
@@ -51,7 +49,7 @@ export default function StudyPage() {
 
   if (isLoading) {
     return (
-      <div className="space-y-4">
+      <div className="page">
         <Header />
         <div
           className="flex h-[60vh] items-center justify-center"
@@ -65,7 +63,7 @@ export default function StudyPage() {
   }
   if (isError || !data?.window) {
     return (
-      <div className="space-y-4">
+      <div className="page">
         <Header />
         <BentoCard span="col-span-12">
           <p className="py-8 text-center text-sm text-ink-500">
@@ -112,7 +110,7 @@ export default function StudyPage() {
   const noise = lt?.without_strongest_quarter && lt.without_strongest_quarter.lo <= 0;
 
   return (
-    <div className="space-y-4">
+    <div className="page">
       <Header>
         {stocks.length} US and Indian stocks, {date(start)} to {date(end)}, recomputed every week
       </Header>

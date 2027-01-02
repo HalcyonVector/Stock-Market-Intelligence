@@ -36,10 +36,7 @@ export function PriceForecast({ symbol }: { symbol: string }) {
         subtitle="SARIMA seasonal time-series model"
       >
         <div className="flex items-center gap-3">
-          <button
-            onClick={() => setEnabled(true)}
-            className="flex items-center gap-2 rounded-xl border border-crimson-500/20 bg-crimson-600/5 px-5 py-3 text-sm font-medium text-crimson-300 transition hover:bg-clay-600/10"
-          >
+          <button onClick={() => setEnabled(true)} className="btn-primary px-5 py-3">
             <Brain size={18} /> Generate Forecast
           </button>
           <div className="flex gap-1">
@@ -48,7 +45,7 @@ export function PriceForecast({ symbol }: { symbol: string }) {
                 key={d}
                 onClick={() => setDays(d)}
                 className={cn(
-                  "rounded-md px-2 py-1 text-[11px] transition",
+                  "rounded-md px-2 py-1 text-xs transition",
                   d === days
                     ? "bg-crimson-600/20 text-crimson-400"
                     : "text-ink-500 hover:text-ink-300",
@@ -97,7 +94,7 @@ export function PriceForecast({ symbol }: { symbol: string }) {
                 setDays(d);
               }}
               className={cn(
-                "rounded-md px-2 py-0.5 text-[11px] transition",
+                "rounded-md px-2 py-0.5 text-xs transition",
                 d === days
                   ? "bg-crimson-600/20 text-crimson-400"
                   : "text-ink-500 hover:text-ink-300",
@@ -174,7 +171,7 @@ export function PriceForecast({ symbol }: { symbol: string }) {
         </ComposedChart>
       </ResponsiveContainer>
 
-      <div className="mt-2 flex gap-4 text-[11px]">
+      <div className="mt-2 flex gap-4 text-xs">
         <span className="flex items-center gap-1">
           <span className="h-0.5 w-3 bg-[#ff4d6a]" /> Historical
         </span>
@@ -188,7 +185,7 @@ export function PriceForecast({ symbol }: { symbol: string }) {
       </div>
 
       {/* Disclaimer */}
-      <p className="mt-2 rounded-lg bg-amber-500/5 border border-amber-500/10 px-3 py-1.5 text-[11px] text-amber-400/80">
+      <p className="mt-2 rounded-lg bg-amber-500/5 border border-amber-500/10 px-3 py-1.5 text-xs text-amber-400/80">
         {data.disclaimer}
       </p>
     </BentoCard>
@@ -198,7 +195,7 @@ export function PriceForecast({ symbol }: { symbol: string }) {
 function Metric({ label, value, color }: { label: string; value: string; color?: boolean }) {
   return (
     <div className="rounded-lg border border-white/5 bg-black/20 px-2.5 py-1.5 text-center">
-      <p className="text-[11px] text-ink-500">{label}</p>
+      <p className="text-xs text-ink-500">{label}</p>
       <p
         className={cn(
           "font-mono text-sm font-semibold",

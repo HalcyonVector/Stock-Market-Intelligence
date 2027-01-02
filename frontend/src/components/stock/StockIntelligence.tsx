@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ExternalLink, TrendingUp, TrendingDown } from "lucide-react";
+import { ExternalLink, TrendingUp, TrendingDown } from "lucide-react";
 import { api } from "@/lib/api";
 import { useMarket } from "@/lib/market";
 import { BentoCard } from "@/components/ui/BentoCard";
@@ -50,26 +50,17 @@ export function StockIntelligence({ symbol }: { symbol: string }) {
   const volRatio = q?.volume && q?.avg_volume ? (q.volume / q.avg_volume).toFixed(2) : null;
 
   return (
-    <div className="space-y-4">
-      <Link
-        href="/"
-        className="inline-flex items-center gap-1 text-sm text-ink-500 hover:text-ink-100 transition"
-      >
-        <ArrowLeft size={14} /> Dashboard
-      </Link>
-
+    <div className="page">
       {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-white/5 bg-white/[0.02] p-5">
+      <div className="strip flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-3">
             <h1 className="font-mono text-3xl font-bold">{symbol}</h1>
             {q && (
               <span
                 className={cn(
-                  "flex items-center gap-1 rounded-full px-2.5 py-0.5 text-sm font-mono",
-                  q.change_pct >= 0
-                    ? "bg-emerald-500/10 text-emerald-400"
-                    : "bg-crimson-600/10 text-crimson-400",
+                  "flex items-center gap-1 font-mono text-lg font-semibold",
+                  q.change_pct >= 0 ? "text-emerald-400" : "text-crimson-400",
                 )}
               >
                 {q.change_pct >= 0 ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
@@ -81,22 +72,22 @@ export function StockIntelligence({ symbol }: { symbol: string }) {
             {[p?.name, p?.sector, p?.industry].filter(Boolean).join(", ")}
           </p>
           <div className="mt-3">
-            <StockActions symbol={symbol} />
+            <StockActions symbol={symbol} peers={sectorPeers.slice(0, 3).map((s) => s.symbol)} />
           </div>
           <UpcomingEvents symbol={symbol} />
         </div>
         {q && (
-          <div className="text-right">
+          <div className="sm:text-right">
             <p className="font-mono text-3xl font-bold">
               {q.currency} {q.price?.toFixed(2)}
             </p>
             {q.source === "mock" && (
-              <p className="mt-1 flex items-center justify-end gap-1.5 text-[11px] text-tide-300/90">
+              <p className="mt-1 flex items-center gap-1.5 sm:justify-end text-xs text-tide-300/90">
                 <SourceBadge source="mock" /> Live data unavailable
               </p>
             )}
             {q.source === "delayed" && (
-              <p className="text-[11px] text-amber-300/80">
+              <p className="text-xs text-amber-300/80">
                 Delayed intraday price, as of{" "}
                 {new Date(q.ts).toLocaleTimeString(undefined, {
                   hour: "numeric",
@@ -106,7 +97,7 @@ export function StockIntelligence({ symbol }: { symbol: string }) {
             )}
             {/* Daily-history quotes carry a midnight-UTC bar date instead of a live timestamp */}
             {q.source !== "mock" && q.ts && String(q.ts).includes("T00:00:00") && (
-              <p className="text-[11px] text-amber-300/80">
+              <p className="text-xs text-amber-300/80">
                 End-of-day close,{" "}
                 {new Date(q.ts).toLocaleDateString(undefined, {
                   day: "numeric",
@@ -141,13 +132,13 @@ export function StockIntelligence({ symbol }: { symbol: string }) {
 
       <div className="bento">
         {/* Price chart */}
-        <BentoCard span="col-span-12 lg:col-span-8" title="Price & Volume (90d)">
-          <PriceChart symbol={symbol} currency={q?.currency} />
+        <BentoCard span="col-span-12 lg:col-span-8" title="Price and volume">
+          <PriceChart symbol={symbol} />
         </BentoCard>
 
         {/* Key metrics */}
         <BentoCard span="col-span-12 lg:col-span-4" title="Key Metrics">
-          <dl className="space-y-1.5 text-xs">
+          <dl className="flex flex-1 flex-col justify-between gap-2 text-sm">
             <Row k="Market" v={p?.market} />
             <Row k="Sector" v={p?.sector} />
             <Row k="Industry" v={p?.industry} />
@@ -181,7 +172,7 @@ export function StockIntelligence({ symbol }: { symbol: string }) {
                     className="ml-1 inline opacity-0 group-hover:opacity-100"
                   />
                 </p>
-                <p className="mt-0.5 text-[11px] text-ink-500">{n.source}</p>
+                <p className="mt-0.5 text-xs text-ink-500">{n.source}</p>
               </a>
             ))}
           </div>
@@ -204,12 +195,12 @@ export function StockIntelligence({ symbol }: { symbol: string }) {
 
         {/* Peers */}
         <BentoCard span="col-span-12" title={peersTitle}>
-          <div className="grid grid-cols-2 gap-2 lg:grid-cols-3 xl:grid-cols-6">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-2 lg:grid-cols-3 xl:grid-cols-6">
             {peers.map((peer: any) => (
               <Link
                 key={peer.symbol}
                 href={`/stock/${peer.symbol}`}
-                className="rounded-xl border border-white/5 bg-black/20 p-3 transition hover:border-clay-500/20"
+                className="border-t border-base-700 py-2 hover:border-clay-400"
               >
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-sm font-medium">{peer.symbol}</span>
@@ -254,7 +245,7 @@ function UpcomingEvents({ symbol }: { symbol: string }) {
       {events.map((e) => (
         <span
           key={e.type}
-          className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] text-ink-300"
+          className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-xs text-ink-300"
           title={e.eps_estimate != null ? `EPS estimate ${e.eps_estimate}` : undefined}
         >
           {e.label}{" "}

@@ -52,12 +52,12 @@ export function AdvisorTab({ country, cur }: { country: string; cur: string }) {
   );
 
   return (
-    <div className="grid gap-4 lg:grid-cols-4">
+    <div className="panels lg:grid-cols-4">
       {/* Config sidebar */}
       <BentoCard title="Your Profile" className="lg:col-span-1">
         <div className="space-y-4">
           <div>
-            <label className="text-[11px] text-ink-500">I am a...</label>
+            <label className="text-xs text-ink-500">I am a...</label>
             <div className="mt-1 grid grid-cols-2 gap-1">
               {["student", "working", "parent", "retiree"].map((a) => (
                 <button
@@ -66,7 +66,7 @@ export function AdvisorTab({ country, cur }: { country: string; cur: string }) {
                   className={cn(
                     "rounded-lg px-2 py-1.5 text-xs capitalize transition border",
                     age === a
-                      ? "bg-emerald-500/15 border-emerald-500/20 text-emerald-300"
+                      ? "chosen border-clay-400/40"
                       : "border-white/5 text-ink-400 hover:text-ink-200",
                   )}
                 >
@@ -77,7 +77,7 @@ export function AdvisorTab({ country, cur }: { country: string; cur: string }) {
           </div>
 
           <div>
-            <label className="text-[11px] text-ink-500">Risk tolerance</label>
+            <label className="text-xs text-ink-500">Risk tolerance</label>
             <div className="mt-1 space-y-1">
               {[
                 { id: "ultra_safe", label: "Zero Loss", icon: Lock },
@@ -91,7 +91,7 @@ export function AdvisorTab({ country, cur }: { country: string; cur: string }) {
                   className={cn(
                     "flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-xs transition border",
                     profile === id
-                      ? "bg-emerald-500/15 border-emerald-500/20 text-emerald-300"
+                      ? "chosen border-clay-400/40"
                       : "border-white/5 text-ink-400 hover:text-ink-200",
                   )}
                 >
@@ -103,7 +103,7 @@ export function AdvisorTab({ country, cur }: { country: string; cur: string }) {
           </div>
 
           <div>
-            <label className="text-[11px] text-ink-500">Monthly budget</label>
+            <label className="text-xs text-ink-500">Monthly budget</label>
             <div className="mt-1 grid grid-cols-2 gap-1">
               {[500, 1000, 2000, 5000, 10000, 25000].map((b) => (
                 <button
@@ -112,7 +112,7 @@ export function AdvisorTab({ country, cur }: { country: string; cur: string }) {
                   className={cn(
                     "rounded-lg px-2 py-1.5 text-xs transition border",
                     monthlyBudget === b
-                      ? "bg-emerald-500/15 border-emerald-500/20 text-emerald-300"
+                      ? "chosen border-clay-400/40"
                       : "border-white/5 text-ink-400 hover:text-ink-200",
                   )}
                 >
@@ -151,7 +151,7 @@ export function AdvisorTab({ country, cur }: { country: string; cur: string }) {
               className={cn(
                 "rounded-xl p-4 text-sm",
                 m.role === "user"
-                  ? "bg-emerald-500/10 border border-emerald-500/20 text-emerald-200 ml-12"
+                  ? "ml-12 border border-clay-400/30 bg-clay-500/10 text-ink-50"
                   : "bg-white/5 border border-white/10 text-ink-200 mr-4",
               )}
             >
@@ -161,7 +161,7 @@ export function AdvisorTab({ country, cur }: { country: string; cur: string }) {
                 ) : (
                   <Wallet size={14} />
                 )}
-                <span className="text-[11px] text-ink-500">
+                <span className="text-xs text-ink-500">
                   {m.role === "ai" ? "AI Advisor" : "You"}
                 </span>
               </div>
@@ -183,12 +183,12 @@ export function AdvisorTab({ country, cur }: { country: string; cur: string }) {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && ask(input)}
             placeholder="Ask anything about safe investing..."
-            className="flex-1 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-ink-100 placeholder:text-ink-500 outline-none focus:border-emerald-500/30"
+            className="field flex-1 px-4 py-3 text-sm"
           />
           <button
             onClick={() => ask(input)}
             disabled={mutation.isPending || !input.trim()}
-            className="grid h-12 w-12 place-items-center rounded-xl bg-emerald-500/20 text-emerald-400 transition hover:bg-emerald-500/30 disabled:opacity-40"
+            className="btn-primary h-12 w-12 !px-0"
           >
             <Send size={18} />
           </button>
@@ -197,7 +197,7 @@ export function AdvisorTab({ country, cur }: { country: string; cur: string }) {
         {/* Disclaimer */}
         <div className="flex items-start gap-2 rounded-lg bg-yellow-500/5 border border-yellow-500/10 px-3 py-2">
           <AlertTriangle size={12} className="mt-0.5 shrink-0 text-yellow-500" />
-          <p className="text-[11px] text-yellow-500/70">
+          <p className="text-xs text-yellow-500/70">
             This is educational guidance, not financial advice. Past returns don&apos;t guarantee
             future results. Always do your own research before investing. Consult a SEBI-registered
             advisor for personalized advice.

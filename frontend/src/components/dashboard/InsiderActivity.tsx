@@ -72,8 +72,8 @@ export function InsiderActivity() {
 
                   {/* Name + title */}
                   <div className="flex-1 min-w-0">
-                    <span className="block truncate text-[11px] text-ink-300">{t.name}</span>
-                    <span className="block truncate text-[11px] text-ink-500">
+                    <span className="block truncate text-xs text-ink-300">{t.name}</span>
+                    <span className="block truncate text-xs text-ink-500">
                       {t.label ?? kind}
                       {t.date
                         ? `, ${new Date(t.date + "T00:00:00").toLocaleDateString(undefined, { day: "numeric", month: "short" })}`
@@ -83,7 +83,7 @@ export function InsiderActivity() {
                   </div>
 
                   {/* Shares */}
-                  <span className="text-[11px] font-mono text-ink-500 min-w-[32px] text-right">
+                  <span className="text-xs font-mono text-ink-500 min-w-[32px] text-right">
                     {formatShares(t.shares ?? 0)}
                   </span>
 

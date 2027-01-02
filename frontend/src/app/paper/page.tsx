@@ -9,6 +9,7 @@ import { toast } from "@/components/ui/Toaster";
 import { EquityCurve } from "@/components/paper/EquityCurve";
 import { SourceBadge } from "@/components/ui/SourceBadge";
 import { changeColor, cn, currencySymbol, groupDigits, money, pct } from "@/lib/utils";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 const SUGGESTIONS = ["AAPL", "MSFT", "NVDA", "TSLA", "RELIANCE", "TCS", "INFY"];
 
@@ -25,7 +26,7 @@ function AccountCard({ cur, a }: { cur: string; a: any }) {
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[11px] text-ink-500">Total value</p>
+          <p className="text-xs text-ink-500">Total value</p>
           <p className="font-mono text-2xl font-bold text-ink-100">{fmtMoney(a.equity, cur)}</p>
           <p className={cn("font-mono text-xs", changeColor(a.total_return_pct))}>
             {pct(a.total_return_pct)} since start ({fmtMoney(a.starting_cash, cur)})
@@ -90,7 +91,7 @@ function OrderTicket({ initialSymbol, accounts }: { initialSymbol: string; accou
         <div
           role="radiogroup"
           aria-label="Side"
-          className="grid grid-cols-2 rounded-lg bg-white/5 p-0.5 text-sm"
+          className="grid grid-cols-2 overflow-hidden rounded border border-ink-700 text-sm"
         >
           {(["buy", "sell"] as const).map((s) => (
             <button
@@ -99,7 +100,7 @@ function OrderTicket({ initialSymbol, accounts }: { initialSymbol: string; accou
               aria-checked={side === s}
               onClick={() => setSide(s)}
               className={cn(
-                "rounded-md py-1.5 capitalize transition",
+                "py-1.5 capitalize",
                 side === s
                   ? s === "buy"
                     ? "bg-emerald-500/20 text-emerald-300"
@@ -118,7 +119,7 @@ function OrderTicket({ initialSymbol, accounts }: { initialSymbol: string; accou
             value={symbol}
             onChange={(e) => setSymbol(e.target.value.toUpperCase())}
             placeholder="AAPL or RELIANCE.NS"
-            className="mt-1 w-full rounded-lg border border-white/10 bg-black/20 px-3 py-2 font-mono text-sm text-ink-100 outline-none placeholder:text-ink-600 focus:border-clay-500/40"
+            className="field mt-1 w-full px-3 py-2 font-mono text-sm"
           />
         </label>
         <div className="flex flex-wrap gap-1">
@@ -126,7 +127,7 @@ function OrderTicket({ initialSymbol, accounts }: { initialSymbol: string; accou
             <button
               key={s}
               onClick={() => setSymbol(s)}
-              className="rounded-md border border-white/10 px-2 py-0.5 text-[11px] text-ink-400 hover:text-ink-100"
+              className="rounded-md border border-white/10 px-2 py-0.5 text-xs text-ink-400 hover:text-ink-100"
             >
               {s}
             </button>
@@ -141,7 +142,7 @@ function OrderTicket({ initialSymbol, accounts }: { initialSymbol: string; accou
             step="any"
             value={qty}
             onChange={(e) => setQty(e.target.value === "" ? "" : Number(e.target.value))}
-            className="mt-1 w-full rounded-lg border border-white/10 bg-black/20 px-3 py-2 font-mono text-sm text-ink-100 outline-none focus:border-clay-500/40"
+            className="field mt-1 w-full px-3 py-2 font-mono text-sm"
           />
         </label>
 
@@ -207,26 +208,19 @@ export default function PaperTradingPage() {
   });
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-ink-50">Paper Trading</h1>
-          <p className="text-sm text-ink-500">
-            Practice with virtual money: $100,000 and ₹10,00,000 to start. No real orders, no
-            sign-up.
-          </p>
-        </div>
+    <div className="page">
+      <PageHeader about="Practice with virtual money: $100,000 and ₹10,00,000 to start. No real orders, no sign-up.">
         <button
           onClick={() => {
             if (confirm("Reset your paper account? All positions and history will be cleared."))
               reset.mutate();
           }}
           disabled={reset.isPending}
-          className="flex items-center gap-2 rounded-xl bg-white/5 px-4 py-2.5 text-sm text-ink-300 transition hover:bg-white/10"
+          className="btn"
         >
           <RotateCcw size={14} /> Reset
         </button>
-      </div>
+      </PageHeader>
 
       {isLoading && (
         <div className="flex h-40 items-center justify-center text-ink-500">
@@ -343,7 +337,7 @@ export default function PaperTradingPage() {
             )}
           </BentoCard>
 
-          <p className="col-span-12 text-[11px] text-ink-500">{data.disclaimer}</p>
+          <p className="strip col-span-12 text-xs text-ink-400">{data.disclaimer}</p>
         </div>
       )}
     </div>

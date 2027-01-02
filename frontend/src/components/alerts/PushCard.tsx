@@ -103,7 +103,7 @@ export function PushCard() {
         onClick={() =>
           run(() => enablePush(status.public_key!), "Notifications are on for this device")
         }
-        className="flex items-center gap-1.5 rounded-lg bg-amber-500/15 px-3 py-1.5 text-xs font-medium text-amber-200 hover:bg-amber-500/25 disabled:opacity-50"
+        className="btn-primary px-3 py-1.5"
       >
         {busy ? <Loader2 size={13} className="animate-spin" /> : <BellRing size={13} />} Turn on
       </button>
@@ -111,11 +111,9 @@ export function PushCard() {
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:flex-row sm:items-center">
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-amber-500/10 text-amber-300">
-        <Smartphone size={18} />
-      </span>
-      <p className="flex-1 text-xs leading-relaxed text-ink-300">{body}</p>
+    <div className="strip flex flex-col gap-3 sm:flex-row sm:items-center">
+      <Smartphone size={18} aria-hidden className="shrink-0 text-ink-400" />
+      <p className="flex-1 text-sm text-ink-300">{body}</p>
       {action}
     </div>
   );

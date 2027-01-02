@@ -20,10 +20,7 @@ export function ShareButton({ className }: { className?: string }) {
     <button
       onClick={copy}
       aria-label="Copy a shareable link to this view"
-      className={
-        className ??
-        "flex items-center gap-2 rounded-xl bg-white/5 px-4 py-2.5 text-sm text-ink-300 transition hover:bg-white/10"
-      }
+      className={className ?? "btn"}
     >
       <Link2 size={14} /> Share
     </button>

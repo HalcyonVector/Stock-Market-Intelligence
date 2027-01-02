@@ -33,7 +33,7 @@ export function AssetTable({ assets }: Props) {
       subtitle="Comprehensive risk-return profile for each asset"
     >
       <div className="overflow-x-auto">
-        <table className="w-full text-[11px]">
+        <table className="w-full text-xs">
           <thead>
             <tr className="border-b border-white/5 text-ink-500">
               <th className="py-2 text-left font-medium sticky left-0 bg-base-950/80">Asset</th>

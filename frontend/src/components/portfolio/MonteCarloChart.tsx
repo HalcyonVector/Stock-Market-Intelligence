@@ -149,7 +149,7 @@ export function MonteCarloChart({ monteCarlo }: Props) {
       <div className="mt-3 grid grid-cols-4 gap-2 lg:grid-cols-7">
         {stats.map((s) => (
           <div key={s.label} className="rounded-lg bg-black/20 px-2 py-1.5 text-center">
-            <p className="text-[11px] text-ink-500">{s.label}</p>
+            <p className="text-xs text-ink-500">{s.label}</p>
             <p
               className={cn(
                 "font-mono text-sm font-semibold",
@@ -163,7 +163,7 @@ export function MonteCarloChart({ monteCarlo }: Props) {
       </div>
 
       {/* Percentile table */}
-      <div className="mt-2 flex flex-wrap gap-2 text-[11px]">
+      <div className="mt-2 flex flex-wrap gap-2 text-xs">
         {Object.entries(percentiles).map(([k, v]) => (
           <span key={k} className="text-ink-500">
             {k.toUpperCase()}: <span className="font-mono text-ink-300">{fmt(v)}</span>

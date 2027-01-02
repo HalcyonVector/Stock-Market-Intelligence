@@ -20,7 +20,7 @@ export function MiniCard({
   };
   return (
     <div className="rounded-xl bg-white/5 border border-white/10 p-3 text-center">
-      <p className="text-[11px] text-ink-500">{label}</p>
+      <p className="text-xs text-ink-500">{label}</p>
       <p className={cn("mt-1 text-lg font-bold", colorMap[accent] || "text-ink-200")}>{value}</p>
     </div>
   );
@@ -57,10 +57,9 @@ export function SliderInput({
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="mt-1 w-full accent-emerald-500 h-1.5 rounded-full appearance-none bg-white/10 cursor-pointer
+        className="mt-1 w-full accent-clay-500 h-1.5 rounded-full appearance-none bg-white/10 cursor-pointer
           [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4
-          [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-emerald-400
-          [&::-webkit-slider-thumb]:shadow-[0_0_8px_rgba(16,185,129,0.4)]"
+          [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-clay-400"
       />
     </div>
   );

@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Play, Loader2 } from "lucide-react";
 import {
@@ -18,9 +18,12 @@ import {
 } from "recharts";
 import { api } from "@/lib/api";
 import { BentoCard } from "@/components/ui/BentoCard";
-import { cn, groupDigits } from "@/lib/utils";
+import { cn, groupDigits, shortDay } from "@/lib/utils";
 import { Term } from "@/components/ui/Term";
 import { WalkForward } from "@/components/backtest/WalkForward";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { NextSteps } from "@/components/ui/NextSteps";
+import Link from "next/link";
 
 export default function BacktestPage() {
   const [symbol, setSymbol] = useState("AAPL");
@@ -34,9 +37,27 @@ export default function BacktestPage() {
   });
 
   const mutation = useMutation({
-    mutationFn: () =>
-      api.backtest(symbol.toUpperCase(), strategy, undefined, Number(capital), Number(lookback)),
+    mutationFn: (s: string) =>
+      api.backtest(s.trim().toUpperCase(), strategy, undefined, Number(capital), Number(lookback)),
   });
+  const { mutate } = mutation;
+  const run = () => {
+    mutate(symbol);
+    const url = new URL(window.location.href);
+    url.searchParams.set("symbol", symbol.trim().toUpperCase());
+    window.history.replaceState(window.history.state, "", url.toString());
+  };
+
+  // Open on a finished test, of the stock in links like /backtest?symbol=MSFT.
+  useEffect(() => {
+    const linked = new URLSearchParams(window.location.search).get("symbol")?.toUpperCase();
+    if (linked) setSymbol(linked);
+    mutate(linked ?? "AAPL");
+    // Runs once: later tests start from the button.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // The stock the figures below belong to, which the box may have moved on from.
+  const tested = (mutation.variables ?? symbol).trim().toUpperCase();
 
   const result = mutation.data;
   const cur = result?.costs?.currency === "INR" ? "₹" : "$";
@@ -49,31 +70,35 @@ export default function BacktestPage() {
   };
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold text-ink-50">Strategy Backtester</h1>
-        <p className="text-sm text-ink-500">
-          Test trading strategies against historical data, after trading costs and tax
-        </p>
-      </div>
+    <div className="page">
+      <PageHeader about="Run a trading rule on past prices, after trading costs and tax">
+        {result && !result.error && (
+          <>
+            <Link href={`/stock/${encodeURIComponent(tested)}`} className="btn">
+              Open {tested}
+            </Link>
+            <NextSteps symbols={[tested]} steps={["paper", "alert"]} />
+          </>
+        )}
+      </PageHeader>
 
       {/* Config */}
-      <BentoCard span="col-span-12" title="Configuration">
+      <BentoCard span="col-span-12" title="What to test">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
           <div>
-            <label className="block text-[11px] text-ink-500 mb-1">Symbol</label>
+            <label className="block text-xs text-ink-500 mb-1">Symbol</label>
             <input
               value={symbol}
               onChange={(e) => setSymbol(e.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-black/20 px-2.5 py-1.5 text-xs font-mono outline-none focus:border-clay-500/40"
+              className="field w-full px-2.5 py-1.5 text-xs font-mono"
             />
           </div>
           <div>
-            <label className="block text-[11px] text-ink-500 mb-1">Strategy</label>
+            <label className="block text-xs text-ink-500 mb-1">Strategy</label>
             <select
               value={strategy}
               onChange={(e) => setStrategy(e.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-black/20 px-2.5 py-1.5 text-xs outline-none focus:border-clay-500/40"
+              className="field w-full px-2.5 py-1.5 text-xs"
             >
               {(strategies ?? []).map((s: any) => (
                 <option key={s.id} value={s.id}>
@@ -83,22 +108,22 @@ export default function BacktestPage() {
             </select>
           </div>
           <div>
-            <label className="block text-[11px] text-ink-500 mb-1">
+            <label className="block text-xs text-ink-500 mb-1">
               Initial Capital (stock currency)
             </label>
             <input
               type="number"
               value={capital}
               onChange={(e) => setCapital(e.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-black/20 px-2.5 py-1.5 text-xs font-mono outline-none focus:border-clay-500/40"
+              className="field w-full px-2.5 py-1.5 text-xs font-mono"
             />
           </div>
           <div>
-            <label className="block text-[11px] text-ink-500 mb-1">Lookback (days)</label>
+            <label className="block text-xs text-ink-500 mb-1">Lookback (days)</label>
             <select
               value={lookback}
               onChange={(e) => setLookback(e.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-black/20 px-2.5 py-1.5 text-xs outline-none focus:border-clay-500/40"
+              className="field w-full px-2.5 py-1.5 text-xs"
             >
               <option value="90">90 days</option>
               <option value="180">180 days</option>
@@ -107,9 +132,9 @@ export default function BacktestPage() {
           </div>
           <div className="flex items-end">
             <button
-              onClick={() => mutation.mutate()}
+              onClick={run}
               disabled={mutation.isPending}
-              className="flex w-full items-center justify-center gap-1 rounded-lg bg-clay-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-clay-500 transition disabled:opacity-50"
+              className="btn-primary w-full py-1.5"
             >
               {mutation.isPending ? (
                 <Loader2 size={14} className="animate-spin" />
@@ -121,7 +146,7 @@ export default function BacktestPage() {
           </div>
         </div>
         {strategies && (
-          <p className="mt-2 text-[11px] text-ink-500">
+          <p className="mt-2 text-xs text-ink-500">
             {(strategies.find((s: any) => s.id === strategy) as any)?.description}
           </p>
         )}
@@ -130,7 +155,7 @@ export default function BacktestPage() {
       {result && !result.error && (
         <>
           {/* Performance metrics */}
-          <div className="grid grid-cols-2 gap-2 lg:grid-cols-6">
+          <div className="panels grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
             {[
               {
                 label: "Total Return",
@@ -154,28 +179,25 @@ export default function BacktestPage() {
               { label: "Sharpe", value: result.sharpe_ratio, color: result.sharpe_ratio > 1 },
               { label: "Max Drawdown", value: `-${result.max_drawdown_pct}%`, color: false },
             ].map((m: { label: string; value: any; color: boolean; before?: string }) => (
-              <div
-                key={m.label}
-                className="rounded-xl border border-white/5 bg-white/[0.02] p-3 text-center"
-              >
-                <p className="text-[11px] text-ink-500">
+              <div key={m.label} className="strip">
+                <p className="text-xs text-ink-400">
                   <Term>{m.label}</Term>
                 </p>
                 <p
                   className={cn(
-                    "font-mono text-lg font-bold",
+                    "font-mono text-2xl font-bold",
                     m.color ? "text-emerald-400" : "text-crimson-400",
                   )}
                 >
                   {m.value}
                 </p>
-                {m.before && <p className="text-[11px] text-ink-500">before costs {m.before}</p>}
+                {m.before && <p className="text-xs text-ink-400">before costs {m.before}</p>}
               </div>
             ))}
           </div>
 
           {result.costs && (
-            <div className="rounded-xl border border-white/5 bg-white/[0.02] p-3 text-xs text-ink-400">
+            <div className="strip text-xs text-ink-400">
               <p className="mb-1 text-ink-200">
                 Figures are after costs{result.tax_paid > 0 ? " and tax" : ""}, as if everything is
                 sold on the last day (buy and hold too). Costs paid{" "}
@@ -193,18 +215,31 @@ export default function BacktestPage() {
                   </>
                 )}
               </p>
-              <p className="text-[11px] text-ink-500">Assumed: {result.costs.notes.join("; ")}.</p>
+              <p className="text-xs text-ink-400">Assumed: {result.costs.notes.join("; ")}.</p>
             </div>
           )}
 
           {/* Equity curve */}
-          <BentoCard span="col-span-12" title="Equity Curve vs Buy & Hold">
+          <BentoCard
+            span="col-span-12"
+            title={`${tested}: the strategy against buying and holding`}
+          >
             <ResponsiveContainer width="100%" height={300}>
               <ComposedChart data={result.equity_curve}>
                 <CartesianGrid stroke="rgba(255,255,255,0.03)" vertical={false} />
-                <XAxis dataKey="t" tick={{ fill: "#a9969b", fontSize: 11 }} />
-                <YAxis tick={{ fill: "#a9969b", fontSize: 11 }} width={55} />
-                <Tooltip contentStyle={tooltipStyle} />
+                <XAxis
+                  dataKey="t"
+                  tick={{ fill: "#b3a1a6", fontSize: 12 }}
+                  tickFormatter={shortDay}
+                  minTickGap={48}
+                />
+                <YAxis
+                  domain={["auto", "auto"]}
+                  tick={{ fill: "#b3a1a6", fontSize: 12 }}
+                  tickFormatter={(v: number) => groupDigits(v, cur, 0)}
+                  width={64}
+                />
+                <Tooltip contentStyle={tooltipStyle} labelFormatter={shortDay} />
                 <Legend />
                 <ReferenceLine
                   y={Number(capital)}
@@ -243,7 +278,7 @@ export default function BacktestPage() {
           )}
 
           {/* Trade stats + log */}
-          <div className="grid gap-3 lg:grid-cols-2">
+          <div className="panels lg:grid-cols-2">
             <BentoCard span="col-span-1" title="Trade Statistics">
               <div className="space-y-1 text-xs">
                 <Row k="Total Trades" v={result.num_trades} />
@@ -266,7 +301,7 @@ export default function BacktestPage() {
                     <div className="flex items-center gap-2">
                       <span
                         className={cn(
-                          "rounded-md px-1.5 py-0.5 text-[11px] font-bold",
+                          "rounded-md px-1.5 py-0.5 text-xs font-bold",
                           t.action === "BUY"
                             ? "bg-emerald-500/15 text-emerald-400"
                             : "bg-crimson-600/15 text-crimson-400",
@@ -274,9 +309,9 @@ export default function BacktestPage() {
                       >
                         {t.action}
                       </span>
-                      <span className="text-[11px] text-ink-500">{t.date}</span>
+                      <span className="text-xs text-ink-400">{t.date}</span>
                     </div>
-                    <div className="text-right text-[11px] font-mono">
+                    <div className="text-right text-xs font-mono">
                       <span className="text-ink-100">
                         {cur}
                         {t.price}
@@ -301,19 +336,14 @@ export default function BacktestPage() {
         </>
       )}
 
-      {result?.error && (
-        <div className="rounded-xl border border-crimson-500/20 bg-crimson-600/5 p-4 text-sm text-crimson-300">
-          {result.error}
-        </div>
-      )}
+      {result?.error && <div className="strip text-sm text-crimson-300">{result.error}</div>}
 
-      {!result && !mutation.isPending && (
-        <div className="flex h-40 items-center justify-center rounded-2xl border border-dashed border-white/10">
-          <p className="text-sm text-ink-500">
-            Configure your strategy above and click{" "}
-            <span className="text-clay-400">Run Backtest</span>
-          </p>
-        </div>
+      {!result && (
+        <p className="strip flex min-h-[40vh] items-center justify-center text-sm text-ink-400">
+          {mutation.isError
+            ? "The test could not run right now. Try again in a minute."
+            : `Testing ${tested} on the past year of prices...`}
+        </p>
       )}
     </div>
   );

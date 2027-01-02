@@ -17,10 +17,8 @@ export function RatesNotice({ asOf, validUntil }: { asOf?: string; validUntil?: 
   return (
     <div
       className={cn(
-        "flex items-start gap-2 rounded-xl border px-3 py-2 text-xs",
-        stale
-          ? "border-amber-500/30 bg-amber-500/10 text-amber-200"
-          : "border-white/10 bg-white/5 text-ink-400",
+        "strip flex items-start gap-2 text-sm",
+        stale ? "text-amber-200" : "text-ink-400",
       )}
     >
       <Info size={14} className="mt-0.5 shrink-0" />

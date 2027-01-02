@@ -32,11 +32,11 @@ function SignalBadge({ label, value, signal }: { label: string; value: string; s
 
   return (
     <div className={cn("rounded-lg border px-3 py-2 text-center", color)}>
-      <p className="text-[11px] text-ink-500">
+      <p className="text-xs text-ink-500">
         <Term>{label}</Term>
       </p>
       <p className="font-mono text-lg font-bold">{value}</p>
-      <p className="text-[11px] capitalize">{signal}</p>
+      <p className="text-xs capitalize">{signal}</p>
     </div>
   );
 }
@@ -152,7 +152,7 @@ export function TechnicalIndicators({ symbol }: { symbol: string }) {
             <Line dataKey="close" stroke="#ff4d6a" strokeWidth={1.5} dot={false} />
           </ComposedChart>
         </ResponsiveContainer>
-        <div className="mt-1 flex gap-3 text-[11px]">
+        <div className="mt-1 flex gap-3 text-xs">
           <span className="flex items-center gap-1">
             <span className="h-0.5 w-3 bg-[#ff4d6a]" /> Price
           </span>

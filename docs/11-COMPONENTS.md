@@ -3,7 +3,7 @@
 ## Layout
 | Component | File | Role |
 |-----------|------|------|
-| TopBar | `layout/TopBar.tsx` | Brand, market switch, every page link, search (Ctrl K) |
+| Sidebar | `layout/Sidebar.tsx` | Brand, market switch, search (Ctrl K), every page link, collapse button |
 | PhoneNav | `layout/PhoneNav.tsx` | Header, tab bar and drawer on phones and tablets |
 | RootLayout | `app/layout.tsx` | Providers, shell, disclaimer footer |
 
@@ -11,6 +11,8 @@
 | Component | File | Role |
 |-----------|------|------|
 | BentoCard | `ui/BentoCard.tsx` | Panel with a heading, freshness time and grid span |
+| PageHeader | `ui/PageHeader.tsx` | Page title (taken from the menu), one line about the page, actions |
+| NextSteps | `ui/NextSteps.tsx` | Links that open the other tools on the stocks in hand |
 | ScorePill | `ui/ScorePill.tsx` | Color-coded score chip |
 | CommandPalette | `ui/CommandPalette.tsx` | ⌘K ticker search overlay |
 

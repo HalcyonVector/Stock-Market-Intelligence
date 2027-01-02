@@ -4,6 +4,7 @@ import { FileUp, Loader2, Info } from "lucide-react";
 import { api } from "@/lib/api";
 import { parseHoldingsCsv } from "@/lib/holdingsCsv";
 import { BentoCard } from "@/components/ui/BentoCard";
+import { Segmented } from "@/components/ui/Segmented";
 import { SourceBadge } from "@/components/ui/SourceBadge";
 import { cn, pct } from "@/lib/utils";
 
@@ -55,20 +56,15 @@ export function BrokerImport({
       subtitle="Import a holdings CSV from your broker (Zerodha, Upstox, Groww with symbols, or any CSV with symbol, quantity and average cost)"
     >
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex gap-1 rounded-lg bg-white/5 p-0.5 text-xs">
-          {(["IN", "US"] as const).map((m) => (
-            <button
-              key={m}
-              onClick={() => setMarket(m)}
-              className={cn(
-                "rounded-md px-2.5 py-1",
-                market === m ? "bg-white/10 text-ink-100" : "text-ink-400",
-              )}
-            >
-              {m === "IN" ? "Indian broker" : "US broker"}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          label="Broker"
+          options={[
+            { id: "IN", label: "Indian broker" },
+            { id: "US", label: "US broker" },
+          ]}
+          value={market}
+          onPick={setMarket}
+        />
         <input
           ref={fileRef}
           type="file"
@@ -79,11 +75,11 @@ export function BrokerImport({
         <button
           onClick={() => fileRef.current?.click()}
           disabled={busy}
-          className="flex items-center gap-1.5 rounded-lg bg-clay-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-clay-500 disabled:opacity-50"
+          className="btn-primary px-3 py-1.5"
         >
           {busy ? <Loader2 size={13} className="animate-spin" /> : <FileUp size={13} />} Choose CSV
         </button>
-        <span className="flex items-center gap-1 text-[11px] text-ink-500">
+        <span className="flex items-center gap-1 text-xs text-ink-500">
           <Info size={12} /> Read in your browser; only tickers and quantities are sent to price
           them, and nothing is saved.
         </span>
@@ -100,11 +96,11 @@ export function BrokerImport({
           <div className="flex flex-wrap gap-2">
             {Object.entries(result.totals).map(([cur, t]: [string, any]) => (
               <div key={cur} className="rounded-xl bg-white/5 px-3 py-2">
-                <p className="text-[11px] text-ink-500">{cur} holdings</p>
+                <p className="text-xs text-ink-500">{cur} holdings</p>
                 <p className="font-mono text-lg font-semibold">{fmt(t.value, cur)}</p>
                 <p
                   className={cn(
-                    "text-[11px]",
+                    "text-xs",
                     (t.pnl_pct ?? 0) >= 0 ? "text-emerald-400" : "text-red-400",
                   )}
                 >

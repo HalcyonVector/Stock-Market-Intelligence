@@ -138,7 +138,7 @@ export function GlobalCues() {
               Historical odds appear after the next weekly Market Study run.
             </p>
           )}
-          <p className="text-[11px] text-ink-500">
+          <p className="text-xs text-ink-500">
             Past {cues?.sessions ?? "year's"} sessions, S&amp;P 500 (SPY) vs Nifty 50. A tendency,
             not a forecast.{" "}
             <Link href="/study" className="text-clay-300 hover:text-clay-200">
@@ -175,7 +175,7 @@ function Move({
       >
         {pct == null ? "pending" : signed(pct)}
       </p>
-      <p className="text-[11px] text-ink-500">{note}</p>
+      <p className="text-xs text-ink-500">{note}</p>
     </div>
   );
 }
@@ -188,7 +188,7 @@ function PairChart({ pairs }: { pairs: Pair[] }) {
   const same = done.filter((p) => Math.sign(p.india!) === Math.sign(p.us)).length;
   return (
     <figure className="flex min-h-[170px] flex-1 flex-col">
-      <figcaption className="mb-1 flex flex-wrap items-baseline justify-between gap-x-3 text-[11px] text-ink-500">
+      <figcaption className="mb-1 flex flex-wrap items-baseline justify-between gap-x-3 text-xs text-ink-500">
         <span>
           <Swatch c={US} /> US session <Swatch c={IN} className="ml-2" /> Nifty&apos;s next
         </span>
@@ -219,7 +219,7 @@ function PairChart({ pairs }: { pairs: Pair[] }) {
           );
         })}
       </div>
-      <div className="mt-1 flex justify-between font-mono text-[11px] text-ink-500">
+      <div className="mt-1 flex justify-between font-mono text-xs text-ink-500">
         <span>{fmt(pairs[0].usDate, { day: "numeric", month: "short" })}</span>
         <span>tallest bar {max.toFixed(1)}%, shaded = same direction</span>
         <span>{fmt(pairs[pairs.length - 1].usDate, { day: "numeric", month: "short" })}</span>

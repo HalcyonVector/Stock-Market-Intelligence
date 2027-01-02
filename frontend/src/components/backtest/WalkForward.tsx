@@ -76,7 +76,7 @@ export function WalkForward({ wf, strategy }: { wf: WF; strategy: string }) {
     >
       <div className="grid gap-8 lg:grid-cols-[1.35fr_1fr]">
         <div>
-          <div className="mb-2 flex flex-wrap gap-x-4 text-[11px] text-ink-500">
+          <div className="mb-2 flex flex-wrap gap-x-4 text-xs text-ink-500">
             <span>
               <i className="mr-1.5 inline-block h-2 w-4 rounded-sm border border-white/25 align-middle" />
               tuned on
@@ -110,7 +110,7 @@ export function WalkForward({ wf, strategy }: { wf: WF; strategy: string }) {
                     }}
                   />
                 </div>
-                <p className="mt-1 text-[11px] leading-relaxed text-ink-400">
+                <p className="mt-1 text-xs leading-relaxed text-ink-400">
                   <span className="font-mono text-ink-200">{signed(f.train_pct)}</span>
                   {" in tuning, then "}
                   {md(f.test[0])} to {md(f.test[1])}:{" "}
@@ -178,7 +178,7 @@ export function WalkForward({ wf, strategy }: { wf: WF; strategy: string }) {
               );
             })}
           </ul>
-          <p className="mt-4 text-[11px] leading-relaxed text-ink-500">
+          <p className="mt-4 text-xs leading-relaxed text-ink-500">
             After trading costs, before tax. The hindsight row picks the winner after the fact, so
             nobody could have traded it. {wf.sessions} sessions on one stock is a small sample.
           </p>

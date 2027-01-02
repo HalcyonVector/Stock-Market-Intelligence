@@ -1,200 +1,182 @@
 "use client";
 
 /** Browse safe instruments. */
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/lib/api";
-import { motion, AnimatePresence } from "framer-motion";
-import { Lock, CheckCircle2, ExternalLink } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { ChevronDown } from "lucide-react";
 import { RatesNotice } from "@/components/invest/SafeInvestTools";
-import { RISK_BG, RISK_COLORS, RISK_LABELS } from "./invest-format";
+import { Segmented } from "@/components/ui/Segmented";
+import { api } from "@/lib/api";
+import { cn } from "@/lib/utils";
+import { LIQUIDITY_LABELS, RISK_LABELS } from "./invest-format";
 
-/* ─── Instruments Tab ─────────────────────────────────────────────── */
+const words = (s?: string) => String(s ?? "").replace(/_/g, " ");
+
 export function InstrumentsTab({ country, cur }: { country: string; cur: string }) {
-  const { data } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     queryKey: ["instruments", country],
     queryFn: () => api.instruments(country),
   });
-  const [selectedRisk, setSelectedRisk] = useState<string | null>(null);
+  const [risk, setRisk] = useState("all");
 
-  const instruments = data?.instruments ?? [];
-  const filtered = selectedRisk
-    ? instruments.filter((i: any) => i.risk === selectedRisk)
-    : instruments;
-
-  const riskLevels = [...new Set(instruments.map((i: any) => i.risk))] as string[];
+  const instruments: any[] = data?.instruments ?? [];
+  const risks = [...new Set(instruments.map((i) => i.risk as string))];
+  // The other country may not have the risk level that was picked.
+  const shownRisk = risks.includes(risk) ? risk : "all";
+  const rows = instruments.filter((i) => shownRisk === "all" || i.risk === shownRisk);
+  const topRate = Math.max(1, ...instruments.map((i) => i.return_range[1]));
 
   return (
-    <div className="space-y-4">
+    <div className="panels">
       {country === "IN" && (
         <RatesNotice asOf={data?.rates_as_of} validUntil={data?.rates_valid_until} />
       )}
-      {/* Risk filter pills */}
-      <div className="flex flex-wrap gap-2">
-        <button
-          onClick={() => setSelectedRisk(null)}
-          className={cn(
-            "rounded-lg px-3 py-1.5 text-xs font-medium transition border",
-            !selectedRisk
-              ? "bg-white/10 border-white/20 text-white"
-              : "border-white/5 text-ink-400 hover:text-ink-200",
-          )}
-        >
-          All
-        </button>
-        {riskLevels.map((r) => (
-          <button
-            key={r}
-            onClick={() => setSelectedRisk(r === selectedRisk ? null : r)}
-            className={cn(
-              "rounded-lg px-3 py-1.5 text-xs font-medium transition border",
-              selectedRisk === r ? RISK_BG[r] : "border-white/5 text-ink-400 hover:text-ink-200",
-              selectedRisk === r && RISK_COLORS[r],
-            )}
-          >
-            {r === "zero" && <Lock className="inline mr-1" size={10} />}
-            {RISK_LABELS[r] || r}
-          </button>
-        ))}
-      </div>
-
-      {/* Cards */}
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {filtered.map((inst: any) => (
-          <InstrumentCard key={inst.id} inst={inst} cur={cur} />
-        ))}
-      </div>
-
-      {/* Zero-loss banner */}
-      <div className="flex items-start gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4">
-        <CheckCircle2 size={20} className="mt-0.5 shrink-0 text-emerald-400" />
-        <div>
-          <p className="text-sm font-medium text-emerald-300">
-            Understanding &ldquo;Zero Risk&rdquo;
-          </p>
-          <p className="mt-1 text-xs text-ink-400">
-            Instruments marked as &ldquo;Zero Risk&rdquo; are backed by government guarantee or
-            DICGC/FDIC insurance. Your principal is protected. However, returns may not beat
-            inflation in all periods. &ldquo;Very Low&rdquo; risk means extremely rare chance of
-            minor fluctuation, but historically no losses over 3+ months.
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function InstrumentCard({ inst, cur }: { inst: any; cur: string }) {
-  const [expanded, setExpanded] = useState(false);
-
-  return (
-    <motion.div
-      layout
-      className={cn(
-        "rounded-2xl border p-4 transition cursor-pointer",
-        RISK_BG[inst.risk] || "bg-white/5 border-white/10",
-      )}
-      onClick={() => setExpanded(!expanded)}
-    >
-      <div className="flex items-start justify-between">
-        <div className="flex-1">
-          <div className="flex items-center gap-2">
-            <span className={cn("text-xs font-semibold", RISK_COLORS[inst.risk])}>
-              {inst.risk === "zero" && <Lock className="inline mr-1" size={10} />}
-              {RISK_LABELS[inst.risk]}
-            </span>
-            <span className="rounded bg-white/5 px-1.5 py-0.5 text-[11px] text-ink-500">
-              {String(inst.category).replace(/_/g, " ")}
-            </span>
-            <span
-              className="rounded bg-white/5 px-1.5 py-0.5 text-[11px] font-medium text-ink-400"
-              title={cur === "₹" ? "India" : "United States"}
-            >
-              {cur === "₹" ? "IN" : "US"}
-            </span>
+      <section className="glass p-4 sm:p-5">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-base font-bold text-ink-50">What each one pays</h2>
+            <p className="text-xs text-ink-400">
+              The bar is the usual range of yearly returns and the mark is today&apos;s rate. Open a
+              row for lock-in, tax and where to buy.
+            </p>
           </div>
-          <h3 className="mt-1 text-sm font-semibold text-ink-100">{inst.name}</h3>
+          <Segmented
+            label="Risk"
+            options={[
+              { id: "all", label: "All" },
+              ...risks.map((r) => ({ id: r, label: RISK_LABELS[r] ?? r })),
+            ]}
+            value={shownRisk}
+            onPick={setRisk}
+          />
         </div>
-        <div className="text-right">
-          <p className="text-lg font-bold text-emerald-400">{inst.current_rate}%</p>
-          <p
-            className={cn(
-              "text-[11px]",
-              inst.rate_source && inst.rate_source !== "static" ? "text-tide-400" : "text-ink-500",
-            )}
-            title={inst.rate_source && inst.rate_source !== "static" ? inst.rate_source : undefined}
-          >
-            {inst.rate_source && inst.rate_source !== "static"
-              ? `live${inst.rate_as_of ? `, ${inst.rate_as_of}` : ""}`
-              : "static estimate"}
+        {rows.length ? (
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-base-700 text-left text-xs text-ink-400">
+                <th className="py-2 font-medium">Name</th>
+                <th className="hidden py-2 font-medium sm:table-cell">Risk</th>
+                <th className="py-2 text-right font-medium">Rate now</th>
+                <th className="hidden w-[24%] px-6 py-2 font-medium md:table-cell">Usual range</th>
+                <th className="hidden py-2 text-right font-medium md:table-cell">Minimum</th>
+                <th className="hidden py-2 pl-6 font-medium lg:table-cell">Getting money out</th>
+                <th className="w-8">
+                  <span className="sr-only">Details</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((inst) => (
+                <InstrumentRow key={inst.id} inst={inst} cur={cur} topRate={topRate} />
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <p className="py-10 text-center text-sm text-ink-400">
+            {isLoading && "Loading rates..."}
+            {isError && "The rates could not be loaded right now."}
           </p>
-        </div>
-      </div>
-
-      <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-        <div className="rounded-lg bg-black/20 px-2 py-1.5">
-          <p className="text-[11px] text-ink-500">Return Range</p>
-          <p className="text-xs font-medium text-ink-200">
-            {inst.return_range[0]}–{inst.return_range[1]}%
-          </p>
-        </div>
-        <div className="rounded-lg bg-black/20 px-2 py-1.5">
-          <p className="text-[11px] text-ink-500">Min</p>
-          <p className="text-xs font-medium text-ink-200">
-            {cur}
-            {inst.min_investment}
-          </p>
-        </div>
-        <div className="rounded-lg bg-black/20 px-2 py-1.5">
-          <p className="text-[11px] text-ink-500">Liquidity</p>
-          <p className="text-xs font-medium text-ink-200 capitalize">
-            {inst.liquidity?.replace("_", " ")}
-          </p>
-        </div>
-      </div>
-
-      <AnimatePresence>
-        {expanded && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="overflow-hidden"
-          >
-            <div className="mt-3 space-y-2 border-t border-white/5 pt-3">
-              <Detail label="Lock-in" value={inst.lock_in} />
-              <Detail label="Ideal For" value={inst.ideal_for} />
-              <Detail label="Tax Benefits" value={inst.tax_benefit} />
-              <Detail label="Guarantee" value={inst.guarantee} />
-              <Detail label="Compounding" value={inst.compounding} />
-              {inst.rate_source && inst.rate_source !== "static" && (
-                <Detail
-                  label="Rate Source"
-                  value={`${inst.rate_source}${inst.reference_fund ? `, ${inst.reference_fund}` : ""}`}
-                />
-              )}
-              <div className="mt-2 flex items-center gap-2 rounded-lg bg-emerald-500/10 px-3 py-2">
-                <ExternalLink size={12} className="text-emerald-400" />
-                <p className="text-xs text-emerald-300">{inst.where_to_invest}</p>
-              </div>
-            </div>
-          </motion.div>
         )}
-      </AnimatePresence>
+      </section>
 
-      <p className="mt-2 text-[11px] text-ink-500 text-center">
-        {expanded ? "Click to collapse" : "Click for details"}
-      </p>
-    </motion.div>
+      <section className="strip">
+        <h2 className="text-sm font-semibold text-ink-100">What &ldquo;Zero Risk&rdquo; means</h2>
+        <p className="mt-1 max-w-[90ch] text-sm text-ink-400">
+          The money you put in is backed by the government or by DICGC/FDIC insurance. Returns may
+          still trail inflation in some years. &ldquo;Very Low&rdquo; means a small dip is possible
+          but rare, with no losses so far over periods longer than three months.
+        </p>
+      </section>
+    </div>
   );
 }
 
-function Detail({ label, value }: { label: string; value: string }) {
+function InstrumentRow({ inst, cur, topRate }: { inst: any; cur: string; topRate: number }) {
+  const [open, setOpen] = useState(false);
+  const [low, high] = inst.return_range;
+  const live = inst.rate_source && inst.rate_source !== "static";
+  const at = (rate: number) => `${Math.min(100, (rate / topRate) * 100)}%`;
+  const details: [string, string][] = [
+    ["Lock-in", inst.lock_in],
+    ["Good for", inst.ideal_for],
+    ["Tax", inst.tax_benefit],
+    ["Guarantee", inst.guarantee],
+    ["Compounding", inst.compounding],
+    ["Where to buy", inst.where_to_invest],
+  ];
+  if (live) {
+    const fund = inst.reference_fund ? `, ${inst.reference_fund}` : "";
+    details.push(["Rate source", `${inst.rate_source}${fund}`]);
+  }
+
   return (
-    <div>
-      <span className="text-[11px] font-medium text-ink-500">{label}</span>
-      <p className="text-xs text-ink-300">{value}</p>
-    </div>
+    <Fragment>
+      <tr className="border-b border-base-700 hover:bg-base-800/60">
+        <td className="py-2.5 pr-3">
+          <button
+            onClick={() => setOpen(!open)}
+            aria-expanded={open}
+            className="text-left font-semibold text-ink-50 hover:text-clay-300"
+          >
+            {inst.name}
+          </button>
+          <p className="text-xs text-ink-400 first-letter:uppercase">{words(inst.category)}</p>
+        </td>
+        <td className="hidden py-2.5 text-ink-200 sm:table-cell">
+          {RISK_LABELS[inst.risk] ?? inst.risk}
+        </td>
+        <td className="py-2.5 text-right">
+          <span className="font-mono text-base font-semibold text-ink-50">
+            {inst.current_rate}%
+          </span>
+          <p className="text-xs text-ink-400">
+            {live ? `live${inst.rate_as_of ? `, ${inst.rate_as_of}` : ""}` : "estimate, not live"}
+          </p>
+        </td>
+        <td className="hidden px-6 py-2.5 md:table-cell">
+          <div className="relative h-2 bg-base-800">
+            <span
+              className="absolute inset-y-0 bg-clay-700"
+              style={{ left: at(low), right: `calc(100% - ${at(high)})` }}
+            />
+            <span
+              className="absolute -inset-y-1 w-0.5 bg-ink-50"
+              style={{ left: at(inst.current_rate) }}
+            />
+          </div>
+          <p className="mt-1 text-xs text-ink-400">
+            {low}% to {high}%
+          </p>
+        </td>
+        <td className="hidden py-2.5 text-right font-mono text-ink-200 md:table-cell">
+          {cur}
+          {inst.min_investment}
+        </td>
+        <td className="hidden py-2.5 pl-6 text-ink-200 first-letter:uppercase lg:table-cell">
+          {LIQUIDITY_LABELS[inst.liquidity] ?? words(inst.liquidity)}
+        </td>
+        <td className="py-2.5 text-right">
+          <ChevronDown
+            size={16}
+            aria-hidden
+            className={cn("ml-auto text-ink-400 transition-transform", open && "rotate-180")}
+          />
+        </td>
+      </tr>
+      {open && (
+        <tr className="border-b border-base-700 bg-base-950/60">
+          <td colSpan={7} className="px-3 py-4">
+            <dl className="grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+              {details.map(([label, value]) => (
+                <div key={label}>
+                  <dt className="text-xs text-ink-400">{label}</dt>
+                  <dd className="text-sm text-ink-100">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </td>
+        </tr>
+      )}
+    </Fragment>
   );
 }

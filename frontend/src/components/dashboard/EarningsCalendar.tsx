@@ -61,19 +61,17 @@ export function EarningsCalendar() {
                       <span className="font-mono text-xs font-bold text-ink-100 group-hover:text-clay-400 transition-colors">
                         {e.symbol}
                       </span>
-                      <span className="text-[11px] text-ink-500 truncate max-w-[90px]">
-                        {e.name}
-                      </span>
+                      <span className="text-xs text-ink-500 truncate max-w-[90px]">{e.name}</span>
                     </div>
                     {/* EPS estimate + range */}
                     {e.eps_estimate != null && (
                       <div className="mt-0.5 flex items-center gap-1">
-                        <span className="text-[11px] font-mono text-ink-300">
+                        <span className="text-xs font-mono text-ink-300">
                           EPS est. {e.currency === "INR" ? "₹" : "$"}
                           {e.eps_estimate?.toFixed(2)}
                         </span>
                         {e.eps_low != null && e.eps_high != null && (
-                          <span className="text-[11px] text-ink-500">
+                          <span className="text-xs text-ink-500">
                             ({e.eps_low?.toFixed(2)}–{e.eps_high?.toFixed(2)})
                           </span>
                         )}
@@ -83,7 +81,7 @@ export function EarningsCalendar() {
                     {surprise !== null && (
                       <span
                         className={cn(
-                          "inline-block mt-0.5 rounded-full px-1.5 py-px text-[11px] font-mono font-medium",
+                          "inline-block mt-0.5 rounded-full px-1.5 py-px text-xs font-mono font-medium",
                           surprise >= 0
                             ? "bg-emerald-500/10 text-emerald-400"
                             : "bg-crimson-600/10 text-crimson-400",
@@ -99,7 +97,7 @@ export function EarningsCalendar() {
                   <div className="flex-shrink-0">
                     <span
                       className={cn(
-                        "inline-flex items-center justify-center rounded-md px-2 py-1 font-mono text-[11px] font-bold min-w-[44px] text-center",
+                        "inline-flex items-center justify-center rounded-md px-2 py-1 font-mono text-xs font-bold min-w-[44px] text-center",
                         e.days_until <= 3
                           ? "bg-crimson-600/20 text-crimson-400 ring-1 ring-crimson-500/20"
                           : e.days_until <= 7

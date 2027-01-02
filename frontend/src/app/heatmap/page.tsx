@@ -4,8 +4,14 @@ import { Loader2 } from "lucide-react";
 import { api } from "@/lib/api";
 import { MarketMap, moveColour, type MapStock } from "@/components/desk/MarketMap";
 import { changeColor, cn, counted, pct } from "@/lib/utils";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 type SectorRow = { name: string; stocks: MapStock[]; cap: number; change: number };
+
+const share = (part: number, whole: number) => {
+  const percent = whole > 0 ? (part / whole) * 100 : 0;
+  return percent < 1 ? "under 1%" : `${percent.toFixed(0)}%`;
+};
 
 export default function HeatmapPage() {
   const { data, isLoading, isError, refetch } = useQuery({
@@ -49,15 +55,15 @@ export default function HeatmapPage() {
   const totalCap = rows.reduce((sum, r) => sum + r.cap, 0);
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-ink-50">Market Heatmap</h1>
-          <p className="text-sm text-ink-400">
+    <div className="page">
+      <PageHeader
+        about={
+          <>
             {counted(data.total_stocks, "US stock")}. Tile size follows company size, and colour
             shows today&apos;s move.
-          </p>
-        </div>
+          </>
+        }
+      >
         <div className="w-56 text-xs text-ink-300">
           <div
             className="h-3"
@@ -71,34 +77,35 @@ export default function HeatmapPage() {
             <span>+3% or more</span>
           </div>
         </div>
+      </PageHeader>
+
+      <div className="strip">
+        <MarketMap sectors={sectors} height={980} />
       </div>
 
-      <div className="grid items-start gap-x-8 gap-y-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,380px)]">
-        <MarketMap sectors={sectors} height={720} />
-
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="text-right text-xs text-ink-400">
-              <th className="pb-1 text-left font-normal">Sector</th>
-              <th className="pb-1 pl-3 font-normal">Move</th>
-              <th className="pb-1 pl-3 font-normal">Stocks</th>
-              <th className="pb-1 pl-3 font-normal">Value share</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.name} className="border-t border-base-700 text-right font-mono">
-                <th className="py-1.5 text-left font-medium">{r.name}</th>
-                <td className={cn("font-semibold", changeColor(r.change))}>{pct(r.change)}</td>
-                <td>{r.stocks.length}</td>
-                <td className="pr-px">
-                  {totalCap > 0 ? ((r.cap / totalCap) * 100).toFixed(0) : 0}%
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <section className="strip" aria-labelledby="sector-list">
+        <h2 id="sector-list" className="text-base font-bold text-ink-50">
+          Sector by sector
+        </h2>
+        <ul className="mt-1 grid gap-x-10 sm:grid-cols-2 xl:grid-cols-3">
+          {rows.map((r) => (
+            <li
+              key={r.name}
+              className="flex items-baseline justify-between gap-4 border-b border-base-700 py-3"
+            >
+              <span>
+                <span className="font-semibold text-ink-100">{r.name}</span>
+                <span className="block text-sm text-ink-400">
+                  {counted(r.stocks.length, "stock")}, {share(r.cap, totalCap)} of the value shown
+                </span>
+              </span>
+              <span className={cn("font-mono text-lg font-semibold", changeColor(r.change))}>
+                {pct(r.change)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }

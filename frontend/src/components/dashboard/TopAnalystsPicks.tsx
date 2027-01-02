@@ -107,7 +107,7 @@ export function TopAnalystsPicks() {
                       <div className="bg-crimson-600/60" style={{ width: seg(r.sell) }} />
                       <div className="bg-crimson-400/80" style={{ width: seg(r.strong_sell) }} />
                     </div>
-                    <span className="mt-0.5 block text-[11px] text-ink-500">
+                    <span className="mt-0.5 block text-xs text-ink-500">
                       {r.analysts} analysts, {r.buy_pct}% buy
                       {tab === "changes" && r.score_change != null && (
                         <span
@@ -121,7 +121,7 @@ export function TopAnalystsPicks() {
                   </div>
                   <span
                     className={cn(
-                      "shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-medium",
+                      "shrink-0 rounded-md px-1.5 py-0.5 text-xs font-medium",
                       BADGE[r.consensus],
                     )}
                   >
@@ -133,7 +133,7 @@ export function TopAnalystsPicks() {
           })}
         </ul>
       )}
-      <p className="mt-auto pt-2 text-[11px] text-ink-500">
+      <p className="mt-auto pt-2 text-xs text-ink-500">
         Published broker ratings, not a recommendation from this app.
       </p>
     </BentoCard>

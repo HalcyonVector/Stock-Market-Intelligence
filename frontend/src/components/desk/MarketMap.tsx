@@ -26,7 +26,9 @@ export function moveColour(change: number): string {
 // Square roots keep the largest companies from hiding everyone else.
 const size = (s: MapStock) => Math.sqrt(s.market_cap || 0);
 const sectorSize = (stocks: MapStock[]) => stocks.reduce((sum, s) => sum + size(s), 0);
-const HEADER = 20;
+const HEADER = 28;
+const SECTOR_GAP = 14;
+const TILE_GAP = 3;
 
 /** US stocks as tiles grouped by sector: size is company size, colour is today's move. */
 export function MarketMap({
@@ -39,11 +41,12 @@ export function MarketMap({
   const [ref, width] = useWidth<HTMLDivElement>();
   // Narrow screens need a taller map for the names to fit.
   const height = width > 0 && width < 640 ? Math.max(720, wideHeight) : wideHeight;
+  // The last sector's gap falls outside the map, so both edges line up.
   const groups = treemap(Object.entries(sectors), ([, stocks]) => sectorSize(stocks), {
     x: 0,
     y: 0,
-    w: width,
-    h: height,
+    w: width > 0 ? width + SECTOR_GAP : 0,
+    h: height + SECTOR_GAP,
   });
 
   return (
@@ -51,7 +54,13 @@ export function MarketMap({
       {groups.map(({ item: [sector, stocks], ...box }) => {
         const named = box.w > 90;
         const head = named ? HEADER : 2;
-        const tiles = treemap(stocks, size, { x: 0, y: 0, w: box.w - 6, h: box.h - head - 4 });
+        const change = stocks.reduce((sum, s) => sum + (s.change_pct || 0), 0) / stocks.length;
+        const tiles = treemap(stocks, size, {
+          x: 0,
+          y: 0,
+          w: box.w - SECTOR_GAP,
+          h: box.h - head - SECTOR_GAP,
+        });
         return (
           <div
             key={sector}
@@ -60,10 +69,18 @@ export function MarketMap({
             className="absolute"
             style={{ left: box.x, top: box.y, width: box.w, height: box.h }}
           >
-            {named && <p className="truncate pr-2 text-xs leading-5 text-ink-300">{sector}</p>}
+            {named && (
+              <p
+                className="flex items-baseline gap-2 pt-1 text-sm"
+                style={{ width: box.w - SECTOR_GAP }}
+              >
+                <span className="truncate font-semibold text-ink-100">{sector}</span>
+                {box.w > 190 && <span className="text-xs text-ink-400">{pct(change)}</span>}
+              </p>
+            )}
             {tiles.map(({ item: s, x, y, w, h }) => {
               const fits = w > 44 && h > 30;
-              const type = Math.min(24, w / 4.3, h / 2.7);
+              const type = Math.min(30, w / 4.6, h / 2.7);
               return (
                 <Link
                   key={s.symbol}
@@ -74,8 +91,8 @@ export function MarketMap({
                   style={{
                     left: x,
                     top: y + head,
-                    width: Math.max(0, w - 2),
-                    height: Math.max(0, h - 2),
+                    width: Math.max(0, w - TILE_GAP),
+                    height: Math.max(0, h - TILE_GAP),
                     background: moveColour(s.change_pct),
                   }}
                 >

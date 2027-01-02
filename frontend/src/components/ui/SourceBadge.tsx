@@ -20,7 +20,7 @@ export function SourceBadge({
       <span
         title="Live data sources didn't answer, so this is made-up sample data. Don't rely on it."
         className={cn(
-          "inline-flex items-center rounded-md border border-tide-400/30 bg-tide-500/10 px-1.5 py-0.5 text-[11px] font-medium text-tide-300",
+          "inline-flex items-center rounded-md border border-tide-400/30 bg-tide-500/10 px-1.5 py-0.5 text-xs font-medium text-tide-300",
           className,
         )}
       >
@@ -33,7 +33,7 @@ export function SourceBadge({
       <span
         title="Delayed intraday price from the midday NSE update, not a live quote."
         className={cn(
-          "inline-flex items-center rounded-md border border-amber-400/30 bg-amber-500/10 px-1.5 py-0.5 text-[11px] font-medium text-amber-300",
+          "inline-flex items-center rounded-md border border-amber-400/30 bg-amber-500/10 px-1.5 py-0.5 text-xs font-medium text-amber-300",
           className,
         )}
       >
@@ -46,7 +46,7 @@ export function SourceBadge({
       <span
         title="Last daily close, not a live quote (free live quotes aren't available for this stock)."
         className={cn(
-          "inline-flex items-center rounded-md border border-amber-400/30 bg-amber-500/10 px-1.5 py-0.5 text-[11px] font-medium text-amber-300",
+          "inline-flex items-center rounded-md border border-amber-400/30 bg-amber-500/10 px-1.5 py-0.5 text-xs font-medium text-amber-300",
           className,
         )}
       >

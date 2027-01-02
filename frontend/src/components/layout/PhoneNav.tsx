@@ -58,9 +58,7 @@ export function PhoneNav({ onSearch, onSync }: Props) {
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   tab,
-                  active
-                    ? "border-clay-400 bg-base-700 font-semibold text-ink-50"
-                    : "border-transparent text-ink-300",
+                  active ? "chosen border-clay-400" : "border-transparent text-ink-300",
                 )}
               >
                 <Icon size={20} aria-hidden />
@@ -74,9 +72,7 @@ export function PhoneNav({ onSearch, onSync }: Props) {
             aria-expanded={open}
             className={cn(
               tab,
-              open || !inTabs
-                ? "border-clay-400 bg-base-700 font-semibold text-ink-50"
-                : "border-transparent text-ink-300",
+              open || !inTabs ? "chosen border-clay-400" : "border-transparent text-ink-300",
             )}
           >
             <MoreHorizontal size={20} aria-hidden />
@@ -131,9 +127,7 @@ export function PhoneNav({ onSearch, onSync }: Props) {
                           aria-current={active ? "page" : undefined}
                           className={cn(
                             "flex items-center gap-3 rounded px-3 py-2 text-sm",
-                            active
-                              ? "bg-base-700 font-semibold text-ink-50"
-                              : "text-ink-200 hover:bg-base-800",
+                            active ? "chosen" : "text-ink-200 hover:bg-base-800",
                           )}
                         >
                           <Icon size={18} aria-hidden className="shrink-0 text-ink-400" />

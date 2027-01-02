@@ -29,7 +29,7 @@ export function NewsCarousel() {
       action={
         items.length > PER_PAGE ? (
           <div className="flex items-center gap-1.5">
-            <span className="text-[11px] font-mono text-ink-500 tabular-nums">
+            <span className="text-xs font-mono text-ink-500 tabular-nums">
               {page + 1}/{totalPages}
             </span>
             <button
@@ -90,11 +90,11 @@ export function NewsCarousel() {
                       />
                     </h4>
                     {item.summary && (
-                      <p className="mt-0.5 text-[11px] leading-relaxed text-ink-500 line-clamp-1">
+                      <p className="mt-0.5 text-xs leading-relaxed text-ink-500 line-clamp-1">
                         {item.summary}
                       </p>
                     )}
-                    <div className="mt-1 flex items-center gap-2 text-[11px] text-ink-500">
+                    <div className="mt-1 flex items-center gap-2 text-xs text-ink-500">
                       <span className="font-medium">{item.source}</span>
 
                       <span>

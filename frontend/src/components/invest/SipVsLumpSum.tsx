@@ -137,11 +137,11 @@ export function SipVsLumpSum({ cur }: { cur: string }) {
           </ResponsiveContainer>
           <div className="mt-2 grid grid-cols-2 gap-2 text-center">
             <div className="rounded-xl bg-white/5 p-2">
-              <p className="text-[11px] text-ink-500">All now</p>
+              <p className="text-xs text-ink-500">All now</p>
               <p className="font-semibold text-emerald-400">{fmtMoney(lump, cur)}</p>
             </div>
             <div className="rounded-xl bg-white/5 p-2">
-              <p className="text-[11px] text-ink-500">Spread out</p>
+              <p className="text-xs text-ink-500">Spread out</p>
               <p className="font-semibold text-tide-400">{fmtMoney(sip, cur)}</p>
             </div>
           </div>

@@ -27,13 +27,10 @@ export function DeepResearch({ symbol }: { symbol: string }) {
         title="AI Deep Research"
         subtitle="Comprehensive Ollama-powered analysis"
       >
-        <button
-          onClick={() => setEnabled(true)}
-          className="flex items-center gap-2 rounded-xl border border-crimson-500/20 bg-crimson-600/5 px-5 py-3 text-sm font-medium text-crimson-300 transition hover:bg-clay-600/10"
-        >
+        <button onClick={() => setEnabled(true)} className="btn-primary px-5 py-3">
           <Brain size={18} /> Generate Deep Research Report
         </button>
-        <p className="mt-2 text-[11px] text-ink-500">
+        <p className="mt-2 text-xs text-ink-500">
           Combines technical indicators, fundamentals, sentiment, and news into a comprehensive
           research memo via Ollama AI.
         </p>
@@ -48,7 +45,7 @@ export function DeepResearch({ symbol }: { symbol: string }) {
           <Loader2 size={20} className="animate-spin text-clay-400" />
           <div>
             <p className="text-sm text-ink-100">Generating comprehensive analysis…</p>
-            <p className="text-[11px] text-ink-500">
+            <p className="text-xs text-ink-500">
               Fetching technicals, fundamentals, sentiment, and news → Ollama AI synthesis
             </p>
           </div>
@@ -66,10 +63,7 @@ export function DeepResearch({ symbol }: { symbol: string }) {
               ? "Analysis timed out or failed. The AI service may be busy."
               : "No data returned."}
           </p>
-          <button
-            onClick={() => refetch()}
-            className="flex items-center gap-2 rounded-xl border border-crimson-500/20 bg-crimson-600/5 px-5 py-2 text-sm font-medium text-crimson-300 transition hover:bg-clay-600/10"
-          >
+          <button onClick={() => refetch()} className="btn-primary px-5">
             <Brain size={16} /> Retry
           </button>
         </div>
@@ -84,7 +78,7 @@ export function DeepResearch({ symbol }: { symbol: string }) {
         title={`AI research report: ${data.name || symbol}`}
         subtitle={`${data.sector}, ${data.industry}`}
         action={
-          <span className="text-[11px] text-ink-500">
+          <span className="text-xs text-ink-500">
             Generated {new Date(data.generated_at).toLocaleTimeString()}
           </span>
         }
@@ -214,7 +208,7 @@ export function DeepResearch({ symbol }: { symbol: string }) {
         </div>
 
         {/* Disclaimer */}
-        <p className="mt-3 rounded-lg bg-amber-500/5 border border-amber-500/10 px-3 py-1.5 text-[11px] text-amber-400/80">
+        <p className="mt-3 rounded-lg bg-amber-500/5 border border-amber-500/10 px-3 py-1.5 text-xs text-amber-400/80">
           {data.disclaimer}
         </p>
       </BentoCard>
@@ -238,7 +232,7 @@ export function DeepResearch({ symbol }: { symbol: string }) {
                     className="ml-1 inline opacity-0 group-hover:opacity-100"
                   />
                 </p>
-                <p className="mt-1 text-[11px] text-ink-500">{n.source}</p>
+                <p className="mt-1 text-xs text-ink-500">{n.source}</p>
               </a>
             ))}
           </div>
@@ -260,7 +254,7 @@ function Badge({
   return (
     <span
       className={cn(
-        "rounded border px-2 py-0.5 text-[11px] font-medium capitalize",
+        "rounded border px-2 py-0.5 text-xs font-medium capitalize",
         color === "green"
           ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
           : color === "red"

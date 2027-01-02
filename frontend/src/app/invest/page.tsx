@@ -1,18 +1,7 @@
 "use client";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  Landmark,
-  Percent,
-  Sliders,
-  Calculator,
-  Layers,
-  Target,
-  Wallet,
-  Bot,
-  IndianRupee,
-  DollarSign,
-} from "lucide-react";
+import { Landmark, Percent, Sliders, Calculator, Layers, Target, Wallet, Bot } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   RealReturnsTab,
@@ -27,6 +16,8 @@ import { AllocationTab } from "./AllocationTab";
 import { SIPTab } from "./SIPTab";
 import { GoalTab } from "./GoalTab";
 import { AdvisorTab } from "./AdvisorTab";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Segmented } from "@/components/ui/Segmented";
 
 const TABS = [
   { id: "instruments", label: "Where to Invest", icon: Landmark },
@@ -42,52 +33,35 @@ const TABS = [
 type Tab = (typeof TABS)[number]["id"];
 
 /* ── Page ─────────────────────────────────────────────────────────── */
+const COUNTRIES = [
+  { id: "IN", label: "India" },
+  { id: "US", label: "US" },
+] as const;
+
 export default function SafeInvestPage() {
   const [tab, setTab] = useState<Tab>("instruments");
   const [country, setCountry] = useState<"IN" | "US">("IN");
   const cur = country === "IN" ? "₹" : "$";
 
   return (
-    <div className="space-y-6">
+    <div className="page">
       {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="max-w-3xl">
-          <h1 className="text-2xl font-bold text-ink-50">Safe Investment Guide</h1>
-          <p className="mt-1 text-sm text-ink-400">
-            Zero-loss instruments, SIP planning and AI advice for beginners
-          </p>
-        </div>
-        {/* Country toggle */}
-        <div className="flex items-center gap-1 rounded-xl bg-white/5 p-1">
-          {(["IN", "US"] as const).map((c) => (
-            <button
-              key={c}
-              onClick={() => setCountry(c)}
-              className={cn(
-                "flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition",
-                country === c
-                  ? "bg-emerald-500/15 text-emerald-300"
-                  : "text-ink-400 hover:text-ink-200",
-              )}
-            >
-              {c === "IN" ? <IndianRupee size={14} /> : <DollarSign size={14} />}
-              {c === "IN" ? "India" : "US"}
-            </button>
-          ))}
-        </div>
-      </div>
+      <PageHeader about="Low-risk places for your money, what they pay after tax, and plans to get there">
+        <Segmented label="Country" options={COUNTRIES} value={country} onPick={setCountry} />
+      </PageHeader>
 
       {/* Tabs */}
-      <div className="flex gap-2 overflow-x-auto pb-1">
+      <div className="strip flex overflow-x-auto !p-0">
         {TABS.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
             onClick={() => setTab(id)}
+            aria-pressed={tab === id}
             className={cn(
-              "flex items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-medium transition",
+              "flex items-center gap-2 whitespace-nowrap border-b-2 border-r border-r-base-700 px-4 py-2.5 text-sm",
               tab === id
-                ? "bg-emerald-500/15 text-emerald-300 shadow-[0_0_12px_rgba(16,185,129,0.15)]"
-                : "bg-white/5 text-ink-400 hover:bg-white/8 hover:text-ink-200",
+                ? "chosen border-b-clay-400"
+                : "border-b-transparent text-ink-300 hover:bg-base-800 hover:text-ink-50",
             )}
           >
             <Icon size={16} />
@@ -108,26 +82,26 @@ export default function SafeInvestPage() {
           {tab === "real" && <RealReturnsTab country={country} cur={cur} />}
           {tab === "allocate" && <AllocationTab country={country} cur={cur} />}
           {tab === "sip" && (
-            <div className="space-y-4">
+            <div className="panels">
               <SIPTab cur={cur} />
               <SipVsLumpSum key={cur} cur={cur} />
             </div>
           )}
           {tab === "ladder" && <LadderTab country={country} cur={cur} />}
           {tab === "goal" && (
-            <div className="space-y-4">
+            <div className="panels">
               <SavedGoals key={cur} cur={cur} />
               <GoalTab cur={cur} />
             </div>
           )}
           {tab === "funds" &&
             (country === "IN" ? (
-              <div className="space-y-4">
+              <div className="panels">
                 <MutualFundTracker />
                 <FundTransactions />
               </div>
             ) : (
-              <p className="rounded-xl border border-white/10 p-6 text-center text-sm text-ink-400">
+              <p className="strip py-10 text-center text-sm text-ink-400">
                 Fund tracking uses India&apos;s AMFI NAV data. Switch to India to use it.
               </p>
             ))}

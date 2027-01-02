@@ -30,7 +30,7 @@ export function LadderTab({ country, cur }: { country: "IN" | "US"; cur: string 
   const deposit = india ? "FD" : "CD";
 
   return (
-    <div className="grid gap-4 lg:grid-cols-3">
+    <div className="panels lg:grid-cols-3">
       <BentoCard
         span=""
         title={`${deposit} ladder`}
@@ -65,7 +65,7 @@ export function LadderTab({ country, cur }: { country: "IN" | "US"; cur: string 
               />
             ))}
           </div>
-          <p className="text-[11px] text-ink-500">
+          <p className="text-xs text-ink-500">
             Defaults are typical {india ? "large-bank" : "online-bank"} rates; check your
             bank&apos;s current card.
           </p>
@@ -93,7 +93,7 @@ export function LadderTab({ country, cur }: { country: "IN" | "US"; cur: string 
                 <p className="text-sm font-semibold tabular-nums text-emerald-400">
                   {fmtMoney(r.value, cur)}
                 </p>
-                <p className="text-[11px] text-ink-500">at maturity</p>
+                <p className="text-xs text-ink-500">at maturity</p>
               </div>
             </div>
           ))}

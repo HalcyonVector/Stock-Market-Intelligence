@@ -99,7 +99,7 @@ export function MutualFundTracker() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="panels">
       <BentoCard
         span=""
         title="My mutual funds"
@@ -108,12 +108,12 @@ export function MutualFundTracker() {
         {holdings.length > 0 && (
           <div className="mb-4 flex flex-wrap gap-3">
             <div className="rounded-xl bg-white/5 px-4 py-2">
-              <p className="text-[11px] text-ink-500">Current value</p>
+              <p className="text-xs text-ink-500">Current value</p>
               <p className="font-mono text-xl font-semibold">{inr(total)}</p>
             </div>
             {totalInvested > 0 && (
               <div className="rounded-xl bg-white/5 px-4 py-2">
-                <p className="text-[11px] text-ink-500">Gain on {inr(totalInvested)} invested</p>
+                <p className="text-xs text-ink-500">Gain on {inr(totalInvested)} invested</p>
                 <p
                   className={cn(
                     "font-mono text-xl font-semibold",
@@ -137,7 +137,7 @@ export function MutualFundTracker() {
                 <p className="truncate text-sm font-medium text-ink-100" title={h.name}>
                   {h.name}
                 </p>
-                <p className="text-[11px] text-ink-500">
+                <p className="text-xs text-ink-500">
                   {h.units} units
                   {s && (
                     <>
@@ -152,7 +152,7 @@ export function MutualFundTracker() {
                   {s?.category && <> · {s.category.replace(/^.*?-\s*/, "")}</>}
                 </p>
                 {s && (
-                  <p className="mt-0.5 text-[11px] text-ink-400">
+                  <p className="mt-0.5 text-xs text-ink-400">
                     Fund returns: 1y {signed(s.returns["1y"])} · 3y {signed(s.returns["3y"])}/yr ·
                     5y {signed(s.returns["5y"])}/yr
                   </p>
@@ -187,7 +187,7 @@ export function MutualFundTracker() {
                   {gain != null && (
                     <p
                       className={cn(
-                        "font-mono text-[11px]",
+                        "font-mono text-xs",
                         gain >= 0 ? "text-emerald-400" : "text-red-400",
                       )}
                     >
@@ -245,7 +245,7 @@ export function MutualFundTracker() {
                 )}
               </ul>
             )}
-            <p className="mt-2 text-[11px] text-ink-500">
+            <p className="mt-2 text-xs text-ink-500">
               Pick the exact plan you hold (Direct or Regular, Growth or IDCW): they have different
               NAVs.
             </p>
@@ -262,7 +262,7 @@ export function MutualFundTracker() {
                   value={units}
                   onChange={(e) => setUnits(e.target.value)}
                   min={0}
-                  className="mt-1 w-full rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-sm outline-none"
+                  className="field mt-1 w-full px-3 py-2 text-sm"
                 />
               </label>
               <label className="block text-xs text-ink-400">
@@ -273,19 +273,15 @@ export function MutualFundTracker() {
                   value={invested}
                   onChange={(e) => setInvested(e.target.value)}
                   min={0}
-                  className="mt-1 w-full rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-sm outline-none"
+                  className="field mt-1 w-full px-3 py-2 text-sm"
                 />
               </label>
             </div>
-            <p className="text-[11px] text-ink-500">
+            <p className="text-xs text-ink-500">
               Units are on your account statement (CAS) or your app&apos;s holdings screen.
             </p>
             <div className="flex gap-2">
-              <button
-                onClick={add}
-                disabled={!(Number(units) > 0)}
-                className="flex items-center gap-1.5 rounded-lg bg-emerald-600/80 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-600 disabled:opacity-40"
-              >
+              <button onClick={add} disabled={!(Number(units) > 0)} className="btn-primary">
                 <Plus size={13} /> Add to my funds
               </button>
               <button

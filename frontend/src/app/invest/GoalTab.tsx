@@ -32,9 +32,9 @@ export function GoalTab({ cur }: { cur: string }) {
   ];
 
   return (
-    <div className="space-y-4">
+    <div className="panels">
       {/* Goal presets */}
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-6">
+      <div className="strip grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-6">
         {goals.map((g) => (
           <button
             key={g.label}
@@ -46,12 +46,12 @@ export function GoalTab({ cur }: { cur: string }) {
           >
             <g.icon size={18} className="text-emerald-400" aria-hidden />
             <span className="text-xs font-medium text-ink-200">{g.label}</span>
-            <span className="text-[11px] text-ink-500">{fmt(g.target, cur)}</span>
+            <span className="text-xs text-ink-500">{fmt(g.target, cur)}</span>
           </button>
         ))}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="panels lg:grid-cols-2">
         <BentoCard title="Your Goal">
           <div className="space-y-4">
             <SliderInput
@@ -98,19 +98,19 @@ export function GoalTab({ cur }: { cur: string }) {
               </div>
               <div className="grid grid-cols-2 gap-4 text-center w-full">
                 <div className="rounded-xl bg-white/5 p-3">
-                  <p className="text-[11px] text-ink-500">You Invest</p>
+                  <p className="text-xs text-ink-500">You Invest</p>
                   <p className="text-sm font-semibold text-tide-400">
                     {fmt(data.total_invested, cur)}
                   </p>
                 </div>
                 <div className="rounded-xl bg-white/5 p-3">
-                  <p className="text-[11px] text-ink-500">Market Gives You</p>
+                  <p className="text-xs text-ink-500">Market Gives You</p>
                   <p className="text-sm font-semibold text-emerald-400">{fmt(data.gains, cur)}</p>
                 </div>
               </div>
               {/* Compare rates */}
               <div className="w-full space-y-1">
-                <p className="text-[11px] text-ink-500">Monthly SIP needed at different rates</p>
+                <p className="text-xs text-ink-500">Monthly SIP needed at different rates</p>
                 {[6, 8, 10, 12].map((r) => {
                   const mr = r / 100 / 12;
                   const m = data.years * 12;

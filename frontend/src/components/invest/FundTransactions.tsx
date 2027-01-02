@@ -155,10 +155,7 @@ export function FundTransactions() {
             e.target.value = "";
           }}
         />
-        <button
-          onClick={() => fileRef.current?.click()}
-          className="flex items-center justify-center gap-1.5 rounded-lg bg-clay-600 px-3 py-2 text-xs font-medium text-white hover:bg-clay-500"
-        >
+        <button onClick={() => fileRef.current?.click()} className="btn-primary px-3">
           <FileUp size={14} /> Choose a CSV file
         </button>
         <button
@@ -170,7 +167,7 @@ export function FundTransactions() {
           sample data
         </button>
       </div>
-      <p className="mt-2 text-[11px] leading-relaxed text-ink-500">
+      <p className="mt-2 text-xs leading-relaxed text-ink-500">
         Columns needed:{" "}
         <span className="text-ink-300">Date, Scheme name (or AMFI code), Amount, Units</span>, and a
         Type column marking Purchase, SIP or Redemption. Most fund apps let you export this from
@@ -186,7 +183,7 @@ export function FundTransactions() {
       {funds.length > 0 && (
         <div className="mt-4 space-y-3">
           {source === "sample" && (
-            <p className="text-[11px] text-tide-300">
+            <p className="text-xs text-tide-300">
               Sample: ₹5,000 a month into two real funds for three years at each month&apos;s actual
               NAV, with a quarter of one fund sold a year ago.
             </p>
@@ -211,7 +208,7 @@ export function FundTransactions() {
                   <p className="truncate text-sm text-ink-100" title={s?.name ?? f.scheme}>
                     {s?.name ?? f.scheme}
                   </p>
-                  <p className="text-[11px] text-ink-500">
+                  <p className="text-xs text-ink-500">
                     {f.txns} transactions since{" "}
                     {new Date(f.firstDate).toLocaleDateString("en-IN", {
                       month: "short",
@@ -249,12 +246,12 @@ export function FundTransactions() {
             <button
               onClick={track}
               disabled={!ready || !priced.length || saved}
-              className="flex items-center gap-1.5 rounded-lg bg-emerald-600/80 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-600 disabled:opacity-40"
+              className="btn-primary"
             >
               <ListPlus size={13} />{" "}
               {saved ? "Added to My mutual funds" : "Track these in My mutual funds"}
             </button>
-            <p className="flex-1 text-[11px] text-ink-500">
+            <p className="flex-1 text-xs text-ink-500">
               Valued at the latest AMFI NAV. XIRR assumes everything held is worth that today; it
               ignores exit loads and tax.
             </p>
@@ -268,7 +265,7 @@ export function FundTransactions() {
 function Tile({ label, value, accent }: { label: string; value: string; accent?: "up" | "down" }) {
   return (
     <div className="rounded-xl bg-white/5 px-3 py-2">
-      <p className="text-[11px] text-ink-500">{label}</p>
+      <p className="text-xs text-ink-500">{label}</p>
       <p
         className={cn(
           "font-mono text-lg font-semibold",

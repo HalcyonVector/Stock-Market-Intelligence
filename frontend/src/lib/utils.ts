@@ -63,3 +63,10 @@ export function money(price: number | null | undefined, symbol?: string, digits 
   if (price == null || Number.isNaN(price)) return "—";
   return `${currencySymbol(symbol)}${price.toFixed(digits)}`;
 }
+
+/** "2026-01-05" as "5 Jan", for chart axes. */
+export function shortDay(date: string) {
+  const day = new Date(`${String(date).slice(0, 10)}T00:00:00Z`);
+  if (Number.isNaN(day.getTime())) return String(date);
+  return day.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+}

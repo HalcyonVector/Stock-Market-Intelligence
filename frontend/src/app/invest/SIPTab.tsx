@@ -39,9 +39,9 @@ export function SIPTab({ cur }: { cur: string }) {
   ];
 
   return (
-    <div className="space-y-4">
+    <div className="panels">
       {/* Presets */}
-      <div className="flex flex-wrap gap-2">
+      <div className="strip flex flex-wrap gap-2">
         {presets.map((p) => (
           <button
             key={p.label}
@@ -51,7 +51,7 @@ export function SIPTab({ cur }: { cur: string }) {
               setYears(p.years);
               setStepUp(p.stepUp);
             }}
-            className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-ink-300 transition hover:bg-white/10"
+            className="btn"
           >
             {p.label} ({cur}
             {p.amount}/mo)
@@ -59,7 +59,7 @@ export function SIPTab({ cur }: { cur: string }) {
         ))}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="panels lg:grid-cols-3">
         {/* Controls */}
         <BentoCard title="SIP Parameters" className="lg:col-span-1">
           <div className="space-y-4">
@@ -194,9 +194,9 @@ export function SIPTab({ cur }: { cur: string }) {
             const r = computeSIP(1000, s.rate, s.years);
             return (
               <div key={s.label} className="rounded-xl bg-white/5 p-3 text-center">
-                <p className="text-[11px] text-ink-500">{s.label}</p>
+                <p className="text-xs text-ink-500">{s.label}</p>
                 <p className="mt-1 text-lg font-bold text-emerald-400">{fmt(r.value, cur)}</p>
-                <p className="text-[11px] text-ink-500">invested {fmt(r.invested, cur)}</p>
+                <p className="text-xs text-ink-500">invested {fmt(r.invested, cur)}</p>
                 <p className="text-xs text-emerald-400/70">+{r.gainsPct}% gains</p>
               </div>
             );

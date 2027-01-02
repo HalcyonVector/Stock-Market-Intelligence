@@ -111,7 +111,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                   <span className="min-w-0 flex-1 truncate text-xs text-ink-400">
                     {h.name || (h.tracked ? "Tracked on the dashboards" : "")}
                   </span>
-                  <span className="shrink-0 rounded bg-white/5 px-1.5 py-0.5 text-[11px] text-ink-400">
+                  <span className="shrink-0 rounded bg-white/5 px-1.5 py-0.5 text-xs text-ink-400">
                     {h.market === "IN" ? "NSE" : "US"}
                   </span>
                 </button>
@@ -138,7 +138,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
             ))}
           </div>
         )}
-        <p className="mt-2 px-2 text-[11px] text-ink-500">
+        <p className="mt-2 px-2 text-xs text-ink-500">
           Stocks outside the tracked list get daily prices after you add them to a watchlist (synced
           twice a day).
         </p>

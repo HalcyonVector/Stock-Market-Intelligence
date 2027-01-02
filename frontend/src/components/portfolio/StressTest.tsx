@@ -53,12 +53,12 @@ export function StressTest({ stressTests, currency }: Props) {
                     <Icon size={14} className={sev.color} />
                     {s.scenario}
                   </h4>
-                  <p className="mt-0.5 text-[11px] text-ink-500">{s.description}</p>
+                  <p className="mt-0.5 text-xs text-ink-500">{s.description}</p>
                 </div>
-                <span className="text-[11px] text-ink-500">{s.duration_days}d</span>
+                <span className="text-xs text-ink-500">{s.duration_days}d</span>
               </div>
 
-              <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11px]">
+              <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
                 <div className="flex justify-between">
                   <span className="text-ink-500">Market</span>
                   <span className="font-mono text-crimson-400">

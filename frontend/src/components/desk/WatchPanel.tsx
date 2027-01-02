@@ -91,39 +91,42 @@ export function WatchPanel({ market, study }: { market: Market; study?: any }) {
       {rows.length === 0 ? (
         <PanelEmpty loading={!ready || extra.some((q) => q.isLoading)} what="prices" />
       ) : (
-        <table className="w-full text-[13px]">
-          <thead className="sr-only">
-            <tr>
-              <th>Stock</th>
-              <th>Past year</th>
-              <th>Price</th>
-              <th>Today</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(({ symbol, quote, currency }) => (
-              <tr key={symbol} className="border-t border-base-700">
-                <th className="max-w-[104px] truncate py-[5px] text-left font-semibold">
-                  <Link href={`/stock/${symbol}`} className="hover:text-clay-300">
-                    {symbol}
-                  </Link>
-                </th>
-                <td className="text-right max-2xl:hidden max-lg:table-cell">
-                  <Sparkline values={study?.weekly?.paths?.[symbol]} width={56} />
-                </td>
-                <td className="pl-2 text-right font-mono">{money(quote.price, currency)}</td>
-                <td
-                  className={cn(
-                    "pl-2 text-right font-mono font-semibold",
-                    changeColor(quote.change_pct),
-                  )}
-                >
-                  {pct(quote.change_pct)}
-                </td>
+        // A long list spreads to the height of the charts beside it.
+        <div className="lg:flex-1">
+          <table className={cn("w-full text-[13px]", rows.length >= 10 && "lg:h-full")}>
+            <thead className="sr-only">
+              <tr>
+                <th>Stock</th>
+                <th>Past year</th>
+                <th>Price</th>
+                <th>Today</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {rows.map(({ symbol, quote, currency }) => (
+                <tr key={symbol} className="border-t border-base-700">
+                  <th className="max-w-[104px] truncate py-[5px] text-left font-semibold">
+                    <Link href={`/stock/${symbol}`} className="hover:text-clay-300">
+                      {symbol}
+                    </Link>
+                  </th>
+                  <td className="text-right max-[1819px]:hidden max-lg:table-cell">
+                    <Sparkline values={study?.weekly?.paths?.[symbol]} width={56} />
+                  </td>
+                  <td className="pl-2 text-right font-mono">{money(quote.price, currency)}</td>
+                  <td
+                    className={cn(
+                      "pl-2 text-right font-mono font-semibold",
+                      changeColor(quote.change_pct),
+                    )}
+                  >
+                    {pct(quote.change_pct)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </Panel>
   );

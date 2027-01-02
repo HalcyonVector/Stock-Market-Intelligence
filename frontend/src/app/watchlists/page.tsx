@@ -9,6 +9,9 @@ import { cn, counted, pct, changeColor, money } from "@/lib/utils";
 import { SourceBadge } from "@/components/ui/SourceBadge";
 import { WatchlistDigest, WatchlistEvents } from "@/components/watchlist/WatchlistInsights";
 import { toast } from "@/components/ui/Toaster";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { NextSteps } from "@/components/ui/NextSteps";
+import { StarterLists } from "@/components/watchlist/StarterLists";
 
 export default function WatchlistsPage() {
   const [newName, setNewName] = useState("");
@@ -67,14 +70,11 @@ export default function WatchlistsPage() {
   });
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold text-ink-50">Watchlists</h1>
-        <p className="text-sm text-ink-500">Track stocks across custom lists with live quotes</p>
-      </div>
+    <div className="page">
+      <PageHeader about="Group the stocks you follow and see their latest prices" />
 
       {/* Create */}
-      <BentoCard span="col-span-12" title="Create Watchlist">
+      <BentoCard span="col-span-12" title="New list">
         <div className="flex gap-2">
           <input
             value={newName}
@@ -83,12 +83,12 @@ export default function WatchlistsPage() {
               if (e.key === "Enter" && newName.trim()) createMut.mutate();
             }}
             placeholder="Watchlist name (e.g. Tech Picks, Dividend Kings)"
-            className="flex-1 rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-sm outline-none placeholder:text-ink-500 focus:border-clay-500/40"
+            className="field flex-1 px-3 py-2 text-sm"
           />
           <button
             onClick={() => createMut.mutate()}
             disabled={!newName.trim()}
-            className="flex items-center gap-1 rounded-lg bg-clay-600 px-4 py-2 text-sm font-medium text-white hover:bg-clay-500 transition disabled:opacity-30"
+            className="btn-primary"
           >
             <Plus size={14} /> Create
           </button>
@@ -101,40 +101,25 @@ export default function WatchlistsPage() {
         </div>
       )}
 
-      {!isLoading && (lists ?? []).length === 0 && (
-        <div className="flex h-40 items-center justify-center rounded-2xl border border-dashed border-white/10">
-          <p className="text-sm text-ink-500">No watchlists yet. Create one above.</p>
-        </div>
-      )}
+      {!isLoading && (lists ?? []).length === 0 && <StarterLists onCreated={setExpanded} />}
 
       {/* Watchlist cards */}
-      <div className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
+      <div className="panels lg:grid-cols-2 xl:grid-cols-3">
         {(lists ?? []).map((wl: any) => {
           const isExpanded = expanded === wl.id;
           return (
-            <div
-              key={wl.id}
-              className={cn(
-                "rounded-2xl border bg-white/[0.02] transition",
-                isExpanded
-                  ? "border-crimson-500/30 col-span-full"
-                  : "border-white/5 hover:border-white/10",
-              )}
-            >
+            <div key={wl.id} className={cn("glass", isExpanded && "col-span-full")}>
               {/* Header */}
               <div className="flex items-center justify-between p-4">
                 <button
                   onClick={() => setExpanded(isExpanded ? null : wl.id)}
                   className="flex-1 text-left"
                 >
-                  <h3 className="font-medium text-ink-100">{wl.name}</h3>
+                  <h3 className="text-base font-bold text-ink-50">{wl.name}</h3>
                   <p className="text-xs text-ink-500">{counted(wl.items.length, "stock")}</p>
                 </button>
                 <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => setExpanded(isExpanded ? null : wl.id)}
-                    className="rounded-lg border border-white/10 px-2 py-1 text-[11px] text-ink-300 hover:bg-white/5 transition"
-                  >
+                  <button onClick={() => setExpanded(isExpanded ? null : wl.id)} className="btn">
                     {isExpanded ? "Collapse" : "Expand"}
                   </button>
                   <button
@@ -152,13 +137,13 @@ export default function WatchlistsPage() {
                   {wl.items.slice(0, 8).map((item: any) => (
                     <span
                       key={item.id}
-                      className="rounded-md border border-white/5 bg-black/20 px-2 py-0.5 font-mono text-[11px] text-ink-300"
+                      className="rounded-md border border-white/5 bg-black/20 px-2 py-0.5 font-mono text-xs text-ink-300"
                     >
                       {item.symbol}
                     </span>
                   ))}
                   {wl.items.length > 8 && (
-                    <span className="text-[11px] text-ink-500">+{wl.items.length - 8} more</span>
+                    <span className="text-xs text-ink-500">+{wl.items.length - 8} more</span>
                   )}
                 </div>
               )}
@@ -166,6 +151,12 @@ export default function WatchlistsPage() {
               {/* Expanded: add + full quote table */}
               {isExpanded && (
                 <div className="space-y-3 px-4 pb-4">
+                  <div className="flex flex-wrap gap-2">
+                    <NextSteps
+                      symbols={wl.items.map((i: any) => i.symbol)}
+                      steps={["compare", "portfolio"]}
+                    />
+                  </div>
                   {/* Add stock */}
                   <div className="flex gap-2">
                     <input
@@ -177,7 +168,7 @@ export default function WatchlistsPage() {
                         }
                       }}
                       placeholder="Add ticker (AAPL, RELIANCE, or IRCTC.NS for other NSE stocks)"
-                      className="flex-1 rounded-lg border border-white/10 bg-black/20 px-3 py-1.5 text-sm outline-none placeholder:text-ink-500 focus:border-clay-500/40"
+                      className="field flex-1 px-3 py-1.5 text-sm"
                     />
                     <button
                       onClick={() => addMut.mutate({ id: wl.id, sym: addSymbol[wl.id] ?? "" })}

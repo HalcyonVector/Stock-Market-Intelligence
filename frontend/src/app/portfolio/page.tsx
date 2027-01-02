@@ -16,6 +16,9 @@ import { Rebalancer } from "@/components/portfolio/Rebalancer";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { BrokerImport } from "@/components/portfolio/BrokerImport";
 import { Attribution } from "@/components/portfolio/Attribution";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { NextSteps } from "@/components/ui/NextSteps";
+import { SelectionPreview } from "@/components/portfolio/SelectionPreview";
 
 const DEFAULT_SYMBOLS = [
   "AAPL",
@@ -38,6 +41,7 @@ const DEFAULT_SYMBOLS = [
 export default function PortfolioPage() {
   const [selectedSymbols, setSelectedSymbols] = useState<string[]>(DEFAULT_SYMBOLS);
   const [analyzeSymbols, setAnalyzeSymbols] = useState<string[] | null>(null);
+  const [draft, setDraft] = useState<string[]>(DEFAULT_SYMBOLS); // not analysed yet
   const [builderKey, setBuilderKey] = useState(0);
   // Current values of imported holdings, so attribution can use real weights.
   const [held, setHeld] = useState<Record<string, number> | null>(null);
@@ -86,16 +90,15 @@ export default function PortfolioPage() {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-ink-50">Portfolio Optimizer</h1>
-          <p className="text-sm text-ink-500">
-            Mean-variance optimization, scipy SLSQP, fat-tail Monte Carlo, stress testing
-          </p>
-        </div>
-        {analyzeSymbols && <ShareButton />}
-      </div>
+    <div className="page">
+      <PageHeader about="Find the mix of your stocks that earned the most for the risk, then stress test it">
+        {analyzeSymbols && (
+          <>
+            <NextSteps symbols={analyzeSymbols} steps={["compare"]} />
+            <ShareButton />
+          </>
+        )}
+      </PageHeader>
 
       <div className="bento">
         <BrokerImport
@@ -112,6 +115,7 @@ export default function PortfolioPage() {
         onAnalyze={(syms) => handleAnalyze(syms)}
         isAnalyzing={isLoading || isFetching}
         currentSymbols={selectedSymbols}
+        onChange={setDraft}
       />
 
       {/* Results */}
@@ -131,7 +135,7 @@ export default function PortfolioPage() {
       )}
 
       {!isLoading && !isFetching && (error || data?.error) && (
-        <div className="flex items-center gap-3 rounded-2xl border border-crimson-500/20 bg-crimson-600/5 p-6">
+        <div className="strip flex items-center gap-3">
           <AlertCircle className="shrink-0 text-crimson-400" />
           <div>
             <p className="text-sm font-medium text-crimson-300">Portfolio analysis failed</p>
@@ -145,7 +149,7 @@ export default function PortfolioPage() {
 
       {!isLoading && !isFetching && data && !data.error && (
         <>
-          <div className="rounded-xl border border-white/5 bg-white/[0.02] px-4 py-2 text-xs text-ink-500">
+          <div className="strip text-xs text-ink-400">
             {data.n_assets} assets analyzed, {data.data_days} trading days, rf=
             {data.risk_free_rate * 100}%, Generated{" "}
             {new Date(data.generated_at).toLocaleTimeString()}
@@ -179,14 +183,7 @@ export default function PortfolioPage() {
         </>
       )}
 
-      {analyzeSymbols === null && (
-        <div className="flex h-40 items-center justify-center rounded-2xl border border-dashed border-white/10">
-          <p className="text-sm text-ink-500">
-            Select assets above and click <span className="text-clay-400">Analyze</span> to run
-            optimization
-          </p>
-        </div>
-      )}
+      {analyzeSymbols === null && <SelectionPreview symbols={draft} />}
     </div>
   );
 }

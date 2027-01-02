@@ -44,7 +44,7 @@ export function WatchlistEvents({ symbols }: { symbols: string[] }) {
               href={`/stock/${e.symbol}`}
               title={e.eps_estimate != null ? `EPS estimate ${e.eps_estimate}` : undefined}
               className={cn(
-                "rounded-md border px-2 py-1 text-[11px] hover:brightness-125",
+                "rounded-md border px-2 py-1 text-xs hover:brightness-125",
                 TYPE_STYLE[e.type],
               )}
             >
@@ -60,7 +60,7 @@ export function WatchlistEvents({ symbols }: { symbols: string[] }) {
           ))}
         </div>
       ) : (
-        <p className="text-[11px] text-ink-500">
+        <p className="text-xs text-ink-500">
           No earnings or dividend dates in the next 60 days
           {data?.updated ? "" : " (dates refresh daily after the US close)"}.
         </p>
@@ -122,10 +122,10 @@ export function WatchlistDigest({ id, count }: { id: number; count: number }) {
                 href={`/stock/${r.symbol}`}
                 className="flex items-center justify-between rounded-lg bg-white/[0.03] px-2 py-1.5 hover:bg-white/5"
               >
-                <span className="font-mono text-[11px] font-semibold">{r.symbol}</span>
+                <span className="font-mono text-xs font-semibold">{r.symbol}</span>
                 <span
                   className={cn(
-                    "font-mono text-[11px]",
+                    "font-mono text-xs",
                     r.week_change_pct >= 0 ? "text-emerald-400" : "text-red-400",
                   )}
                 >
@@ -134,7 +134,7 @@ export function WatchlistDigest({ id, count }: { id: number; count: number }) {
               </Link>
             ))}
           </div>
-          <p className="mt-2 text-[11px] text-ink-500">
+          <p className="mt-2 text-xs text-ink-500">
             Five trading days to the last daily close. AI summary is educational, not advice.
           </p>
         </>

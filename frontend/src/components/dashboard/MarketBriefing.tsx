@@ -7,9 +7,17 @@ import { api } from "@/lib/api";
 import { useMarket } from "@/lib/market";
 import { BentoCard } from "@/components/ui/BentoCard";
 
+/** "18:33", with the day in front unless it was written today. */
+function writtenAt(iso: string) {
+  const when = new Date(iso);
+  const time = when.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  if (when.toDateString() === new Date().toDateString()) return time;
+  return `${time} on ${when.toLocaleDateString([], { weekday: "long" })}`;
+}
+
 export function MarketBriefing() {
   const market = useMarket();
-  const { data, isLoading, dataUpdatedAt, isError, refetch } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["briefing", market],
     queryFn: () => api.briefing(market),
     // When the briefing is still pending (placeholder), poll faster (5s) so
@@ -21,20 +29,17 @@ export function MarketBriefing() {
   const [full, setFull] = useState(false);
   const long = (data?.briefing?.length ?? 0) > 280;
 
-  // Use the server's timestamp: the old code printed the browser's current
-  // time, which looked fresh even when the briefing was hours old.
+  // The server keeps one summary for up to a day, so show when it was written,
+  // not when this browser last asked for it.
   const generatedAt =
-    data?.briefing && data?.generated_at
-      ? new Date(data.generated_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-      : null;
+    data?.briefing && data?.generated_at && !data.pending ? writtenAt(data.generated_at) : null;
 
   return (
     <BentoCard
       error={isError && !data}
       onRetry={() => refetch()}
-      updatedAt={dataUpdatedAt}
       span="col-span-12 lg:col-span-7"
-      className="h-full bg-gradient-to-br from-[#8d1023] to-[#3a0a12]"
+      className="h-full bg-gradient-to-br from-clay-800 to-base-900"
       title="The market in words"
       subtitle="Written by AI from the movers, sectors and scores"
     >
@@ -95,7 +100,7 @@ export function MarketBriefing() {
               transition={{ delay: 0.6 }}
               className="mt-auto pt-4 text-xs text-ink-200"
             >
-              Generated at {generatedAt}
+              Written at {generatedAt}
             </motion.p>
           )}
         </div>

@@ -76,7 +76,7 @@ export function Rebalancer({ symbols, currency, owned }: Props) {
         {/* Controls row */}
         <div className="flex flex-wrap items-end gap-4">
           <div>
-            <label htmlFor="rebalance-cash" className="text-[11px] text-ink-500">
+            <label htmlFor="rebalance-cash" className="text-xs text-ink-500">
               Cash to invest
             </label>
             <div className="mt-1 flex items-center gap-1 rounded-xl border border-white/10 bg-white/5 px-3 py-2">
@@ -93,7 +93,7 @@ export function Rebalancer({ symbols, currency, owned }: Props) {
           </div>
 
           <div>
-            <label className="text-[11px] text-ink-500">Strategy</label>
+            <label className="text-xs text-ink-500">Strategy</label>
             <div className="mt-1 flex gap-1">
               {(["equal", "custom"] as const).map((s) => (
                 <button
@@ -157,7 +157,7 @@ export function Rebalancer({ symbols, currency, owned }: Props) {
                   : "border-red-500/20 bg-red-500/5",
               )}
             >
-              <span className="text-[11px] text-ink-500">Total</span>
+              <span className="text-xs text-ink-500">Total</span>
               <span
                 className={cn(
                   "text-sm font-semibold",
@@ -170,7 +170,7 @@ export function Rebalancer({ symbols, currency, owned }: Props) {
           </StockNumbers>
         )}
 
-        <p className="text-[11px] text-ink-500">
+        <p className="text-xs text-ink-500">
           Leave the shares empty to see what to buy with the cash alone. Nothing you type is saved.
         </p>
 
@@ -222,7 +222,7 @@ export function Rebalancer({ symbols, currency, owned }: Props) {
             </p>
 
             {/* Drift chart */}
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="panels lg:grid-cols-2">
               <BentoCard title="Drift Analysis">
                 <ResponsiveContainer width="100%" height={250}>
                   <BarChart data={data.assets} layout="vertical" margin={{ left: 60, right: 20 }}>
@@ -291,7 +291,7 @@ export function Rebalancer({ symbols, currency, owned }: Props) {
                           <span className="text-sm font-semibold text-ink-100">{t.symbol}</span>
                           <span
                             className={cn(
-                              "ml-2 rounded px-1.5 py-0.5 text-[11px] font-semibold",
+                              "ml-2 rounded px-1.5 py-0.5 text-xs font-semibold",
                               t.action === "BUY"
                                 ? "bg-emerald-500/20 text-emerald-300"
                                 : "bg-red-500/20 text-red-300",
@@ -304,7 +304,7 @@ export function Rebalancer({ symbols, currency, owned }: Props) {
                           <p className="text-sm font-medium text-ink-200">
                             {t.shares.toFixed(1)} shares
                           </p>
-                          <p className="text-[11px] text-ink-500">{whole(t.value)}</p>
+                          <p className="text-xs text-ink-500">{whole(t.value)}</p>
                         </div>
                       </div>
                     ))}
@@ -356,7 +356,7 @@ export function Rebalancer({ symbols, currency, owned }: Props) {
                         <td className="py-2 text-center">
                           <span
                             className={cn(
-                              "rounded px-1.5 py-0.5 text-[11px] font-semibold",
+                              "rounded px-1.5 py-0.5 text-xs font-semibold",
                               a.action === "BUY"
                                 ? "bg-emerald-500/20 text-emerald-300"
                                 : a.action === "SELL"

@@ -106,7 +106,7 @@ export function FundamentalsCard({ symbol }: { symbol: string }) {
               <span className="text-ink-500">Analyst Rating</span>
               <span
                 className={cn(
-                  "rounded px-2 py-0.5 text-[11px] font-semibold capitalize",
+                  "rounded px-2 py-0.5 text-xs font-semibold capitalize",
                   data.recommendation === "buy" || data.recommendation === "strong_buy"
                     ? "bg-emerald-500/15 text-emerald-400"
                     : data.recommendation === "sell" || data.recommendation === "strong_sell"

@@ -2,9 +2,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { useMarket } from "@/lib/market";
-import { money, pct } from "@/lib/utils";
+import { cn, money, pct } from "@/lib/utils";
 
-export function TickerTape() {
+export function TickerTape({ plain = false }: { plain?: boolean }) {
   const market = useMarket();
   const { data } = useQuery({
     queryKey: ["movers", market],
@@ -27,7 +27,7 @@ export function TickerTape() {
   const items = [...unique, ...unique];
 
   return (
-    <div className="relative z-40 overflow-hidden index-band">
+    <div className={cn("relative z-40 overflow-hidden", plain ? "bg-base-950" : "index-band")}>
       <div className="ticker-scroll flex whitespace-nowrap py-2">
         {items.map((t, i) => (
           <span

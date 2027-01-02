@@ -138,7 +138,7 @@ export function DeviceSyncDialog({ open, onClose }: { open: boolean; onClose: ()
                 />
               )}
               <p className="font-mono text-2xl font-bold tracking-widest">{code}</p>
-              <p className="text-[11px] text-ink-500">
+              <p className="text-xs text-ink-500">
                 Scan the QR code, or open StockIntel on the other device and enter the code. Works
                 once, for {Math.floor(expires / 60)}:{String(expires % 60).padStart(2, "0")} more.
               </p>
@@ -153,11 +153,7 @@ export function DeviceSyncDialog({ open, onClose }: { open: boolean; onClose: ()
               </button>
             </div>
           ) : (
-            <button
-              onClick={makeCode}
-              disabled={busy}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-clay-600 py-2 text-sm font-medium text-white hover:bg-clay-500 disabled:opacity-50"
-            >
+            <button onClick={makeCode} disabled={busy} className="btn-primary w-full">
               {busy && <Loader2 size={14} className="animate-spin" />}{" "}
               {code ? "Make a new code" : "Make a code"}
             </button>
@@ -172,16 +168,16 @@ export function DeviceSyncDialog({ open, onClose }: { open: boolean; onClose: ()
               placeholder="ABCD-1234"
               aria-label="Code from your other device"
               autoFocus
-              className="w-full rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-center font-mono text-lg tracking-widest outline-none focus:border-clay-500/40"
+              className="field w-full px-3 py-2 text-center font-mono text-lg tracking-widest"
             />
-            <p className="text-[11px] text-ink-500">
+            <p className="text-xs text-ink-500">
               This device will switch to the other device&apos;s data. Anything you saved on this
               browser before stops showing here.
             </p>
             <button
               onClick={redeem}
               disabled={busy || input.replace(/[^A-Z0-9]/g, "").length !== 8}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-clay-600 py-2 text-sm font-medium text-white hover:bg-clay-500 disabled:opacity-50"
+              className="btn-primary w-full"
             >
               {busy && <Loader2 size={14} className="animate-spin" />} Link this device
             </button>

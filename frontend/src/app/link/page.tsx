@@ -47,11 +47,7 @@ function LinkDevice() {
             <span className="mx-1 font-mono text-ink-200">{code}</span>. Anything saved on this
             browser before stops showing here.
           </p>
-          <button
-            onClick={go}
-            disabled={state === "busy"}
-            className="mt-5 inline-flex items-center gap-2 rounded-lg bg-clay-600 px-5 py-2 text-sm font-medium text-white hover:bg-clay-500 disabled:opacity-50"
-          >
+          <button onClick={go} disabled={state === "busy"} className="btn-primary mt-5 px-5">
             {state === "busy" && <Loader2 size={14} className="animate-spin" />} Link this device
           </button>
         </>

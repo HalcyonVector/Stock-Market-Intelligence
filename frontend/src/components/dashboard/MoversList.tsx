@@ -37,7 +37,7 @@ function MoversTable({
           <th className="pb-1 font-normal" title="Today's volume against its average">
             Volume
           </th>
-          <th className="pb-1 font-normal max-sm:hidden">Past year</th>
+          <th className="pb-1 font-normal max-sm:hidden lg:max-[1439px]:hidden">Past year</th>
         </tr>
       </thead>
       <tbody>
@@ -55,7 +55,7 @@ function MoversTable({
             <td className="pl-2 text-ink-300">
               {volumeRatio(q) > 0 ? `${volumeRatio(q).toFixed(1)}x` : ""}
             </td>
-            <td className="pl-2 max-sm:hidden">
+            <td className="pl-2 max-sm:hidden lg:max-[1439px]:hidden">
               <Sparkline values={paths?.[q.symbol]} />
             </td>
           </tr>

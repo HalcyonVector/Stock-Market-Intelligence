@@ -60,7 +60,7 @@ export function BacktestChart({ backtests, strategyColors }: Props) {
       <div className="space-y-4">
         {/* Cumulative returns */}
         <div>
-          <p className="mb-1 text-[11px] text-ink-500">Cumulative Return (%)</p>
+          <p className="mb-1 text-xs text-ink-500">Cumulative Return (%)</p>
           <ResponsiveContainer width="100%" height={200}>
             <LineChart data={cumulativeData} margin={{ top: 5, right: 10, bottom: 5, left: 10 }}>
               <CartesianGrid stroke="rgba(255,255,255,0.03)" vertical={false} />
@@ -98,7 +98,7 @@ export function BacktestChart({ backtests, strategyColors }: Props) {
 
         {/* Drawdown */}
         <div>
-          <p className="mb-1 text-[11px] text-ink-500">Drawdown (%)</p>
+          <p className="mb-1 text-xs text-ink-500">Drawdown (%)</p>
           <ResponsiveContainer width="100%" height={120}>
             <AreaChart data={drawdownData} margin={{ top: 5, right: 10, bottom: 5, left: 10 }}>
               <XAxis dataKey="day" tick={{ fill: "#a9969b", fontSize: 11 }} />
@@ -142,7 +142,7 @@ export function BacktestChart({ backtests, strategyColors }: Props) {
             return (
               <div
                 key={name}
-                className="flex items-center gap-2 rounded-lg bg-black/20 px-3 py-1.5 text-[11px]"
+                className="flex items-center gap-2 rounded-lg bg-black/20 px-3 py-1.5 text-xs"
               >
                 <span
                   className="h-2 w-2 rounded-full"

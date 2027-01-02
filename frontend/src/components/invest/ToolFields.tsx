@@ -32,7 +32,7 @@ export function NumField({
   return (
     <label className="block">
       <span className="text-xs text-ink-400">{label}</span>
-      <div className="mt-1 flex items-center rounded-lg border border-white/10 bg-white/5 focus-within:border-emerald-500/40">
+      <div className="field mt-1 flex items-center">
         <input
           type="number"
           inputMode="decimal"
@@ -44,7 +44,7 @@ export function NumField({
         />
         {suffix && <span className="pr-3 text-xs text-ink-500">{suffix}</span>}
       </div>
-      {hint && <span className="mt-1 block text-[11px] text-ink-500">{hint}</span>}
+      {hint && <span className="mt-1 block text-xs text-ink-500">{hint}</span>}
     </label>
   );
 }
@@ -69,7 +69,7 @@ export function Select<T extends string | number>({
           const o = options.find((x) => String(x.value) === e.target.value);
           if (o) onChange(o.value);
         }}
-        className="mt-1 w-full rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-sm outline-none focus:border-emerald-500/40"
+        className="field mt-1 w-full px-3 py-2 text-sm"
       >
         {options.map((o) => (
           <option key={String(o.value)} value={String(o.value)}>

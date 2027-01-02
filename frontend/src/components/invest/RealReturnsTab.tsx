@@ -59,7 +59,7 @@ export function RealReturnsTab({ country, cur }: { country: "IN" | "US"; cur: st
     : [10, 12, 22, 24, 32, 35, 37].map((v) => ({ value: v, label: `${v}% federal bracket` }));
 
   return (
-    <div className="space-y-4">
+    <div className="panels">
       <BentoCard
         span=""
         title="What you actually keep"
@@ -108,7 +108,7 @@ export function RealReturnsTab({ country, cur }: { country: "IN" | "US"; cur: st
         <div className="-mx-1 overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
             <thead>
-              <tr className="text-left text-[11px] text-ink-500">
+              <tr className="text-left text-xs text-ink-500">
                 <th className="px-2 py-2 font-medium">Instrument</th>
                 <th className="px-2 py-2 text-right font-medium">Rate</th>
                 <th className="px-2 py-2 text-right font-medium">After tax</th>
@@ -122,7 +122,7 @@ export function RealReturnsTab({ country, cur }: { country: "IN" | "US"; cur: st
                 <tr key={r.id} className="border-t border-white/5">
                   <td className="px-2 py-2">
                     <div className="font-medium text-ink-200">{r.name}</div>
-                    <div className="text-[11px] text-ink-500">{TAX_LABEL[r.kind as TaxKind]}</div>
+                    <div className="text-xs text-ink-500">{TAX_LABEL[r.kind as TaxKind]}</div>
                   </td>
                   <td className="px-2 py-2 text-right tabular-nums text-ink-300">
                     {r.rate.toFixed(2)}%
@@ -157,7 +157,7 @@ export function RealReturnsTab({ country, cur }: { country: "IN" | "US"; cur: st
             </tbody>
           </table>
         </div>
-        <p className="mt-3 flex gap-2 text-[11px] text-ink-500">
+        <p className="mt-3 flex gap-2 text-xs text-ink-500">
           <Info size={13} className="mt-0.5 shrink-0" />
           Simplified: interest is taxed each year at your rate; equity funds pay 12.5% on gains
           above ₹1.25 lakh when sold after a year (

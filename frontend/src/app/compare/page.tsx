@@ -16,8 +16,11 @@ import {
 } from "recharts";
 import { api } from "@/lib/api";
 import { BentoCard } from "@/components/ui/BentoCard";
+import { rebaseTo100 } from "@/lib/rebase";
 import { CompareRisk } from "@/components/compare/CompareRisk";
-import { amount, bigAmount, cn, pct, changeColor } from "@/lib/utils";
+import { amount, bigAmount, cn, pct, changeColor, shortDay } from "@/lib/utils";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { NextSteps } from "@/components/ui/NextSteps";
 
 const COLORS = ["#ff4d6a", "#6ee7b7", "#fbbf24", "#b794f6", "#60a5fa", "#b794f6"];
 
@@ -74,30 +77,9 @@ export default function ComparePage() {
   const allLoaded =
     fundQueries.every((q) => !q.isLoading) && candleQueries.every((q) => !q.isLoading);
 
-  // Build normalized price chart data (base 100)
-  const priceData: any[] = [];
-  if (allLoaded) {
-    // Find shortest candle array length
-    const lengths = candleQueries.map((q) => (q.data ?? []).length).filter((l) => l > 0);
-    const minLen = Math.min(...lengths, 180);
-
-    for (let i = 0; i < minLen; i++) {
-      const point: any = {};
-      candleQueries.forEach((q, idx) => {
-        const candles = q.data ?? [];
-        if (candles.length > 0 && i < candles.length) {
-          const base = candles[0]?.close || 1;
-          point[symbols[idx]] = ((candles[i]?.close || base) / base) * 100;
-          if (i === 0 || i % 5 === 0) {
-            const ts = candles[i]?.ts;
-            if (ts && !point.t) point.t = String(ts).slice(5, 10);
-          }
-        }
-      });
-      if (!point.t) point.t = String(i);
-      priceData.push(point);
-    }
-  }
+  const priceData = allLoaded
+    ? rebaseTo100(symbols.map((symbol, i) => ({ symbol, candles: candleQueries[i].data ?? [] })))
+    : [];
 
   // Fundamentals comparison rows
   const METRICS = [
@@ -125,17 +107,14 @@ export default function ComparePage() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-ink-50">Stock Comparison</h1>
-          <p className="text-sm text-ink-500">Compare up to 6 stocks side-by-side</p>
-        </div>
+    <div className="page">
+      <PageHeader about="Up to six stocks on one chart, with their risk, signals and fundamentals">
+        <NextSteps symbols={symbols} steps={["portfolio", "test"]} />
         {symbols.length >= 2 && <ShareButton />}
-      </div>
+      </PageHeader>
 
       {/* Symbol selector */}
-      <BentoCard span="col-span-12" title="Select Stocks">
+      <BentoCard span="col-span-12" title="Stocks">
         <div className="flex gap-2">
           <input
             value={input}
@@ -147,7 +126,7 @@ export default function ComparePage() {
               }
             }}
             placeholder="Add ticker (max 6)"
-            className="flex-1 rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-sm outline-none placeholder:text-ink-500 focus:border-clay-500/40"
+            className="field flex-1 px-3 py-2 text-sm"
           />
           <button
             onClick={() => {
@@ -155,7 +134,8 @@ export default function ComparePage() {
               setInput("");
             }}
             disabled={symbols.length >= 6}
-            className="rounded-lg border border-white/10 px-3 py-2 text-ink-300 hover:bg-white/5 transition disabled:opacity-30"
+            aria-label="Add"
+            className="btn"
           >
             <Plus size={16} />
           </button>
@@ -188,16 +168,38 @@ export default function ComparePage() {
       {allLoaded && symbols.length >= 2 && (
         <>
           {/* Normalized price chart */}
-          <BentoCard span="col-span-12" title="Relative Performance (base 100)">
+          <BentoCard span="col-span-12" title="Past six months, all starting at 100">
             <ResponsiveContainer width="100%" height={300}>
               <LineChart data={priceData}>
                 <CartesianGrid stroke="rgba(255,255,255,0.03)" vertical={false} />
-                <XAxis dataKey="t" tick={{ fill: "#a9969b", fontSize: 11 }} />
-                <YAxis tick={{ fill: "#a9969b", fontSize: 11 }} width={40} />
-                <Tooltip contentStyle={tooltipStyle} />
+                <XAxis
+                  dataKey="t"
+                  tick={{ fill: "#b3a1a6", fontSize: 12 }}
+                  tickFormatter={shortDay}
+                  minTickGap={48}
+                />
+                <YAxis
+                  domain={["auto", "auto"]}
+                  tick={{ fill: "#b3a1a6", fontSize: 12 }}
+                  tickFormatter={(v: number) => v.toFixed(0)}
+                  width={40}
+                />
+                <Tooltip
+                  contentStyle={tooltipStyle}
+                  labelFormatter={shortDay}
+                  formatter={(v: number) => v.toFixed(1)}
+                />
                 <Legend />
                 {symbols.map((s, i) => (
-                  <Line key={s} dataKey={s} stroke={COLORS[i]} strokeWidth={1.5} dot={false} />
+                  <Line
+                    key={s}
+                    dataKey={s}
+                    stroke={COLORS[i]}
+                    strokeWidth={2}
+                    dot={false}
+                    connectNulls
+                    isAnimationActive={false}
+                  />
                 ))}
               </LineChart>
             </ResponsiveContainer>

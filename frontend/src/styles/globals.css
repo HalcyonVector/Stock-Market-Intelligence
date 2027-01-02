@@ -17,12 +17,43 @@ table .font-mono {
   font-variant-numeric: tabular-nums;
 }
 
-/* A flat panel. Dashboard rows draw hairlines between panels instead. */
-.glass {
-  @apply rounded border border-base-700 bg-base-950/50;
+/* Pages run edge to edge. Panels sit one pixel apart, and each one's outline
+   fills that pixel, so neighbours share a single hairline. */
+.page {
+  @apply -mx-4 -my-4 flex flex-col gap-px sm:-mx-6 sm:-my-6;
+}
+.panels {
+  @apply grid gap-px;
+}
+.glass,
+.strip {
+  box-shadow: 0 0 0 1px theme("colors.base.700");
+}
+.strip {
+  @apply px-4 py-3.5 sm:px-5;
 }
 .dash .glass {
-  @apply rounded-none border-0 bg-transparent;
+  box-shadow: none;
+}
+
+/* One look for every button and input. */
+@layer components {
+  .btn,
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded border px-3 py-1.5 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn {
+    @apply border-ink-700 text-ink-200 hover:border-clay-400 hover:text-ink-50;
+  }
+  .btn-primary {
+    @apply border-clay-600 bg-clay-700 font-semibold text-ink-50 hover:bg-clay-600;
+  }
+  .field {
+    @apply rounded border border-ink-700 bg-base-950 text-ink-100 placeholder:text-ink-500 hover:border-ink-600;
+  }
+  .chosen {
+    @apply bg-clay-500/20 font-semibold text-clay-300;
+  }
 }
 .dash-row {
   @apply border-b border-base-700;
@@ -50,7 +81,7 @@ table .font-mono {
 }
 
 .bento {
-  @apply grid grid-cols-12 gap-4;
+  @apply grid grid-cols-12 gap-px;
 }
 
 .score-pill {
@@ -153,7 +184,9 @@ table .font-mono {
   }
 }
 
-/* The strip under the menu: market figures on the dashboard, the ticker elsewhere. */
+/* The strip across the top: market figures on the dashboard, the ticker elsewhere
+   (on the dashboard the ticker runs above it, on black). */
 .index-band {
-  background: linear-gradient(to right, #6d0b19, #b01228, #6d0b19);
+  background: #160a0d;
+  @apply border-b border-base-700;
 }

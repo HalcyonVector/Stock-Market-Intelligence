@@ -70,7 +70,7 @@ export function Term({ children, className }: { children: string; className?: st
         <span
           role="tooltip"
           id={id}
-          className="absolute left-0 top-full z-50 mt-1 w-56 rounded-lg border border-white/10 bg-base-900 p-2 text-[11px] normal-case leading-snug tracking-normal text-ink-200 shadow-xl"
+          className="absolute left-0 top-full z-50 mt-1 w-56 rounded-lg border border-white/10 bg-base-900 p-2 text-xs normal-case leading-snug tracking-normal text-ink-200 shadow-xl"
         >
           {def}
         </span>

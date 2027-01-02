@@ -60,7 +60,7 @@ export function EquityCurve({ version }: { version: number }) {
                 key={k}
                 onClick={() => setPicked(k)}
                 className={cn(
-                  "rounded-md px-2 py-0.5 text-[11px]",
+                  "rounded-md px-2 py-0.5 text-xs",
                   k === cur ? "bg-white/10 text-ink-100" : "text-ink-400",
                 )}
               >
@@ -85,7 +85,7 @@ export function EquityCurve({ version }: { version: number }) {
       {c && c.points.length > 0 && (
         <>
           {c.points.length < 3 && (
-            <p className="mb-2 text-[11px] text-ink-500">
+            <p className="mb-2 text-xs text-ink-500">
               Only a day or two of history so far. Check back after a few trading days.
             </p>
           )}

@@ -122,21 +122,17 @@ export function AllocationTab({ country, cur }: { country: string; cur: string }
   ];
 
   return (
-    <div className="space-y-4">
+    <div className="panels">
       {/* Presets */}
-      <div className="flex flex-wrap gap-2">
+      <div className="strip flex flex-wrap gap-2">
         {PRESETS.map((p) => (
-          <button
-            key={p.label}
-            onClick={() => setAllocs(p.allocs)}
-            className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-ink-300 transition hover:bg-white/10"
-          >
+          <button key={p.label} onClick={() => setAllocs(p.allocs)} className="btn">
             {p.label}
           </button>
         ))}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-5">
+      <div className="panels lg:grid-cols-5">
         {/* Left: allocation inputs */}
         <div className="lg:col-span-2 space-y-4">
           <BentoCard title="Budget & Duration">
@@ -169,7 +165,7 @@ export function AllocationTab({ country, cur }: { country: string; cur: string }
                 format={(v) => `${v} years`}
               />
               {lumpSum > 0 && totalMonthly > 0 && (
-                <p className="text-[11px] text-ink-500">
+                <p className="text-xs text-ink-500">
                   {cur}
                   {groupDigits(lumpSum, cur)} invested upfront + {cur}
                   {groupDigits(totalMonthly, cur)}/mo, both split by the weights below.
@@ -188,7 +184,7 @@ export function AllocationTab({ country, cur }: { country: string; cur: string }
                       <select
                         value={alloc.instrument_id}
                         onChange={(e) => updateInstrument(idx, e.target.value)}
-                        className="flex-1 rounded-lg bg-black/30 border border-white/10 px-2 py-1.5 text-xs text-ink-200 outline-none"
+                        className="field flex-1 px-2 py-1.5 text-xs"
                       >
                         {instruments.map((i: any) => (
                           <option key={i.id} value={i.id}>
@@ -211,7 +207,7 @@ export function AllocationTab({ country, cur }: { country: string; cur: string }
                         step={5}
                         value={alloc.pct}
                         onChange={(e) => updatePct(idx, Number(e.target.value))}
-                        className="flex-1 accent-emerald-500 h-1.5 rounded-full appearance-none bg-white/10 cursor-pointer
+                        className="flex-1 accent-clay-500 h-1.5 rounded-full appearance-none bg-white/10 cursor-pointer
                           [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:w-3.5
                           [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-emerald-400"
                       />
@@ -219,7 +215,7 @@ export function AllocationTab({ country, cur }: { country: string; cur: string }
                         {alloc.pct}%
                       </span>
                     </div>
-                    <div className="mt-1 flex items-center justify-between text-[11px] text-ink-500">
+                    <div className="mt-1 flex items-center justify-between text-xs text-ink-500">
                       <span>
                         {cur}
                         {Math.round((totalMonthly * alloc.pct) / 100)}/mo
@@ -249,7 +245,7 @@ export function AllocationTab({ country, cur }: { country: string; cur: string }
                 className={cn(
                   "flex items-center justify-between rounded-xl px-3 py-2 text-sm font-medium border",
                   totalPct === 100
-                    ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-300"
+                    ? "chosen border-clay-400/40"
                     : "bg-red-500/10 border-red-500/20 text-red-300",
                 )}
               >
@@ -295,17 +291,17 @@ export function AllocationTab({ country, cur }: { country: string; cur: string }
                     RISK_BG[result.max_risk],
                   )}
                 >
-                  <p className="text-[11px] text-ink-500">Portfolio Risk</p>
+                  <p className="text-xs text-ink-500">Portfolio Risk</p>
                   <p className={cn("text-sm font-semibold", RISK_COLORS[result.max_risk])}>
                     {RISK_LABELS[result.max_risk]}
                   </p>
                 </div>
                 <div className="flex-1 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3 text-center">
-                  <p className="text-[11px] text-ink-500">Guaranteed Portion</p>
+                  <p className="text-xs text-ink-500">Guaranteed Portion</p>
                   <p className="text-sm font-semibold text-emerald-400">{result.guaranteed_pct}%</p>
                 </div>
                 <div className="flex-1 rounded-xl border border-tide-500/20 bg-tide-500/5 p-3 text-center">
-                  <p className="text-[11px] text-ink-500">Accessible Anytime</p>
+                  <p className="text-xs text-ink-500">Accessible Anytime</p>
                   <p className="text-sm font-semibold text-tide-400">
                     {result.liquidity?.liquid_now_pct ?? 0}%
                   </p>
@@ -327,12 +323,10 @@ export function AllocationTab({ country, cur }: { country: string; cur: string }
                       <span className="w-32 shrink-0 truncate text-xs text-ink-300">
                         {inst.name.split("(")[0].trim()}
                       </span>
-                      <span className="flex-1 text-[11px] text-ink-400 truncate">
-                        {inst.lock_in}
-                      </span>
+                      <span className="flex-1 text-xs text-ink-400 truncate">{inst.lock_in}</span>
                       <span
                         className={cn(
-                          "text-[11px] shrink-0",
+                          "text-xs shrink-0",
                           LIQUIDITY_COLORS[inst.liquidity] ?? "text-ink-500",
                         )}
                       >
@@ -341,7 +335,7 @@ export function AllocationTab({ country, cur }: { country: string; cur: string }
                     </div>
                   ))}
                   {result.liquidity?.longest_lock_in_instrument && (
-                    <p className="mt-2 rounded-lg bg-amber-500/5 border border-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-400/90">
+                    <p className="mt-2 rounded-lg bg-amber-500/5 border border-amber-500/10 px-2.5 py-1.5 text-xs text-amber-400/90">
                       ⏳ Longest lock-in:{" "}
                       <span className="font-medium">{result.liquidity.longest_lock_in}</span> (
                       {result.liquidity.longest_lock_in_instrument.split("(")[0].trim()}). Plan
@@ -349,7 +343,7 @@ export function AllocationTab({ country, cur }: { country: string; cur: string }
                     </p>
                   )}
                   {result.rates_as_of && (
-                    <p className="text-[11px] text-ink-600">
+                    <p className="text-xs text-ink-600">
                       Rates as of {result.rates_as_of}. Govt small-savings rates are official;
                       market-linked rates are estimates.
                     </p>

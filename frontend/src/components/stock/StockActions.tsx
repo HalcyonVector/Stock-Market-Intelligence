@@ -2,13 +2,10 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, Check, Link2, Loader2, Plus, Star, Wallet } from "lucide-react";
+import { Check, Link2, Loader2, Plus, Star } from "lucide-react";
 import { api } from "@/lib/api";
 import { toast } from "@/components/ui/Toaster";
-import { cn } from "@/lib/utils";
-
-const btn =
-  "flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-ink-200 transition hover:border-clay-500/30 hover:bg-white/10";
+import { NextSteps } from "@/components/ui/NextSteps";
 
 function AddToWatchlist({ symbol }: { symbol: string }) {
   const qc = useQueryClient();
@@ -48,7 +45,7 @@ function AddToWatchlist({ symbol }: { symbol: string }) {
   return (
     <div ref={ref} className="relative">
       <button
-        className={btn}
+        className="btn"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-haspopup="menu"
@@ -92,7 +89,9 @@ function AddToWatchlist({ symbol }: { symbol: string }) {
   );
 }
 
-export function StockActions({ symbol }: { symbol: string }) {
+/** Everything the other tools can do with this stock. `peers` fill the comparison. */
+export function StockActions({ symbol, peers }: { symbol: string; peers: string[] }) {
+  const comparison = [symbol, ...peers].slice(0, 4);
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
@@ -104,13 +103,11 @@ export function StockActions({ symbol }: { symbol: string }) {
   return (
     <div className="flex flex-wrap gap-2">
       <AddToWatchlist symbol={symbol} />
-      <Link href={`/alerts?symbol=${encodeURIComponent(symbol)}`} className={btn}>
-        <Bell size={13} /> Alert
+      <Link href={`/compare?s=${encodeURIComponent(comparison.join(","))}`} className="btn">
+        Compare
       </Link>
-      <Link href={`/paper?symbol=${encodeURIComponent(symbol)}`} className={cn(btn)}>
-        <Wallet size={13} /> Paper trade
-      </Link>
-      <button onClick={copy} className={btn} aria-label="Copy link to this page">
+      <NextSteps symbols={[symbol]} steps={["test", "alert", "paper"]} />
+      <button onClick={copy} className="btn" aria-label="Copy link to this page">
         <Link2 size={13} /> Share
       </button>
     </div>

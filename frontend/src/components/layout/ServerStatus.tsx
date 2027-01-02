@@ -81,7 +81,7 @@ export function ServerStatus() {
           exit={{ height: 0, opacity: 0 }}
           className="overflow-hidden border-b border-tide-500/20 bg-tide-500/10"
         >
-          <div className="flex items-center justify-center gap-2 px-4 py-1.5 text-center text-[11px] text-tide-200">
+          <div className="flex items-center justify-center gap-2 px-4 py-1.5 text-center text-xs text-tide-200">
             <FlaskConical size={13} aria-hidden className="shrink-0" />
             {sample === "demo"
               ? "Demo mode: all prices and news are sample data."

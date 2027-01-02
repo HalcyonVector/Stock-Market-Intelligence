@@ -7,6 +7,8 @@ import { api } from "@/lib/api";
 import { BentoCard } from "@/components/ui/BentoCard";
 import { useMarket } from "@/lib/market";
 import { cn, pct, changeColor, money } from "@/lib/utils";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { NextSteps } from "@/components/ui/NextSteps";
 
 interface Row {
   symbol: string;
@@ -116,7 +118,7 @@ function FilterInput({
 }) {
   return (
     <div>
-      <label className="block text-[11px] text-ink-500 mb-1">{label}</label>
+      <label className="block text-xs text-ink-500 mb-1">{label}</label>
       <input
         aria-label={label}
         type="number"
@@ -124,7 +126,7 @@ function FilterInput({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full rounded-lg border border-white/10 bg-black/20 px-2.5 py-1.5 text-xs outline-none placeholder:text-ink-600 focus:border-clay-500/40 font-mono"
+        className="field w-full px-2.5 py-1.5 text-xs font-mono"
       />
     </div>
   );
@@ -159,22 +161,13 @@ export default function ScreenerPage() {
   const unknown = missing.filter(([, n]) => n === data?.total).map(([k]) => METRIC_NAMES[k] ?? k);
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold text-ink-50">Stock Screener</h1>
-        <p className="text-sm text-ink-500">
-          Filter 198 US and Indian stocks by price move, momentum, volume, valuation and size
-        </p>
-      </div>
+    <div className="page">
+      <PageHeader about="Filter 198 US and Indian stocks by price move, momentum, volume, valuation and size" />
 
       {/* Presets */}
-      <div className="flex flex-wrap gap-2">
+      <div className="strip flex flex-wrap gap-2">
         {PRESETS.map((p) => (
-          <button
-            key={p.label}
-            onClick={() => applyPreset(p.filters)}
-            className="rounded-lg border border-white/5 bg-black/20 px-3 py-1.5 text-xs text-ink-300 transition hover:border-clay-500/20 hover:bg-white/[0.03]"
-          >
+          <button key={p.label} onClick={() => applyPreset(p.filters)} className="btn">
             {p.label}
           </button>
         ))}
@@ -238,12 +231,12 @@ export default function ScreenerPage() {
             placeholder="3000"
           />
           <div>
-            <label className="block text-[11px] text-ink-500 mb-1">Sector</label>
+            <label className="block text-xs text-ink-500 mb-1">Sector</label>
             <select
               aria-label="Sector"
               value={filters.sector}
               onChange={(e) => set("sector")(e.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-black/20 px-2.5 py-1.5 text-xs outline-none focus:border-clay-500/40"
+              className="field w-full px-2.5 py-1.5 text-xs"
             >
               {SECTORS.map((s) => (
                 <option key={s} value={s}>
@@ -257,7 +250,7 @@ export default function ScreenerPage() {
           <button
             onClick={run}
             disabled={activeFilters !== null && isFetching}
-            className="flex items-center gap-1 rounded-lg bg-clay-600 px-4 py-2 text-sm font-medium text-white hover:bg-clay-500 transition disabled:opacity-50"
+            className="btn-primary"
           >
             {activeFilters !== null && isFetching ? (
               <Loader2 size={14} className="animate-spin" />
@@ -271,7 +264,7 @@ export default function ScreenerPage() {
               setFilters(EMPTY);
               setActiveFilters(null);
             }}
-            className="flex items-center gap-1 rounded-lg border border-white/10 px-3 py-2 text-sm text-ink-300 hover:bg-white/5 transition"
+            className="btn"
           >
             <RotateCcw size={14} /> Reset
           </button>
@@ -283,10 +276,7 @@ export default function ScreenerPage() {
         <BentoCard span="col-span-12" title="Results">
           <div className="py-8 text-center text-sm text-ink-400">
             <p>The screener could not be reached, so there is no answer yet.</p>
-            <button
-              onClick={() => refetch()}
-              className="mt-3 rounded-lg border border-white/10 px-3 py-1.5 text-ink-300 transition hover:bg-white/5"
-            >
+            <button onClick={() => refetch()} className="btn mt-3">
               Try again
             </button>
           </div>
@@ -305,7 +295,15 @@ export default function ScreenerPage() {
       )}
 
       {activeFilters !== null && !isError && data?.ready && (
-        <BentoCard span="col-span-12" title={`Results (${results.length} of ${data.total} stocks)`}>
+        <BentoCard
+          span="col-span-12"
+          title={`${results.length} of ${data.total} stocks match`}
+          action={
+            <div className="flex flex-wrap justify-end gap-2">
+              <NextSteps symbols={results.map((r) => r.symbol)} steps={["compare", "portfolio"]} />
+            </div>
+          }
+        >
           <p className="mb-2 text-xs text-ink-500">
             Prices from{" "}
             {new Date(data.as_of!).toLocaleString([], {
@@ -372,7 +370,7 @@ export default function ScreenerPage() {
                       <td className={cn("py-2 text-right font-mono", changeColor(r.change_pct))}>
                         {pct(r.change_pct)}
                         {r.close_date && (
-                          <span className="block font-sans text-[11px] text-ink-500">
+                          <span className="block font-sans text-xs text-ink-500">
                             on{" "}
                             {new Date(`${r.close_date}T00:00`).toLocaleDateString([], {
                               day: "numeric",

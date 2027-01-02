@@ -35,9 +35,7 @@ export function Segmented<T extends string | number>({
           onClick={() => onPick(o.id)}
           className={cn(
             "flex-1 whitespace-nowrap px-2.5 py-1 focus-visible:outline-offset-[-2px]",
-            value === o.id
-              ? "bg-clay-600 font-semibold text-ink-50"
-              : "text-ink-300 hover:bg-base-700 hover:text-ink-50",
+            value === o.id ? "chosen" : "text-ink-300 hover:bg-base-700 hover:text-ink-50",
           )}
         >
           {o.label}

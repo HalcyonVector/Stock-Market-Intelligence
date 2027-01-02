@@ -20,7 +20,7 @@ function Freshness({ at }: { at: number }) {
   }, []);
   return (
     <span
-      className="whitespace-nowrap text-[11px] text-ink-500"
+      className="whitespace-nowrap text-xs text-ink-500"
       title={`Fetched ${new Date(at).toLocaleTimeString()}. Free market data is delayed ~15 min.`}
     >
       {ago(at, now)}
@@ -38,7 +38,7 @@ function CardError({ onRetry }: { onRetry?: () => void }) {
     >
       <AlertCircle size={20} className="text-ink-500" aria-hidden />
       <p className="text-xs text-ink-400">Couldn&apos;t load this right now.</p>
-      <p className="max-w-[28ch] text-[11px] text-ink-500">
+      <p className="max-w-[28ch] text-xs text-ink-500">
         The free server may be waking up or a data source is busy.
       </p>
       {onRetry && (

@@ -136,7 +136,7 @@ export function LiveFeed() {
                       <span className="block font-mono text-sm font-bold tracking-tight text-ink-100">
                         {e.data.symbol ?? e.channel}
                       </span>
-                      <span className="block truncate text-[11px] text-ink-500">
+                      <span className="block truncate text-xs text-ink-500">
                         {describe(e.data)}
                       </span>
                     </Link>
@@ -145,7 +145,7 @@ export function LiveFeed() {
                       {typeof changePct === "number" && (
                         <span
                           className={cn(
-                            "rounded-md px-1.5 py-0.5 font-mono text-[11px] font-semibold",
+                            "rounded-md px-1.5 py-0.5 font-mono text-xs font-semibold",
                             isPositive
                               ? "bg-emerald-500/15 text-emerald-300"
                               : "bg-crimson-500/15 text-crimson-300",
@@ -155,7 +155,7 @@ export function LiveFeed() {
                           {changePct.toFixed(2)}%
                         </span>
                       )}
-                      <span className="text-[11px] tabular-nums text-ink-500">
+                      <span className="text-xs tabular-nums text-ink-500">
                         {relativeTime(e.receivedAt)}
                       </span>
                     </div>
@@ -166,7 +166,7 @@ export function LiveFeed() {
           </AnimatePresence>
           {alsoMoving.length > 0 && (
             <>
-              <p className="px-1 pt-2 text-[11px] text-ink-500">
+              <p className="px-1 pt-2 text-xs text-ink-500">
                 {visible.length ? "Also moving today" : "Quiet feed, biggest moves today"}
               </p>
               {alsoMoving.map((q: any) => {
@@ -183,12 +183,12 @@ export function LiveFeed() {
                         {q.symbol}
                       </span>
                       {vr && vr >= 1.2 && (
-                        <span className="ml-2 text-[11px] text-ink-500">{vr.toFixed(1)}x vol</span>
+                        <span className="ml-2 text-xs text-ink-500">{vr.toFixed(1)}x vol</span>
                       )}
                     </span>
                     <span
                       className={cn(
-                        "font-mono text-[11px]",
+                        "font-mono text-xs",
                         up ? "text-emerald-300" : "text-crimson-300",
                       )}
                     >

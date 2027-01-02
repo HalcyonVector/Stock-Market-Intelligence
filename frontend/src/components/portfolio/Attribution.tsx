@@ -217,7 +217,7 @@ export function Attribution({
           </ul>
         </div>
       </div>
-      <p className="mt-5 max-w-[95ch] text-[11px] leading-relaxed text-ink-500">
+      <p className="mt-5 max-w-[95ch] text-xs leading-relaxed text-ink-500">
         Market is the {bench} price return. Sector is the S&amp;P 500 sector fund or Nifty sector
         index minus the market. Stock is the rest. Price returns only, so dividends are excluded;
         weights are set at the start of the year and left alone.
